@@ -1,8 +1,8 @@
 .modal-ia-backdrop {
   position: fixed;
   inset: 0;
-  background-color: rgba(5, 10, 20, 0.75);
-  backdrop-filter: blur(6px);
+  background-color: var(--farol-modal-backdrop);
+  backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -12,13 +12,13 @@
 }
 
 .modal-ia-conteudo {
-  background-color: #0d1527;
-  color: #ffffff;
-  border: 1px solid #1e2c4d;
+  background-color: var(--farol-modal-bg);
+  color: var(--farol-text);
+  border: 1px solid var(--farol-border);
   border-radius: 20px;
   max-width: 580px;
   width: 100%;
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  box-shadow: var(--farol-modal-shadow);
   padding: 28px;
   position: relative;
   max-height: 90vh;
@@ -124,8 +124,8 @@
 .campo-form input[type="text"],
 .campo-form select,
 .campo-form textarea {
-  background-color: #131d36;
-  border: 1px solid #23355d;
+  background-color: var(--farol-input-bg);
+  border: 1px solid var(--farol-input-border);
   color: #ffffff;
   border-radius: 10px;
   padding: 12px 14px;
@@ -138,8 +138,8 @@
 .campo-form input[type="text"]:focus,
 .campo-form select:focus,
 .campo-form textarea:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+  border-color: var(--farol-primary);
+  box-shadow: 0 0 0 2px rgba(49, 92, 245, 0.22);
 }
 
 .linha-campos {
@@ -152,7 +152,7 @@
 }
 
 .campo-form input[type="range"] {
-  accent-color: #ffdf36;
+  accent-color: var(--farol-accent);
   margin-top: 6px;
   cursor: pointer;
 }
@@ -171,13 +171,13 @@
   gap: 12px;
   margin-top: 12px;
   padding-top: 18px;
-  border-top: 1px solid #1e2c4d;
+  border-top: 1px solid var(--farol-border);
 }
 
 .btn-cancelar {
-  background-color: transparent;
-  border: 1px solid #2d3f66;
-  color: #94a3b8;
+  background-color: #142244;
+  border: 1px solid var(--farol-border);
+  color: var(--farol-text-secondary);
   padding: 11px 20px;
   border-radius: 10px;
   font-size: 14px;
@@ -188,28 +188,30 @@
 
 .btn-cancelar:hover {
   color: #ffffff;
-  border-color: #475d8e;
+  background-color: var(--farol-surface-hover);
+  border-color: #3b5cb8;
 }
 
 .btn-gerar-ia {
-  background-color: #ffdf36;
-  color: #0b1426;
-  border: none;
+  background: linear-gradient(135deg, var(--farol-primary) 0%, #1e42ea 100%);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.15);
   padding: 11px 24px;
   border-radius: 10px;
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  box-shadow: 0 4px 16px rgba(49, 92, 245, 0.35);
   transition: transform 0.15s, box-shadow 0.15s, background-color 0.15s;
 }
 
 .btn-gerar-ia:hover {
-  background-color: #fae45c;
+  background: linear-gradient(135deg, var(--farol-primary-hover) 0%, #2b4ff5 100%);
   transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(255, 223, 54, 0.35);
+  box-shadow: 0 6px 20px rgba(49, 92, 245, 0.5);
 }
 
 .btn-gerar-ia:active {

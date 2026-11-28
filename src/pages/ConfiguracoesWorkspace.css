@@ -4,8 +4,8 @@
   display: flex;
   min-height: 100vh;
   width: 100%;
-  background-color: #070b1c;
-  color: #eef1ff;
+  background-color: var(--farol-bg);
+  color: var(--farol-text);
   font-family: inherit;
   overflow-x: hidden;
 }
@@ -148,18 +148,18 @@
   padding: 9px 20px;
   border-radius: 12px;
   border: none;
-  background: #3b5bff;
+  background: var(--farol-primary);
   color: #fff;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 4px 16px -2px rgb(59 91 255 / 0.5);
+  box-shadow: 0 4px 16px -2px rgba(49, 92, 245, 0.4);
   transition: all 160ms ease;
 }
 
 .farol-config-btn-save:hover:not(:disabled) {
-  background: #4d6cff;
-  box-shadow: 0 6px 20px -2px rgb(59 91 255 / 0.7);
+  background: var(--farol-primary-hover);
+  box-shadow: 0 6px 20px -2px rgba(49, 92, 245, 0.6);
   transform: translateY(-1px);
 }
 
@@ -206,9 +206,9 @@
   flex: 0 0 260px;
   position: sticky;
   top: 0;
-  border: 1px solid rgb(255 255 255 / 0.06);
+  border: 1px solid var(--farol-border);
   border-radius: 20px;
-  background: #0b1128;
+  background: var(--farol-surface);
   padding: 14px;
   box-shadow: 0 8px 32px -8px rgb(0 0 0 / 0.4);
 }
@@ -229,7 +229,7 @@
   gap: 12px;
   padding: 10px 12px;
   border-radius: 12px;
-  border: none;
+  border: 1px solid transparent;
   background: transparent;
   color: #aeb7d8;
   text-align: left;
@@ -238,15 +238,15 @@
 }
 
 .farol-config-nav-item:hover {
-  background: #141b3d;
+  background: var(--farol-surface-hover);
   color: #eef1ff;
 }
 
 .farol-config-nav-item.is-active {
-  background: #1a2552;
+  background: #18284c;
   color: #fff;
-  border: 1px solid rgb(59 91 255 / 0.4);
-  box-shadow: 0 4px 16px -4px rgb(59 91 255 / 0.3);
+  border: 1px solid var(--farol-primary);
+  box-shadow: 0 4px 16px -4px rgba(49, 92, 245, 0.35);
 }
 
 .farol-config-nav-icon {

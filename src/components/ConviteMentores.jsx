@@ -2,7 +2,7 @@
 export default function ConviteMentores() {
   return (
     <section className="mx-auto max-w-7xl px-6 pb-16">
-      <div className="relative overflow-hidden rounded-2xl border border-[#26395C] bg-gradient-to-r from-[#101E3B] via-[#12264A] to-[#0B1426] p-7 md:p-10">
+      <div className="relative overflow-hidden rounded-2xl border border-[#1E2F50] bg-gradient-to-r from-[#101E3B] via-[#12264A] to-[#0B1426] p-7 md:p-10 shadow-lg">
 
         {/* Elemento decorativo */}
         <div className="absolute -right-16 -top-20 h-64 w-64 rounded-full border border-blue-400/10" />
@@ -11,13 +11,13 @@ export default function ConviteMentores() {
         <div className="relative flex flex-col items-start justify-between gap-7 md:flex-row md:items-center">
 
           <div className="max-w-2xl">
-            <span className="text-xs font-bold uppercase tracking-widest text-yellow-400">
+            <span className="text-xs font-bold uppercase tracking-widest text-[#F5C96A]">
               Para quem quer compartilhar conhecimento
             </span>
 
             <h2 className="mt-3 text-2xl font-bold leading-tight text-white md:text-3xl">
               Sua experiência pode iluminar{" "}
-              <span className="text-yellow-400">
+              <span className="text-[#F5C96A]">
                 novos caminhos.
               </span>
             </h2>
@@ -31,7 +31,7 @@ export default function ConviteMentores() {
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <a
                 href="/cadastro-mentor"
-                className="rounded-xl bg-[#315CF5] px-6 py-3 text-sm font-bold text-white transition hover:bg-blue-500"
+                className="rounded-xl bg-[#315CF5] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-blue-500/20 transition hover:bg-[#426BFF]"
               >
                 Quero ser mentor
                 <span className="ml-2">→</span>
@@ -39,7 +39,7 @@ export default function ConviteMentores() {
 
               <a
                 href="/login-mentor"
-                className="rounded-xl border border-slate-500/60 px-6 py-3 text-sm font-semibold text-white transition hover:border-white hover:bg-white/5"
+                className="rounded-xl border border-[#26395C] bg-[#12203E]/60 px-6 py-3 text-sm font-semibold text-white transition hover:border-slate-400 hover:bg-[#18284C]"
               >
                 Já sou mentor? Entrar
               </a>

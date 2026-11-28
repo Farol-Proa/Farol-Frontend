@@ -220,11 +220,11 @@ export default function MentoriaMentorado() {
               {mentores.map((m) => (
                 <div
                   key={m.id}
-                  className="flex flex-col justify-between rounded-xl border border-[#26395C] bg-[#0D1930] p-4 transition hover:border-blue-500/50"
+                  className="flex flex-col justify-between rounded-xl border border-[#1E2F50] bg-[#12203E] p-4 transition hover:border-blue-500/50 hover:bg-[#16254C]"
                 >
                   <div>
                     <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#183DAD] text-sm font-bold text-[#FFDF36]">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#183DAD] text-sm font-bold text-[#F5C96A]">
                         {m.nome ? m.nome[0].toUpperCase() : "M"}
                       </div>
 
@@ -263,7 +263,7 @@ export default function MentoriaMentorado() {
 
                   <button
                     onClick={() => setMentorSelecionado(m)}
-                    className="mt-4 w-full rounded-xl bg-[#315CF5] py-2 text-xs font-bold text-white transition hover:bg-blue-500"
+                    className="mt-4 w-full rounded-xl bg-[#315CF5] py-2 text-xs font-bold text-white shadow-md shadow-blue-500/20 transition hover:bg-[#426BFF]"
                   >
                     Solicitar mentoria
                   </button>
@@ -276,8 +276,8 @@ export default function MentoriaMentorado() {
 
       {/* MODAL PARA SOLICITAR MENTORIA */}
       {mentorSelecionado && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl border border-[#26395C] bg-[#0D1930] p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-2xl border border-[#1E2F50] bg-[#0D172E] p-6 shadow-2xl">
             <h4 className="text-lg font-bold text-white">Solicitar mentoria</h4>
             <p className="mt-1 text-xs text-slate-400">
               Mentor: <strong>{mentorSelecionado.nome}</strong> ({mentorSelecionado.cargo})
@@ -295,7 +295,7 @@ export default function MentoriaMentorado() {
                   value={objetivo}
                   onChange={(e) => setObjetivo(e.target.value)}
                   placeholder="Exemplo: Preciso de ajuda para estruturar minha transição de carreira para a área de tecnologia e organizar minha rotina de estudos..."
-                  className="w-full rounded-xl border border-[#35496E] bg-[#14264A] p-3 text-xs text-white outline-none focus:border-blue-500"
+                  className="w-full rounded-xl border border-[#233658] bg-[#0B1529] p-3 text-xs text-white outline-none focus:border-blue-500"
                 />
                 <p className="mt-1 text-[11px] text-slate-500">
                   Limite de 1000 caracteres. Seja claro sobre o que deseja alcançar.
@@ -306,14 +306,14 @@ export default function MentoriaMentorado() {
                 <button
                   type="button"
                   onClick={() => setMentorSelecionado(null)}
-                  className="flex-1 rounded-xl border border-[#35496E] py-2.5 text-xs font-semibold text-slate-300 hover:bg-[#1A2944]"
+                  className="flex-1 rounded-xl border border-[#233658] py-2.5 text-xs font-semibold text-slate-300 hover:bg-[#142244]"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={enviandoSolicitacao}
-                  className="flex-1 rounded-xl bg-[#315CF5] py-2.5 text-xs font-bold text-white hover:bg-blue-500 disabled:opacity-50"
+                  className="flex-1 rounded-xl bg-[#315CF5] py-2.5 text-xs font-bold text-white shadow-md shadow-blue-500/20 hover:bg-[#426BFF] disabled:opacity-50"
                 >
                   {enviandoSolicitacao ? "Enviando..." : "Enviar solicitação"}
                 </button>

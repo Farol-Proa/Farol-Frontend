@@ -2,110 +2,184 @@
 @import 'tailwindcss';
 @source '../node_modules/@blocknote/shadcn';
 
+:root {
+  /* ==========================================================================
+     SISTEMA DE DESIGN GLOBAL — FAROL
+     Identidade Náutica: Fundo Escuro + Cards Azul-Marinho + Botões Azuis Vibrantes + Luz Dourada
+     ========================================================================== */
+
+  /* Fundos e superfícies */
+  --farol-bg: #070c16;
+  --farol-bg-deep: #050912;
+  --farol-surface: #0f182e;
+  --farol-surface-card: #12203e;
+  --farol-surface-raised: #18284c;
+  --farol-surface-hover: #1c2e56;
+  --farol-surface-muted: #101b33;
+
+  /* Cor Primária — Ação, Destaque e Interatividade (Azul Vibrante) */
+  --farol-primary: #315cf5;
+  --farol-primary-hover: #426bff;
+  --farol-primary-active: #254acc;
+  --farol-primary-subtle: rgba(49, 92, 245, 0.15);
+  --farol-primary-border: rgba(49, 92, 245, 0.4);
+
+  /* Cor Secundária — Luz do Farol, Conquistas e Marcos (Dourado/Amarelo) */
+  --farol-accent: #f5c96a;
+  --farol-accent-hover: #fcd34d;
+  --farol-accent-subtle: rgba(245, 201, 106, 0.15);
+  --farol-beacon: #f5d547;
+
+  /* Tipografia */
+  --farol-text: #f4f6fc;
+  --farol-text-secondary: #9cb0d1;
+  --farol-text-muted: #6b7fa3;
+  --farol-text-light: #ffffff;
+  --farol-text-subtle: #8294b5;
+
+  /* Bordas */
+  --farol-border: #1e2f50;
+  --farol-border-subtle: rgba(255, 255, 255, 0.08);
+  --farol-border-light: rgba(255, 255, 255, 0.14);
+  --farol-border-hover: #315cf5;
+  --farol-border-focus: #315cf5;
+
+  /* Formulários */
+  --farol-input-bg: #0b1529;
+  --farol-input-border: #233658;
+  --farol-input-focus: #315cf5;
+  --farol-input-placeholder: #5d7092;
+
+  /* Estados Funcionais */
+  --farol-danger: #ef4444;
+  --farol-danger-hover: #dc2626;
+  --farol-danger-subtle: rgba(239, 68, 68, 0.15);
+  --farol-danger-soft: #fca5a5;
+  --farol-success: #10b981;
+  --farol-warning: #f59e0b;
+
+  /* Modais e Overlays */
+  --farol-modal-backdrop: rgba(3, 7, 18, 0.82);
+  --farol-modal-bg: #0d172e;
+  --farol-modal-border: rgba(255, 255, 255, 0.08);
+  --farol-modal-shadow: 0 24px 50px rgba(0, 0, 0, 0.65);
+
+  /* Arredondamentos */
+  --farol-radius-sm: 6px;
+  --farol-radius-md: 10px;
+  --farol-radius-lg: 14px;
+  --farol-radius-xl: 18px;
+  --farol-radius-modal: 20px;
+  --farol-radius-full: 9999px;
+
+  /* Sombras */
+  --farol-shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.25);
+  --farol-shadow-md: 0 4px 14px rgba(0, 0, 0, 0.35);
+  --farol-shadow-lg: 0 10px 28px rgba(0, 0, 0, 0.45);
+  --farol-shadow-glow: 0 0 20px rgba(49, 92, 245, 0.28);
+}
+
 @theme {
-  --color-farol-bg: #050c1a;
-  --color-farol-raised: #1a2849;
-  --color-farol-primary-deep: #2347b8;
-  --color-farol-accent: #7b8cf5;
-  --color-farol-border: #27385f;
+  --color-farol-bg: var(--farol-bg);
+  --color-farol-raised: var(--farol-surface-raised);
+  --color-farol-primary-deep: #1836c0;
+  --color-farol-accent: var(--farol-accent);
+  --color-farol-border: var(--farol-border);
   --font-display: 'Outfit', ui-sans-serif, system-ui, sans-serif;
   --color-farol-grid: #2d5bf0;
-  --color-farol-background: #070e1c;
-  --color-farol-surface: #111d35;
-  --color-farol-surface-raised: #1c2b49;
-  --color-farol-border: #263653;
-  --color-farol-text: #f4f5ff;
-  --color-farol-muted: #aab8d3;
-  --color-farol-primary: #315cf5;
-  --color-farol-primary-deep: #1836c0;
-  --color-farol-primary-hover: #4770ff;
-  --color-farol-accent: #ffe64a;
-  --color-farol-dashboard: #070c16;
-  --color-farol-sidebar: #050911;
-  --color-farol-sidebar-border: #19243a;
-  --color-farol-dashboard-card: #12203e;
-  --color-farol-dashboard-border: #26395c;
-  --color-farol-input: #0b1529;
-  --color-farol-input-border: #344667;
-  --color-farol-danger: #dc2626;
-  --color-farol-danger-hover: #b91c1c;
-  --color-farol-danger-surface: #fee2e2;
-  --color-farol-calendar-text: #101c34;
-  --color-farol-border-light: #e5e7eb;
-  --color-farol-card-hover-border: #3e5c94;
-  --color-farol-footer-border: #202b40;
-  --color-farol-footer-label: #8291ad;
-  --color-farol-progress-ring: #2d4bd0;
-  --color-farol-progress-track: #283854;
-  --color-farol-text-subtle: #9aa8c0;
-  --color-farol-surface-muted: #293650;
-  --color-farol-danger-soft: #ff8c8c;
-  --color-beacon: #f5d547;
-  --color-canvas: #0a1030;
+  --color-farol-background: var(--farol-bg);
+  --color-farol-surface: var(--farol-surface);
+  --color-farol-surface-raised: var(--farol-surface-raised);
+  --color-farol-text: var(--farol-text);
+  --color-farol-muted: var(--farol-text-secondary);
+  --color-farol-primary: var(--farol-primary);
+  --color-farol-primary-hover: var(--farol-primary-hover);
+  --color-farol-dashboard: var(--farol-bg);
+  --color-farol-sidebar: #050912;
+  --color-farol-sidebar-border: #162035;
+  --color-farol-dashboard-card: var(--farol-surface-card);
+  --color-farol-dashboard-border: var(--farol-border);
+  --color-farol-input: var(--farol-input-bg);
+  --color-farol-input-border: var(--farol-input-border);
+  --color-farol-danger: var(--farol-danger);
+  --color-farol-danger-hover: var(--farol-danger-hover);
+  --color-farol-danger-surface: var(--farol-danger-subtle);
+  --color-farol-calendar-text: var(--farol-text);
+  --color-farol-border-light: var(--farol-border-light);
+  --color-farol-card-hover-border: #315cf5;
+  --color-farol-footer-border: #162035;
+  --color-farol-footer-label: var(--farol-text-muted);
+  --color-farol-progress-ring: var(--farol-primary);
+  --color-farol-progress-track: #18284c;
+  --color-farol-text-subtle: var(--farol-text-subtle);
+  --color-farol-surface-muted: var(--farol-surface-muted);
+  --color-farol-danger-soft: var(--farol-danger-soft);
+  --color-beacon: var(--farol-beacon);
+  --color-canvas: #070c1e;
   --color-island: #8fe876;
   --color-island-shore: #4f9e3f;
   --color-island-foreground: #0d1a10;
-  --color-sidebar: #0b1128;
+  --color-sidebar: #050912;
   --color-sidebar-foreground: #c9cfee;
-  --color-sidebar-accent: #161e45;
-  --color-sidebar-border: rgb(255 255 255 / 0.06);
+  --color-sidebar-accent: #131c36;
+  --color-sidebar-border: rgba(255, 255, 255, 0.08);
 }
 
 /* Tokens semânticos restritos ao editor, com cores derivadas do tema Farol. */
 .farol-blocknote {
   color-scheme: dark;
   --radius: 0.625rem;
-  --background: var(--color-farol-surface);
-  --foreground: var(--color-farol-text);
-  --card: var(--color-farol-dashboard-card);
-  --card-foreground: var(--color-farol-text);
-  --popover: var(--color-farol-dashboard-card);
-  --popover-foreground: var(--color-farol-text);
-  --primary: var(--color-farol-primary);
+  --background: var(--farol-surface);
+  --foreground: var(--farol-text);
+  --card: var(--farol-surface-card);
+  --card-foreground: var(--farol-text);
+  --popover: var(--farol-surface-card);
+  --popover-foreground: var(--farol-text);
+  --primary: var(--farol-primary);
   --primary-foreground: #fff;
-  --secondary: var(--color-farol-surface-raised);
-  --secondary-foreground: var(--color-farol-text);
-  --muted: var(--color-farol-surface-raised);
-  --muted-foreground: var(--color-farol-muted);
-  --accent: var(--color-farol-border);
-  --accent-foreground: var(--color-farol-text);
-  --destructive: var(--color-farol-danger);
+  --secondary: var(--farol-surface-raised);
+  --secondary-foreground: var(--farol-text);
+  --muted: var(--farol-surface-raised);
+  --muted-foreground: var(--farol-text-secondary);
+  --accent: var(--farol-border);
+  --accent-foreground: var(--farol-text);
+  --destructive: var(--farol-danger);
   --destructive-foreground: #fff;
-  --border: var(--color-farol-border);
-  --input: var(--color-farol-input-border);
-  --ring: var(--color-farol-accent);
-  --chart-1: var(--color-farol-primary);
-  --chart-2: var(--color-farol-accent);
-  --chart-3: var(--color-island);
-  --chart-4: var(--color-beacon);
-  --chart-5: var(--color-farol-muted);
+  --border: var(--farol-border);
+  --input: var(--farol-input-border);
+  --ring: var(--farol-primary);
+  --chart-1: var(--farol-primary);
+  --chart-2: var(--farol-accent);
+  --chart-3: #8fe876;
+  --chart-4: var(--farol-beacon);
+  --chart-5: var(--farol-text-secondary);
 }
 
 @theme inline {
-  --color-background: var(--color-farol-surface);
-  --color-foreground: var(--color-farol-text);
-  --color-card: var(--color-farol-dashboard-card);
-  --color-card-foreground: var(--color-farol-text);
-  --color-popover: var(--color-farol-dashboard-card);
-  --color-popover-foreground: var(--color-farol-text);
-  --color-primary: var(--color-farol-primary);
+  --color-background: var(--farol-surface);
+  --color-foreground: var(--farol-text);
+  --color-card: var(--farol-surface-card);
+  --color-card-foreground: var(--farol-text);
+  --color-popover: var(--farol-surface-card);
+  --color-popover-foreground: var(--farol-text);
+  --color-primary: var(--farol-primary);
   --color-primary-foreground: #fff;
-  --color-secondary: var(--color-farol-surface-raised);
-  --color-secondary-foreground: var(--color-farol-text);
-  --color-muted: var(--color-farol-surface-raised);
-  --color-muted-foreground: var(--color-farol-muted);
-  --color-accent: var(--color-farol-border);
-  --color-accent-foreground: var(--color-farol-text);
-  --color-destructive: var(--color-farol-danger);
+  --color-secondary: var(--farol-surface-raised);
+  --color-secondary-foreground: var(--farol-text);
+  --color-muted: var(--farol-surface-raised);
+  --color-muted-foreground: var(--farol-text-secondary);
+  --color-accent: var(--farol-border);
+  --color-accent-foreground: var(--farol-text);
+  --color-destructive: var(--farol-danger);
   --color-destructive-foreground: #fff;
-  --color-border: var(--color-farol-border);
-  --color-input: var(--color-farol-input-border);
-  --color-ring: var(--color-farol-accent);
-  --color-chart-1: var(--color-farol-primary);
-  --color-chart-2: var(--color-farol-accent);
-  --color-chart-3: var(--color-island);
-  --color-chart-4: var(--color-beacon);
-  --color-chart-5: var(--color-farol-muted);
+  --color-border: var(--farol-border);
+  --color-input: var(--farol-input-border);
+  --color-ring: var(--farol-primary);
+  --color-chart-1: var(--farol-primary);
+  --color-chart-2: var(--farol-accent);
+  --color-chart-3: #8fe876;
+  --color-chart-4: var(--farol-beacon);
+  --chart-5: var(--farol-text-secondary);
   --radius-sm: calc(0.625rem - 4px);
   --radius-md: calc(0.625rem - 2px);
   --radius-lg: 0.625rem;
@@ -131,39 +205,39 @@ body {
 
 body {
   font-family: 'Outfit', sans-serif;
-  background: var(--color-farol-background);
-  color: var(--color-farol-text);
+  background: var(--farol-bg);
+  color: var(--farol-text);
 }
 
 button,
 input,
-textarea {
+textarea,
+select {
   font: inherit;
 }
+
 html {
   scrollbar-width: thin;
-  scrollbar-color: #426b91 #0c1929;
+  scrollbar-color: #233658 #070c16;
 }
 
 /* Fallback para navegadores sem suporte ao padrão */
-
 @supports not (scrollbar-color: auto) {
   html::-webkit-scrollbar {
     width: 10px;
   }
 
   html::-webkit-scrollbar-track {
-    background: #0c1929;
+    background: #070c16;
   }
 
   html::-webkit-scrollbar-thumb {
-    background: linear-gradient(180deg, #6289ae, #365d82);
-
-    border: 2px solid #0c1929;
+    background: linear-gradient(180deg, #315cf5, #1e3a8a);
+    border: 2px solid #070c16;
     border-radius: 999px;
   }
 
   html::-webkit-scrollbar-thumb:hover {
-    background: #81acd2;
+    background: #426bff;
   }
 }

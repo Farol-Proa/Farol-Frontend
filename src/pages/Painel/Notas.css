@@ -1,7 +1,11 @@
 .notas-card {
   grid-column: 1 / -1;
   min-width: 0;
-  padding: 20px;
+  padding: 22px;
+  background: var(--farol-surface-card);
+  border: 1px solid var(--farol-border);
+  border-radius: 18px;
+  box-shadow: var(--farol-shadow-sm);
 }
 
 .notas-cabecalho,

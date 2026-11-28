@@ -113,48 +113,98 @@ function criarRoadmap(objetivo) {
   };
 }
 
-function MapHeader({ roadmap, objetivos, onChangeRoadmap, onOpenCreate, onOpenIaModal, onDelete, onOpenNotes, onVoltarPainel }) {
+function MapHeader({
+  roadmap,
+  objetivos,
+  onChangeRoadmap,
+  onOpenCreateGoal,
+  onOpenAddIsland,
+  onDelete,
+  onOpenNotes,
+  onVoltarPainel,
+}) {
+  const percentualAtual = roadmap.percentual != null ? roadmap.percentual : null;
+
   return (
     <header className="ilhas-header">
-      <div className="ilhas-heading">
-        <p className="ilhas-eyebrow">
-          <span aria-hidden="true" /> Sua rota
-        </p>
-        <h1>{roadmap.title}</h1>
-        <p className="ilhas-subtitle">{roadmap.objective}</p>
+      {/* Topo do Header: Informações da Rota + Ferramentas do Mapa */}
+      <div className="ilhas-header-top">
+        <div className="ilhas-heading-group">
+          <span className="ilhas-heading-icon" aria-hidden="true">
+            <Icon name="map" size={18} />
+          </span>
+          <div>
+            <div className="ilhas-heading-title-row">
+              <span className="ilhas-eyebrow">Sua rota</span>
+              <h1 className="ilhas-title">{roadmap.title}</h1>
+              {percentualAtual !== null && (
+                <span className="ilhas-progress-badge">
+                  {percentualAtual}% concluído
+                </span>
+              )}
+            </div>
+            <p className="ilhas-subtitle">{roadmap.objective}</p>
+          </div>
+        </div>
+
+        {/* Ferramentas auxiliares do mapa */}
+        <div className="ilhas-header-tools">
+          <button
+            className="ilhas-tool-button"
+            type="button"
+            onClick={onOpenNotes}
+            title="Ver anotações vinculadas a este mapa"
+          >
+            <Icon name="notebook" size={14} />
+            <span>Notas</span>
+          </button>
+          <button
+            className="ilhas-tool-button danger"
+            type="button"
+            onClick={onDelete}
+            title="Excluir este objetivo e suas ilhas"
+          >
+            <Icon name="trash" size={14} />
+            <span>Excluir</span>
+          </button>
+          <button
+            className="ilhas-tool-button voltar"
+            type="button"
+            onClick={onVoltarPainel}
+            title="Voltar ao Painel inicial"
+          >
+            <span>← Início</span>
+          </button>
+        </div>
       </div>
-      <div className="ilhas-profile-area">
-        <button
-          className="ilhas-action-button"
-          type="button"
-          onClick={onVoltarPainel}
-          style={{ background: '#10234A', borderColor: '#26395C' }}
-        >
-          ← Voltar ao Início
-        </button>
-        <label className="roadmap-select-label">
-          <span>Trocar mapa</span>
-          <select value={roadmap.id} onChange={(event) => onChangeRoadmap(event.target.value)}>
-            {objetivos.map((objetivo) => (
-              <option key={objetivo.id} value={objetivo.id}>
-                {objetivo.nome}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button className="ilhas-action-button" type="button" onClick={onOpenCreate}>
-          Novo objetivo
-        </button>
-        <button className="ilhas-action-button ilhas-btn-ia" type="button" onClick={onOpenIaModal}>
-          ✨ Criar com IA
-        </button>
-        <button className="ilhas-action-button" type="button" onClick={onOpenNotes}>
-          Notas do mapa
-        </button>
-        <button className="ilhas-action-button danger" type="button" onClick={onDelete}>
-          Excluir objetivo
-        </button>
-      </div>
+
+      {/* Menu de Navegação e Ações de Mapas (Padrão estrutural da Mentoria) */}
+      <nav className="ilhas-mentoria-menu" aria-label="Menu de mapas e ações">
+        {/* Grupo: Ações de Criação Agrupadas */}
+        <div className="ilhas-menu-actions-section">
+          {/* Ação Primária: Criar novo objetivo */}
+          <button
+            className="ilhas-action-button ilhas-btn-primary"
+            type="button"
+            onClick={onOpenCreateGoal}
+            title="Criar novo objetivo (manual ou com IA)"
+          >
+            <Icon name="plus" size={14} />
+            <span>Criar novo objetivo</span>
+          </button>
+
+          {/* Ação Secundária: Adicionar nova ilha ao mapa atual */}
+          <button
+            className="ilhas-action-button ilhas-btn-secondary"
+            type="button"
+            onClick={onOpenAddIsland}
+            title={`Adicionar nova ilha ao mapa ${roadmap.title}`}
+          >
+            <Icon name="sparkles" size={14} className="text-[#F5C96A]" />
+            <span>Adicionar nova ilha</span>
+          </button>
+        </div>
+      </nav>
     </header>
   );
 }
@@ -201,6 +251,96 @@ function RoadmapsStrip({ objetivos, selectedId, onSelectRoadmap }) {
   );
 }
 
+function ModalEscolhaObjetivo({ onClose, onEscolherManual, onEscolherIa }) {
+  useEffect(() => {
+    function handleKeyDown(e) {
+      if (e.key === 'Escape') onClose();
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
+
+  return (
+    <div
+      className="ilhas-modal-backdrop"
+      role="presentation"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <section
+        className="ilhas-modal ilhas-modal-escolha"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="escolha-objetivo-titulo"
+      >
+        <div className="ilhas-modal-header-with-close">
+          <div>
+            <h2 id="escolha-objetivo-titulo" className="ilhas-modal-title">
+              Criar novo objetivo
+            </h2>
+            <p className="ilhas-modal-subtitle">
+              Escolha como deseja estruturar a sua rota de aprendizado.
+            </p>
+          </div>
+          <button
+            type="button"
+            className="ilhas-modal-close-btn"
+            onClick={onClose}
+            aria-label="Fechar modal de criação de objetivo"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div className="ilhas-escolha-grid">
+          {/* Opção 1: Criar manualmente */}
+          <button
+            type="button"
+            className="ilhas-escolha-card"
+            onClick={onEscolherManual}
+          >
+            <div className="ilhas-escolha-icon manual">
+              <Icon name="map" size={24} />
+            </div>
+            <div className="ilhas-escolha-content">
+              <div className="ilhas-escolha-tag-wrapper">
+                <span className="ilhas-escolha-tag manual">Controle total</span>
+              </div>
+              <h3 className="ilhas-escolha-titulo">Criar manualmente</h3>
+              <p className="ilhas-escolha-desc">
+                Defina você mesmo o título, a descrição e a prioridade do seu objetivo, criando cada etapa e tarefa no seu ritmo.
+              </p>
+            </div>
+            <span className="ilhas-escolha-arrow">Prosseguir →</span>
+          </button>
+
+          {/* Opção 2: Criar com IA */}
+          <button
+            type="button"
+            className="ilhas-escolha-card ia"
+            onClick={onEscolherIa}
+          >
+            <div className="ilhas-escolha-icon ia">
+              <Icon name="sparkles" size={24} />
+            </div>
+            <div className="ilhas-escolha-content">
+              <div className="ilhas-escolha-tag-wrapper">
+                <span className="ilhas-escolha-tag ia">✨ Farol IA</span>
+              </div>
+              <h3 className="ilhas-escolha-titulo">Criar com IA</h3>
+              <p className="ilhas-escolha-desc">
+                Descreva sua meta em poucas palavras e receba automaticamente um roteiro com ilhas sugeridas, tópicos e tarefas práticas.
+              </p>
+            </div>
+            <span className="ilhas-escolha-arrow ia">Gerar roteiro →</span>
+          </button>
+        </div>
+      </section>
+    </div>
+  );
+}
+
 function ModalObjetivo({ onClose, onCreate }) {
   const [titulo, setTitulo] = useState('');
   const [descricao, setDescricao] = useState('');
@@ -208,8 +348,30 @@ function ModalObjetivo({ onClose, onCreate }) {
   const [erro, setErro] = useState('');
   const [salvando, setSalvando] = useState(false);
 
+  const handleFechar = useCallback(() => {
+    if (salvando) return;
+    if (titulo.trim() || descricao.trim()) {
+      if (window.confirm('Existem dados preenchidos que não foram salvos. Deseja realmente fechar?')) {
+        onClose();
+      }
+    } else {
+      onClose();
+    }
+  }, [salvando, titulo, descricao, onClose]);
+
+  useEffect(() => {
+    function handleKeyDown(e) {
+      if (e.key === 'Escape') {
+        handleFechar();
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [handleFechar]);
+
   async function enviar(event) {
     event.preventDefault();
+    if (!titulo.trim()) return;
     setErro('');
     setSalvando(true);
     try {
@@ -227,7 +389,7 @@ function ModalObjetivo({ onClose, onCreate }) {
       className="ilhas-modal-backdrop"
       role="presentation"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (event.target === event.currentTarget) handleFechar();
       }}
     >
       <section
@@ -236,7 +398,25 @@ function ModalObjetivo({ onClose, onCreate }) {
         aria-modal="true"
         aria-labelledby="novo-objetivo-titulo"
       >
-        <h2 id="novo-objetivo-titulo">Criar objetivo</h2>
+        <div className="ilhas-modal-header-with-close">
+          <div>
+            <h2 id="novo-objetivo-titulo" className="ilhas-modal-title">
+              Criar objetivo manualmente
+            </h2>
+            <p className="ilhas-modal-subtitle">
+              Preencha os detalhes para iniciar sua nova rota de objetivos.
+            </p>
+          </div>
+          <button
+            type="button"
+            className="ilhas-modal-close-btn"
+            onClick={handleFechar}
+            aria-label="Fechar modal"
+          >
+            ✕
+          </button>
+        </div>
+
         <form onSubmit={enviar}>
           <label>
             Título
@@ -246,6 +426,7 @@ function ModalObjetivo({ onClose, onCreate }) {
               maxLength={180}
               value={titulo}
               onChange={(event) => setTitulo(event.target.value)}
+              placeholder="Ex.: Aprender React e Desenvolvimento Web"
             />
           </label>
           <label>
@@ -254,6 +435,7 @@ function ModalObjetivo({ onClose, onCreate }) {
               rows="3"
               value={descricao}
               onChange={(event) => setDescricao(event.target.value)}
+              placeholder="Qual é a sua motivação e propósito para este objetivo?"
             />
           </label>
           <label>
@@ -264,13 +446,153 @@ function ModalObjetivo({ onClose, onCreate }) {
               <option value="ALTA">Alta</option>
             </select>
           </label>
-          {erro && <p role="alert">{erro}</p>}
+          {erro && (
+            <p role="alert" className="ilhas-modal-error">
+              {erro}
+            </p>
+          )}
           <div className="ilhas-modal-actions">
-            <button type="button" onClick={onClose}>
+            <button
+              type="button"
+              className="ilhas-modal-btn-cancelar"
+              disabled={salvando}
+              onClick={handleFechar}
+            >
               Cancelar
             </button>
-            <button type="submit" disabled={salvando}>
-              {salvando ? 'Salvando...' : 'Criar objetivo'}
+            <button
+              type="submit"
+              className="ilhas-modal-btn-salvar"
+              disabled={salvando}
+            >
+              {salvando ? 'Criando objetivo...' : 'Criar objetivo'}
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  );
+}
+
+function ModalNovaIlha({ mapaNome, onClose, onCreate }) {
+  const [titulo, setTitulo] = useState('');
+  const [descricao, setDescricao] = useState('');
+  const [erro, setErro] = useState('');
+  const [salvando, setSalvando] = useState(false);
+
+  const handleFechar = useCallback(() => {
+    if (salvando) return;
+    if (titulo.trim() || descricao.trim()) {
+      if (window.confirm('Existem dados preenchidos que não foram salvos. Deseja realmente fechar?')) {
+        onClose();
+      }
+    } else {
+      onClose();
+    }
+  }, [salvando, titulo, descricao, onClose]);
+
+  useEffect(() => {
+    function handleKeyDown(e) {
+      if (e.key === 'Escape') {
+        handleFechar();
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [handleFechar]);
+
+  async function enviar(event) {
+    event.preventDefault();
+    if (!titulo.trim()) return;
+    setErro('');
+    setSalvando(true);
+    try {
+      await onCreate({
+        titulo: titulo.trim(),
+        descricao: descricao.trim(),
+      });
+      onClose();
+    } catch (requestError) {
+      setErro(requestError.message || 'Não foi possível criar a etapa.');
+    } finally {
+      setSalvando(false);
+    }
+  }
+
+  return (
+    <div
+      className="ilhas-modal-backdrop"
+      role="presentation"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) handleFechar();
+      }}
+    >
+      <section
+        className="ilhas-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="nova-ilha-titulo"
+      >
+        <div className="ilhas-modal-header-with-close">
+          <div>
+            <h2 id="nova-ilha-titulo" className="ilhas-modal-title">
+              Nova ilha
+            </h2>
+            <p className="ilhas-modal-subtitle">
+              Adicione uma nova etapa ao mapa <strong>{mapaNome}</strong>.
+            </p>
+          </div>
+          <button
+            type="button"
+            className="ilhas-modal-close-btn"
+            onClick={handleFechar}
+            aria-label="Fechar modal de nova ilha"
+          >
+            ✕
+          </button>
+        </div>
+
+        <form onSubmit={enviar}>
+          <label>
+            Título da ilha
+            <input
+              autoFocus
+              required
+              maxLength={180}
+              value={titulo}
+              onChange={(event) => setTitulo(event.target.value)}
+              placeholder="Ex.: Estudar fundamentos"
+            />
+          </label>
+          <label>
+            Descrição
+            <textarea
+              rows="3"
+              value={descricao}
+              onChange={(event) => setDescricao(event.target.value)}
+              placeholder="O que será explorado e conquistado nesta etapa?"
+            />
+          </label>
+          {erro && (
+            <p role="alert" className="ilhas-modal-error">
+              {erro}
+            </p>
+          )}
+          <div className="ilhas-modal-actions">
+            <button
+              type="button"
+              className="ilhas-modal-btn-cancelar"
+              disabled={salvando}
+              onClick={handleFechar}
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              className="ilhas-modal-btn-salvar"
+              disabled={salvando}
+            >
+              {salvando ? 'Criando ilha...' : 'Criar ilha'}
             </button>
           </div>
         </form>
@@ -1086,10 +1408,10 @@ function Ilhas({
   const [selectedGoalId, setSelectedGoalId] = useState(objetivoSelecionado);
   const [selectedStageId, setSelectedStageId] = useState(etapaSelecionadaInicial ?? null);
   const [tarefaDestacadaId, setTarefaDestacadaId] = useState(tarefaFocoId ?? null);
+  const [modalEscolhaAberto, setModalEscolhaAberto] = useState(false);
+  const [modalNovaIlhaAberto, setModalNovaIlhaAberto] = useState(false);
   const [modalAberto, setModalAberto] = useState(abrirModalObjetivo);
   const [modalIaAberto, setModalIaAberto] = useState(abrirModalIa ?? false);
-  const [tituloEtapa, setTituloEtapa] = useState('');
-  const [descricaoEtapa, setDescricaoEtapa] = useState('');
   const [erroAcao, setErroAcao] = useState('');
 
   useEffect(() => {
@@ -1166,22 +1488,6 @@ function Ilhas({
     }
   }, [onCarregarIlha]);
 
-  async function criarEtapa(event) {
-    event.preventDefault();
-    if (!objetivo || !tituloEtapa.trim()) return;
-    setErroAcao('');
-    try {
-      await onAdicionarEtapa(objetivo.id, {
-        titulo: tituloEtapa.trim(),
-        descricao: descricaoEtapa.trim(),
-      });
-      setTituloEtapa('');
-      setDescricaoEtapa('');
-    } catch (requestError) {
-      setErroAcao(requestError.message || 'Não foi possível criar a etapa.');
-    }
-  }
-
   async function excluirObjetivo() {
     if (!objetivo || !window.confirm(`Excluir o objetivo “${objetivo.nome}”?`)) return;
     setErroAcao('');
@@ -1207,33 +1513,28 @@ function Ilhas({
                 setSelectedGoalId(id);
                 setSelectedStageId(null);
               }}
-              onOpenCreate={() => setModalAberto(true)}
-              onOpenIaModal={() => setModalIaAberto(true)}
+              onOpenCreateGoal={() => setModalEscolhaAberto(true)}
+              onOpenAddIsland={() => setModalNovaIlhaAberto(true)}
               onDelete={excluirObjetivo}
               onOpenNotes={() => onNavegar('Anotações', { objetivoId: objetivo.id })}
               onVoltarPainel={() => onNavegar('Início')}
             />
-            <form className="ilhas-add-stage" onSubmit={criarEtapa}>
-              <label>
-                Nova etapa
-                <input
-                  required
-                  value={tituloEtapa}
-                  onChange={(event) => setTituloEtapa(event.target.value)}
-                  placeholder="Ex.: Estudar fundamentos"
-                />
-              </label>
-              <label>
-                Descrição
-                <input
-                  value={descricaoEtapa}
-                  onChange={(event) => setDescricaoEtapa(event.target.value)}
-                  placeholder="O que será feito nesta etapa?"
-                />
-              </label>
-              <button type="submit">Adicionar etapa</button>
-            </form>
-            {roadmap.islands.length === 0 && <p role="status">Este mapa ainda não tem ilhas. Crie uma etapa para começar.</p>}
+            {roadmap.islands.length === 0 && (
+              <div className="ilhas-empty-stage-banner" role="status">
+                <span>Este mapa ainda não possui ilhas cadastradas.</span>
+                <button type="button" onClick={() => setModalNovaIlhaAberto(true)}>
+                  + Adicionar primeira ilha
+                </button>
+              </div>
+            )}
+            <RoadmapsStrip
+              objetivos={objetivos}
+              selectedId={objetivo.id}
+              onSelectRoadmap={(id) => {
+                setSelectedGoalId(id);
+                setSelectedStageId(null);
+              }}
+            />
             <RoadmapCanvas
               roadmap={roadmap}
               temaOceano={preferencias?.ilhas?.estiloOceano || preferencias?.ilhas?.temaOceano || 'oceano-noturno'}
@@ -1251,29 +1552,18 @@ function Ilhas({
             {roadmap.invalidConnectionCount > 0 && (
               <p role="status" className="ilhas-error">{roadmap.invalidConnectionCount} conexão(ões) não foram exibidas porque a API não retornou identificador ou ilhas de origem e destino.</p>
             )}
-            <RoadmapsStrip
-              objetivos={objetivos}
-              selectedId={objetivo.id}
-              onSelectRoadmap={(id) => {
-                setSelectedGoalId(id);
-                setSelectedStageId(null);
-              }}
-            />
           </>
         ) : (
           <section className="ilhas-empty-state">
             <h1>{carregando ? 'Carregando seus objetivos...' : 'Sua jornada começa aqui'}</h1>
             <p>{erro || 'Crie um objetivo para começar a montar seu mapa de etapas.'}</p>
             <div className="ilhas-empty-actions">
-              <button type="button" onClick={() => setModalAberto(true)}>
-                Criar manual
-              </button>
               <button
                 type="button"
-                className="ilhas-btn-ia"
-                onClick={() => setModalIaAberto(true)}
+                className="ilhas-action-button ilhas-btn-primary"
+                onClick={() => setModalEscolhaAberto(true)}
               >
-                ✨ Criar com IA
+                Criar novo objetivo
               </button>
             </div>
           </section>
@@ -1313,6 +1603,32 @@ function Ilhas({
           }}
         />
       )}
+      {modalEscolhaAberto && (
+        <ModalEscolhaObjetivo
+          onClose={() => setModalEscolhaAberto(false)}
+          onEscolherManual={() => {
+            setModalEscolhaAberto(false);
+            setModalAberto(true);
+          }}
+          onEscolherIa={() => {
+            setModalEscolhaAberto(false);
+            setModalIaAberto(true);
+          }}
+        />
+      )}
+      {modalNovaIlhaAberto && objetivo && (
+        <ModalNovaIlha
+          mapaNome={objetivo.nome}
+          onClose={() => setModalNovaIlhaAberto(false)}
+          onCreate={async (dados) => {
+            setErroAcao('');
+            await onAdicionarEtapa(objetivo.id, {
+              titulo: dados.titulo,
+              descricao: dados.descricao,
+            });
+          }}
+        />
+      )}
       {modalAberto && (
         <ModalObjetivo
           onClose={() => setModalAberto(false)}
@@ -1338,4 +1654,5 @@ function Ilhas({
   );
 }
 
+export { MapHeader, RoadmapsStrip, ModalEscolhaObjetivo, ModalNovaIlha, ModalObjetivo };
 export default Ilhas;

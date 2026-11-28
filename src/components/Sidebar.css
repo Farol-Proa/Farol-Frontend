@@ -13,9 +13,9 @@
   flex: 1;
   flex-direction: column;
   padding: 14px 12px;
-  border: 1px solid rgb(255 255 255 / 0.06);
+  border: 1px solid var(--farol-border);
   border-radius: 24px;
-  background: #0b1128;
+  background: var(--farol-surface-card);
   overflow-y: auto;
   overflow-x: hidden;
   scrollbar-width: none;
@@ -44,9 +44,9 @@
   flex: 0 0 auto;
   place-items: center;
   border-radius: 50%;
-  background: #3b5bff;
-  color: #f5d547;
-  box-shadow: 0 0 24px -4px rgb(59 91 255 / 0.8);
+  background: var(--farol-primary);
+  color: var(--farol-accent);
+  box-shadow: 0 0 24px -4px rgba(49, 92, 245, 0.8);
 }
 
 .farol-sidebar-nav {
@@ -92,9 +92,9 @@
 
 .farol-nav-link.is-active,
 .farol-settings-link.is-active {
-  background: #3b5bff;
+  background: var(--farol-primary);
   color: white;
-  box-shadow: 0 8px 24px -10px rgb(59 91 255 / 0.9);
+  box-shadow: 0 8px 24px -10px rgba(49, 92, 245, 0.9);
 }
 
 .farol-streak-card {

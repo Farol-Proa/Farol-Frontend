@@ -373,20 +373,20 @@ export default function Autenticacao({
   // ESTILOS REUTILIZÁVEIS
 
   const inputClass =
-    'w-full h-12 rounded-lg border border-gray-300 bg-gray-100 px-3 text-sm text-gray-800 outline-none transition focus:border-2 focus:border-yellow-400 focus:bg-white';
+    'w-full h-12 rounded-xl border border-[#233658] bg-[#0B1529] px-3.5 text-sm text-[#F4F6FC] placeholder-[#5D7092] outline-none transition focus:border-[#315CF5] focus:ring-2 focus:ring-[#315CF5]/25';
 
   const labelClass = 'mb-2 block text-sm font-medium text-slate-200';
 
   const buttonClass =
-    'mt-2 h-12 w-full rounded-lg bg-yellow-400 font-bold text-[#332A16] transition hover:-translate-y-0.5 hover:bg-yellow-300';
+    'mt-2 h-12 w-full rounded-xl bg-[#315CF5] font-bold text-white shadow-lg shadow-blue-500/20 transition hover:-translate-y-0.5 hover:bg-[#426BFF] active:bg-[#254ACC] cursor-pointer';
 
   return (
     <>
-      <main className="flex min-h-screen items-center justify-center bg-[#101626] p-4 md:p-6">
-        <div className="grid min-h-[590px] w-full max-w-[1050px] grid-cols-1 overflow-hidden rounded-[22px] bg-[#18243A] shadow-2xl md:grid-cols-[1.15fr_0.85fr]">
-          {/* PAINEL AZUL */}
+      <main className="flex min-h-screen items-center justify-center bg-[#070C16] p-4 md:p-6">
+        <div className="grid min-h-[590px] w-full max-w-[1050px] grid-cols-1 overflow-hidden rounded-[22px] border border-[#1E2F50] bg-[#0D172E] shadow-2xl md:grid-cols-[1.15fr_0.85fr]">
+          {/* PAINEL AZUL NÁUTICO */}
 
-          <section className="relative flex flex-col overflow-hidden bg-gradient-to-br from-[#087BFA] to-[#0756D5] p-6 text-white md:p-8">
+          <section className="relative flex flex-col overflow-hidden bg-gradient-to-br from-[#0A1633] via-[#0E204A] to-[#081226] border-r border-[#1B2B4D] p-6 text-white md:p-8">
             {/* TEXTURA */}
 
             <div
@@ -420,7 +420,7 @@ export default function Autenticacao({
 
           {/* PAINEL DOS FORMULÁRIOS */}
 
-          <section className="flex items-center justify-center bg-[#18243A] px-6 py-10 text-white md:px-9">
+          <section className="flex items-center justify-center bg-[#0D172E] px-6 py-10 text-white md:px-9">
             <div className="w-full max-w-[350px]">
               {/* TELA 1 - LOGIN */}
 
@@ -468,7 +468,7 @@ export default function Autenticacao({
                   <button
                     type="button"
                     onClick={() => showScreen('login')}
-                    className="font-bold text-yellow-300 hover:underline"
+                    className="font-bold text-blue-400 hover:text-blue-300 hover:underline"
                   >
                     Voltar ao login
                   </button>
@@ -494,7 +494,7 @@ export default function Autenticacao({
                   <button
                     type="button"
                     onClick={() => showScreen('login')}
-                    className="mt-5 font-bold text-yellow-300 hover:underline"
+                    className="mt-5 font-bold text-blue-400 hover:text-blue-300 hover:underline"
                   >
                     Voltar ao login
                   </button>
@@ -547,7 +547,7 @@ export default function Autenticacao({
                           const val = e.target.value.replace(/\D/g, '').slice(0, 6);
                           setVerificationCode(val);
                         }}
-                        className="w-full h-14 rounded-lg border border-gray-300 bg-gray-100 text-center font-mono text-3xl font-extrabold tracking-[0.4em] text-gray-900 outline-none transition focus:border-2 focus:border-yellow-400 focus:bg-white"
+                        className="w-full h-14 rounded-xl border border-[#233658] bg-[#0B1529] text-center font-mono text-3xl font-extrabold tracking-[0.4em] text-[#F4F6FC] outline-none transition focus:border-2 focus:border-[#315CF5] focus:ring-2 focus:ring-[#315CF5]/25"
                       />
                     </div>
 
@@ -564,10 +564,10 @@ export default function Autenticacao({
                         type="button"
                         disabled={codeCountdown > 0}
                         onClick={handleResendCode}
-                        className={`w-full py-2.5 text-xs font-semibold rounded-lg border transition ${
+                        className={`w-full py-2.5 text-xs font-semibold rounded-xl border transition ${
                           codeCountdown > 0
                             ? 'text-slate-400 border-slate-700 bg-slate-800/40 cursor-not-allowed'
-                            : 'text-yellow-300 border-yellow-400/40 hover:bg-yellow-400/10'
+                            : 'text-blue-400 border-blue-500/40 hover:bg-blue-500/10'
                         }`}
                       >
                         {codeCountdown > 0
@@ -597,7 +597,7 @@ export default function Autenticacao({
                   <button
                     type="button"
                     onClick={() => showScreen('login')}
-                    className="mb-5 text-sm text-slate-300 hover:text-yellow-300"
+                    className="mb-5 text-sm text-slate-300 hover:text-blue-400"
                   >
                     ← Voltar para login
                   </button>
@@ -636,7 +636,7 @@ export default function Autenticacao({
                   <button
                     type="button"
                     onClick={() => showScreen('login')}
-                    className="font-bold text-yellow-300 hover:underline"
+                    className="font-bold text-blue-400 hover:text-blue-300 hover:underline"
                   >
                     Voltar ao login
                   </button>
@@ -648,7 +648,7 @@ export default function Autenticacao({
                   <button
                     type="button"
                     onClick={() => showScreen('login')}
-                    className="mb-5 text-sm text-slate-300 hover:text-yellow-300"
+                    className="mb-5 text-sm text-slate-300 hover:text-blue-400"
                   >
                     ← Voltar para login
                   </button>
@@ -668,7 +668,7 @@ export default function Autenticacao({
                       <button
                         type="button"
                         onClick={() => setShowResetPassword((prev) => !prev)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500 hover:text-slate-800"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 hover:text-white"
                       >
                         {showResetPassword ? 'Ocultar' : 'Mostrar'}
                       </button>
@@ -687,7 +687,7 @@ export default function Autenticacao({
                       <button
                         type="button"
                         onClick={() => setShowConfirmResetPassword((prev) => !prev)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500 hover:text-slate-800"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 hover:text-white"
                       >
                         {showConfirmResetPassword ? 'Ocultar' : 'Mostrar'}
                       </button>
@@ -711,7 +711,7 @@ export default function Autenticacao({
                   <button
                     type="button"
                     onClick={() => showScreen('login')}
-                    className="font-bold text-yellow-300 hover:underline"
+                    className="font-bold text-blue-400 hover:text-blue-300 hover:underline"
                   >
                     Ir para o login
                   </button>
@@ -766,7 +766,7 @@ export default function Autenticacao({
                         <button
                           type="button"
                           onClick={() => setShowLoginPassword((prev) => !prev)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500 hover:text-slate-800"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 hover:text-white"
                         >
                           {showLoginPassword ? 'Ocultar' : 'Mostrar'}
                         </button>
@@ -776,7 +776,7 @@ export default function Autenticacao({
                     <button
                       type="button"
                       onClick={handleForgotPassword}
-                      className="mb-4 block w-full text-right text-xs text-yellow-300 hover:underline"
+                      className="mb-4 block w-full text-right text-xs text-blue-400 hover:text-blue-300 hover:underline"
                     >
                       Esqueceu sua senha?
                     </button>
@@ -811,9 +811,9 @@ export default function Autenticacao({
                   </form>
 
                   <div className="my-6 flex items-center gap-3 text-xs text-slate-400">
-                    <div className="h-px flex-1 bg-slate-500" />
+                    <div className="h-px flex-1 bg-[#1E2F50]" />
                     ou
-                    <div className="h-px flex-1 bg-slate-500" />
+                    <div className="h-px flex-1 bg-[#1E2F50]" />
                   </div>
 
                   <SocialButtons onSocial={handleSocial} />
@@ -822,7 +822,7 @@ export default function Autenticacao({
                     Não tem uma conta?{' '}
                     <button
                       onClick={() => showScreen('register')}
-                      className="font-bold text-yellow-300 hover:underline"
+                      className="font-bold text-blue-400 hover:text-blue-300 hover:underline"
                     >
                       Inscreva-se
                     </button>
@@ -836,7 +836,7 @@ export default function Autenticacao({
                 <div>
                   <button
                     onClick={() => showScreen('login')}
-                    className="mb-5 text-sm text-slate-300 hover:text-yellow-300"
+                    className="mb-5 text-sm text-slate-300 hover:text-blue-400"
                   >
                     ← Voltar para login
                   </button>
@@ -906,7 +906,7 @@ export default function Autenticacao({
                     Já tem uma conta?{' '}
                     <button
                       onClick={() => showScreen('login')}
-                      className="font-bold text-yellow-300 hover:underline"
+                      className="font-bold text-blue-400 hover:text-blue-300 hover:underline"
                     >
                       Entre
                     </button>
@@ -920,7 +920,7 @@ export default function Autenticacao({
                 <div>
                   <button
                     onClick={() => showScreen('register')}
-                    className="mb-5 text-sm text-slate-300 hover:text-yellow-300"
+                    className="mb-5 text-sm text-slate-300 hover:text-blue-400"
                   >
                     ← Voltar
                   </button>
@@ -955,7 +955,7 @@ export default function Autenticacao({
                         <button
                           type="button"
                           onClick={() => setShowRegisterPassword((prev) => !prev)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500 hover:text-slate-800"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 hover:text-white"
                         >
                           {showRegisterPassword ? 'Ocultar' : 'Mostrar'}
                         </button>
@@ -977,7 +977,7 @@ export default function Autenticacao({
                         <button
                           type="button"
                           onClick={() => setShowConfirmPassword((prev) => !prev)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500 hover:text-slate-800"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 hover:text-white"
                         >
                           {showConfirmPassword ? 'Ocultar' : 'Mostrar'}
                         </button>
@@ -997,7 +997,7 @@ export default function Autenticacao({
                     Já tem uma conta?{' '}
                     <button
                       onClick={() => showScreen('login')}
-                      className="font-bold text-yellow-300 hover:underline"
+                      className="font-bold text-blue-400 hover:text-blue-300 hover:underline"
                     >
                       Entre
                     </button>
@@ -1020,11 +1020,11 @@ function SocialButtons({ onSocial }) {
       <button
         type="button"
         onClick={() => onSocial('Google')}
-        className="h-11 flex-1 rounded-lg border border-gray-300 bg-gray-100 px-3 text-xs font-bold text-gray-700 transition hover:bg-white hover:-translate-y-0.5 flex items-center justify-center gap-2"
+        className="h-11 flex-1 rounded-xl border border-[#233658] bg-[#0B1529] px-3 text-xs font-semibold text-slate-200 transition hover:bg-[#142244] hover:border-slate-500 hover:-translate-y-0.5 flex items-center justify-center gap-2"
       >
-        <span className="text-base font-extrabold">G</span>
+        <span className="text-base font-extrabold text-blue-400">G</span>
         <span>Google</span>
-        <span className="rounded bg-amber-200/90 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-amber-900">
+        <span className="rounded bg-[#f5c96a]/15 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-[#f5c96a] border border-[#f5c96a]/30">
           Em breve
         </span>
       </button>
@@ -1032,11 +1032,11 @@ function SocialButtons({ onSocial }) {
       <button
         type="button"
         onClick={() => onSocial('Facebook')}
-        className="h-11 flex-1 rounded-lg border border-gray-300 bg-gray-100 px-3 text-xs font-bold text-gray-700 transition hover:bg-white hover:-translate-y-0.5 flex items-center justify-center gap-2"
+        className="h-11 flex-1 rounded-xl border border-[#233658] bg-[#0B1529] px-3 text-xs font-semibold text-slate-200 transition hover:bg-[#142244] hover:border-slate-500 hover:-translate-y-0.5 flex items-center justify-center gap-2"
       >
-        <span className="text-base font-extrabold">f</span>
+        <span className="text-base font-extrabold text-blue-400">f</span>
         <span>Facebook</span>
-        <span className="rounded bg-amber-200/90 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-amber-900">
+        <span className="rounded bg-[#f5c96a]/15 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-[#f5c96a] border border-[#f5c96a]/30">
           Em breve
         </span>
       </button>

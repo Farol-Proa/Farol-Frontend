@@ -393,7 +393,7 @@ export default function LoginMentor({ onLoginSucesso }) {
                   <button
                     type="submit"
                     disabled={codigo.length !== 6 || carregandoCodigo}
-                    className="w-full rounded-xl bg-[#FFDF36] py-3 font-extrabold text-[#101827] transition hover:bg-yellow-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full rounded-xl bg-[#315CF5] py-3 font-bold text-white shadow-lg shadow-blue-500/20 transition hover:bg-[#426BFF] disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {carregandoCodigo ? "Confirmando..." : "Confirmar código"}
                   </button>
@@ -499,7 +499,7 @@ export default function LoginMentor({ onLoginSucesso }) {
                         setErroVerificacao("");
                         setMsgVerificacao("Digite o código de 6 dígitos enviado para seu e-mail ou solicite o reenvio.");
                       }}
-                      className="mt-2 block font-bold text-yellow-300 underline hover:text-yellow-200 text-xs text-left"
+                      className="mt-2 block font-bold text-blue-400 underline hover:text-blue-300 text-xs text-left"
                     >
                       Confirmar meu e-mail com código de 6 dígitos →
                     </button>
@@ -510,7 +510,7 @@ export default function LoginMentor({ onLoginSucesso }) {
               <button
                 type="submit"
                 disabled={carregando}
-                className="mt-7 w-full rounded-xl bg-[#FFDF36] py-3 font-extrabold text-[#101827] transition hover:bg-yellow-300 disabled:opacity-50"
+                className="mt-7 w-full rounded-xl bg-[#315CF5] py-3 font-bold text-white shadow-lg shadow-blue-500/20 transition hover:bg-[#426BFF] disabled:opacity-50"
               >
                 {carregando ? "Entrando..." : "Entrar"}
               </button>
@@ -557,7 +557,7 @@ export default function LoginMentor({ onLoginSucesso }) {
                 <button
                   type="button"
                   onClick={() => setModalRecuperacao(false)}
-                  className="w-full rounded-xl bg-[#FFDF36] py-3 text-sm font-extrabold text-[#101827] hover:bg-yellow-300"
+                  className="w-full rounded-xl bg-[#315CF5] py-3 text-sm font-bold text-white shadow-lg shadow-blue-500/20 hover:bg-[#426BFF]"
                 >
                   Voltar ao login
                 </button>
@@ -597,7 +597,7 @@ export default function LoginMentor({ onLoginSucesso }) {
                   <button
                     type="submit"
                     disabled={enviandoRecuperacao}
-                    className="flex-1 rounded-xl bg-[#FFDF36] py-2.5 text-xs font-extrabold text-[#101827] hover:bg-yellow-300 disabled:opacity-50"
+                    className="flex-1 rounded-xl bg-[#315CF5] py-2.5 text-xs font-bold text-white shadow-lg shadow-blue-500/20 hover:bg-[#426BFF] disabled:opacity-50"
                   >
                     {enviandoRecuperacao ? "Enviando..." : "Enviar link"}
                   </button>

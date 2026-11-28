@@ -399,7 +399,7 @@ export default function CadastroMentor() {
                   </a>
                   <a
                     href="/login-mentor"
-                    className="rounded-xl bg-[#FFDF36] px-6 py-3 font-extrabold text-[#101827] transition hover:bg-yellow-300"
+                    className="rounded-xl bg-[#315CF5] px-6 py-3 font-bold text-white shadow-lg shadow-blue-500/20 transition hover:bg-[#426BFF]"
                   >
                     Acessar área do mentor →
                   </a>
@@ -464,7 +464,7 @@ export default function CadastroMentor() {
                   <button
                     type="submit"
                     disabled={codigoVerificacao.length !== 6 || carregandoCodigo}
-                    className="w-full rounded-xl bg-[#FFDF36] py-3 font-extrabold text-[#101827] transition hover:bg-yellow-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full rounded-xl bg-[#315CF5] py-3 font-bold text-white shadow-lg shadow-blue-500/20 transition hover:bg-[#426BFF] disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {carregandoCodigo ? "Confirmando..." : "Confirmar código"}
                   </button>
@@ -786,7 +786,7 @@ export default function CadastroMentor() {
                 {etapa < 3 ? (
                   <button
                     type="submit"
-                    className="flex-1 rounded-xl bg-[#FFDF36] py-3 font-extrabold text-[#101827] transition hover:bg-yellow-300"
+                    className="flex-1 rounded-xl bg-[#315CF5] py-3 font-bold text-white shadow-lg shadow-blue-500/20 transition hover:bg-[#426BFF]"
                   >
                     Continuar →
                   </button>
@@ -794,7 +794,7 @@ export default function CadastroMentor() {
                   <button
                     type="submit"
                     disabled={carregando}
-                    className="flex-1 rounded-xl bg-[#FFDF36] py-3 font-extrabold text-[#101827] transition hover:bg-yellow-300 disabled:opacity-50"
+                    className="flex-1 rounded-xl bg-[#315CF5] py-3 font-bold text-white shadow-lg shadow-blue-500/20 transition hover:bg-[#426BFF] disabled:opacity-50"
                   >
                     {carregando ? "Enviando dados..." : "Enviar cadastro"}
                   </button>

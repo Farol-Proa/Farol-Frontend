@@ -1,441 +1,168 @@
 .card-intensivo-farol {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 20px;
-  background: linear-gradient(180deg, #131b38 0%, #0c1228 100%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 20px;
-  color: #e2e8f0;
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
-  position: relative;
-  overflow: hidden;
-}
-
-/* Efeito sutil de iluminação ambiente no topo do card */
-.card-intensivo-farol::before {
-  content: '';
-  position: absolute;
-  top: -40px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 220px;
-  height: 80px;
-  background: radial-gradient(circle, rgba(251, 191, 36, 0.12) 0%, transparent 70%);
-  filter: blur(20px);
-  pointer-events: none;
-}
-
-/* ========================================================
-   CABEÇALHO DO INTENSIVO
-   ======================================================== */
-
-.intensivo-header {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  position: relative;
-  z-index: 1;
-}
-
-.intensivo-tag-wrapper {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(4.5rem, 25%);
+  align-content: start;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 1rem;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  color: var(--farol-text);
+  background: var(--farol-surface-card);
+  border: 1px solid var(--farol-border);
+  border-radius: 16px;
 }
-
-.intensivo-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  background: rgba(251, 191, 36, 0.12);
-  border: 1px solid rgba(251, 191, 36, 0.25);
-  border-radius: 20px;
-  color: #fbbf24;
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+.card-intensivo-farol > :not(.intensivo-header, .intensivo-farol-visual) {
+  grid-column: 1 / -1;
 }
-
-.intensivo-recorde {
-  font-size: 12px;
-  color: #94a3b8;
-  font-weight: 500;
-}
-
-.intensivo-dias-bloco {
-  margin-top: 4px;
-}
-
-.intensivo-dias-valor {
-  font-size: 26px;
-  font-weight: 800;
-  color: #ffffff;
-  line-height: 1.1;
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-}
-
-.intensivo-dias-rotulo {
-  font-size: 14px;
-  font-weight: 500;
-  color: #94a3b8;
-}
-
-/* ========================================================
-   ILUSTRAÇÃO DA LUZ DO FAROL
-   ======================================================== */
-
-.intensivo-farol-visual {
-  position: relative;
-  z-index: 1;
-  margin: 4px 0;
-}
-
-/* ========================================================
-   STATUS DA LUZ DE HOJE & MOTIVACIONAL
-   ======================================================== */
-
+.intensivo-tag-wrapper,
 .intensivo-status-banner {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  position: relative;
-  z-index: 1;
-  transition: all 0.3s ease;
+  display: grid;
+  gap: 0.35rem;
 }
-
-.intensivo-status-banner.status-concluido {
-  background: rgba(16, 185, 129, 0.08);
-  border: 1px solid rgba(16, 185, 129, 0.25);
-}
-
-.intensivo-status-banner.status-pendente {
-  background: rgba(251, 191, 36, 0.08);
-  border: 1px solid rgba(251, 191, 36, 0.2);
-}
-
+.intensivo-tag,
 .intensivo-status-badge {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 0.45rem;
 }
-
+.intensivo-tag {
+  font-size: 1rem;
+  font-weight: 700;
+}
+.intensivo-tag svg {
+  color: var(--farol-accent);
+}
+.intensivo-recorde,
+.intensivo-status-mensagem,
+.intensivo-historico-rotulo,
+.proximo-marco-restantes,
+.historico-dia-nome,
+.intensivo-dias-rotulo {
+  color: var(--farol-text-secondary);
+}
+.intensivo-recorde,
+.historico-dia-nome,
+.proximo-marco-restantes {
+  font-size: 0.78rem;
+}
+.intensivo-dias-valor {
+  margin: 0.4rem 0 0;
+  font-size: 1.85rem;
+  line-height: 1.15;
+  font-weight: 700;
+}
+.intensivo-dias-rotulo {
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+.intensivo-status-banner {
+  padding-block-start: 0.85rem;
+  border-top: 1px solid var(--farol-border);
+}
+.intensivo-status-texto,
+.proximo-marco-titulo {
+  font-size: 0.88rem;
+}
 .intensivo-status-dot {
-  width: 8px;
-  height: 8px;
+  width: 0.55rem;
+  height: 0.55rem;
+  border: 1px solid currentColor;
   border-radius: 50%;
-  flex-shrink: 0;
 }
-
 .status-concluido .intensivo-status-dot {
-  background: #34d399;
-  box-shadow: 0 0 8px #34d399;
+  color: var(--farol-accent);
+  background: currentColor;
 }
-
-.status-pendente .intensivo-status-dot {
-  background: #fbbf24;
-  box-shadow: 0 0 8px #fbbf24;
-  animation: pulsePendenteDot 2s infinite ease-in-out;
-}
-
-@keyframes pulsePendenteDot {
-  0%, 100% {
-    opacity: 0.6;
-    transform: scale(0.9);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.15);
-  }
-}
-
-.intensivo-status-texto {
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.status-concluido .intensivo-status-texto {
-  color: #34d399;
-}
-
-.status-pendente .intensivo-status-texto {
-  color: #fbbf24;
-}
-
 .intensivo-status-mensagem {
-  font-size: 12px;
-  line-height: 1.5;
-  color: #cbd5e1;
   margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
 }
-
-/* ========================================================
-   HISTÓRICO DOS ÚLTIMOS 7 DIAS
-   ======================================================== */
-
-.intensivo-historico-secao {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  position: relative;
-  z-index: 1;
-}
-
 .intensivo-historico-rotulo {
-  font-size: 11px;
+  font-size: 0.82rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #94a3b8;
+  margin-bottom: 0.5rem;
 }
-
 .intensivo-historico-grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 6px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
 }
-
 .historico-dia-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
 }
-
 .historico-dia-indicador {
-  width: 28px;
-  height: 28px;
+  display: grid;
+  place-items: center;
+  width: 1.45rem;
+  height: 1.45rem;
+  border: 1px solid var(--farol-border);
   border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s ease;
 }
-
-/* Dia concluído: ponto de luz dourado radiante */
 .historico-dia-item.concluido .historico-dia-indicador {
-  background: radial-gradient(circle, #fde047 0%, #f59e0b 80%);
-  color: #78350f;
-  box-shadow: 0 0 10px rgba(251, 191, 36, 0.6);
+  color: #101d41;
+  background: var(--farol-accent);
 }
-
-.indicador-luz-acesa {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* Dia de hoje pendente: anel pulsante âmbar */
 .historico-dia-item.dia-hoje.pendente .historico-dia-indicador {
-  background: rgba(251, 191, 36, 0.1);
-  border: 2px dashed #fbbf24;
+  border: 2px solid var(--farol-accent);
 }
-
-.indicador-luz-hoje {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #fbbf24;
-  box-shadow: 0 0 6px #fbbf24;
+.historico-dia-item.perdido .historico-dia-indicador::before {
+  content: '';
+  width: 0.5rem;
+  height: 1px;
+  background: var(--farol-text-secondary);
 }
-
-/* Dia perdido (sem conclusão no passado) */
-.historico-dia-item.perdido .historico-dia-indicador {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.indicador-luz-apagada {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #475569;
-}
-
-/* Dia futuro */
-.historico-dia-item.futuro .historico-dia-indicador {
-  background: transparent;
-  border: 1px dashed rgba(255, 255, 255, 0.12);
-}
-
-.historico-dia-nome {
-  font-size: 10px;
-  font-weight: 600;
-  color: #94a3b8;
-  text-transform: uppercase;
-}
-
-.historico-dia-item.dia-hoje .historico-dia-nome {
-  color: #f1f5f9;
-  font-weight: 700;
-}
-
-/* ========================================================
-   PRÓXIMO MARCO DE CONQUISTA
-   ======================================================== */
-
-.intensivo-proximo-marco {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px 14px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 12px;
-  position: relative;
-  z-index: 1;
-}
-
 .proximo-marco-info {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 8px;
-  font-size: 11px;
+  flex-wrap: wrap;
+  gap: 0.35rem;
 }
-
-.proximo-marco-titulo {
-  color: #cbd5e1;
-}
-
-.proximo-marco-titulo strong {
-  color: #ffffff;
-}
-
-.proximo-marco-restantes {
-  color: #38bdf8;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
 .proximo-marco-barra-trilha {
-  width: 100%;
-  height: 6px;
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 999px;
+  margin-top: 0.4rem;
+  height: 0.48rem;
+  border-radius: 1rem;
+  background: var(--farol-bg);
   overflow: hidden;
 }
-
 .proximo-marco-barra-preenchimento {
   height: 100%;
-  background: linear-gradient(90deg, #38bdf8, #fbbf24);
-  border-radius: 999px;
-  transition: width 0.4s ease;
+  background: var(--farol-primary);
+  transition: width 200ms ease;
 }
-
-/* ========================================================
-   MODAL DE CELEBRAÇÃO DE MARCO
-   ======================================================== */
-
 .intensivo-celebracao-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  background: rgba(4, 8, 24, 0.82);
-  backdrop-filter: blur(8px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
+  margin: auto;
+  width: min(24rem, calc(100vw - 2rem));
+  padding: 1.5rem;
+  background: var(--farol-surface-card);
+  color: var(--farol-text);
+  border: 1px solid var(--farol-border);
+  border-radius: 16px;
 }
-
+.intensivo-celebracao-overlay::backdrop {
+  background: rgb(4 10 22 / 78%);
+}
 .intensivo-celebracao-modal {
-  background: linear-gradient(180deg, #182247 0%, #0c1228 100%);
-  border: 1px solid rgba(251, 191, 36, 0.4);
-  box-shadow: 0 20px 60px -15px rgba(251, 191, 36, 0.25), 0 0 30px rgba(14, 165, 233, 0.2);
-  border-radius: 24px;
-  padding: 32px 28px;
-  max-width: 440px;
-  width: 100%;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  position: relative;
-  animation: surgimentoModal 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  display: grid;
+  gap: 0.75rem;
 }
-
-@keyframes surgimentoModal {
-  from {
-    opacity: 0;
-    transform: scale(0.92) translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
-}
-
-.celebracao-icone-wrapper {
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(251, 191, 36, 0.25) 0%, rgba(251, 191, 36, 0.05) 100%);
-  border: 1px solid rgba(251, 191, 36, 0.4);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #fbbf24;
-  margin-bottom: 4px;
-  box-shadow: 0 0 20px rgba(251, 191, 36, 0.3);
-}
-
+.celebracao-icone-wrapper,
 .celebracao-tag {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: #fbbf24;
+  color: var(--farol-accent);
 }
-
 .celebracao-titulo {
-  font-size: 22px;
-  font-weight: 800;
-  color: #ffffff;
-  margin: 0;
+  font-size: 1.45rem;
 }
-
-.celebracao-descricao {
-  font-size: 13px;
-  color: #94a3b8;
-  margin: 0;
-}
-
-.celebracao-dias {
-  font-size: 14px;
-  line-height: 1.6;
-  color: #e2e8f0;
-  margin: 8px 0;
-}
-
-.celebracao-dias strong {
-  color: #fde047;
-}
-
 .celebracao-botao-fechar {
-  margin-top: 8px;
-  padding: 12px 28px;
-  border: none;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #2563eb, #3b82f6);
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: 0 8px 20px -6px rgba(37, 99, 235, 0.6);
-  transition: all 0.2s ease;
+  padding: 0.65rem 1rem;
+  background: var(--farol-primary);
+  color: white;
+  border-radius: 9px;
+  font-weight: 650;
 }
-
-.celebracao-botao-fechar:hover {
-  background: linear-gradient(135deg, #1d4ed8, #2563eb);
-  transform: translateY(-1px);
-  box-shadow: 0 10px 24px -6px rgba(37, 99, 235, 0.7);
+@media (prefers-reduced-motion: reduce) {
+  .proximo-marco-barra-preenchimento {
+    transition: none;
+  }
 }

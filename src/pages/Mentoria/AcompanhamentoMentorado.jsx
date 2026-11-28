@@ -102,7 +102,7 @@ export default function AcompanhamentoMentorado({
   // Se o mentor não tem nenhum mentorado vinculado
   if (mentorados.length === 0) {
     return (
-      <div className="p-12 rounded-3xl bg-[#0D1930] border border-[#26395C] text-center text-slate-400 space-y-4 shadow-xl">
+      <div className="p-12 rounded-3xl bg-farol-surface border border-farol-border text-center text-slate-400 space-y-4 shadow-xl">
         <div className="w-16 h-16 rounded-2xl bg-[#070C1E] border border-[#1E3156] text-sky-400 flex items-center justify-center mx-auto shadow-inner">
           <Icon name="users" size={28} />
         </div>
@@ -136,9 +136,9 @@ export default function AcompanhamentoMentorado({
   return (
     <div className="space-y-6">
       {/* Seletor do Mentorado e Header */}
-      <div className="p-6 rounded-3xl bg-[#0D1930] border border-[#26395C] shadow-xl flex flex-wrap items-center justify-between gap-6">
+      <div className="p-6 rounded-3xl bg-farol-surface border border-farol-border shadow-xl flex flex-wrap items-center justify-between gap-6">
         <div className="flex flex-wrap items-center gap-4">
-          <div className="w-14 h-14 rounded-full bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center font-bold text-xl text-white shadow-md">
+          <div className="w-14 h-14 rounded-full bg-farol-primary flex items-center justify-center font-bold text-xl text-white shadow-md">
             {(mentoradoAtual?.mentoradoNome || 'M').charAt(0).toUpperCase()}
           </div>
           <div>
@@ -150,7 +150,7 @@ export default function AcompanhamentoMentorado({
               <select
                 value={mentoradoId || ''}
                 onChange={(e) => setMentoradoId(Number(e.target.value))}
-                className="rounded-xl bg-[#070C1E] border border-[#26395C] px-3.5 py-1.5 text-sm sm:text-base font-bold text-white focus:outline-none focus:border-sky-500 shadow-inner"
+                className="rounded-xl bg-[#070C1E] border border-farol-border px-3.5 py-1.5 text-sm sm:text-base font-bold text-white focus:outline-none focus:border-sky-500 shadow-inner"
               >
                 {mentorados.map((m) => {
                   const valorOpcao = m.mentoradoId || m.id;
@@ -172,7 +172,7 @@ export default function AcompanhamentoMentorado({
           <button
             type="button"
             onClick={() => onAbrirChat(mentoradoAtual)}
-            className="px-4 py-2 rounded-xl bg-[#1A2C50] hover:bg-sky-600 border border-[#26395C] text-slate-200 hover:text-white font-medium text-xs flex items-center gap-2 transition-all shadow-md"
+            className="px-4 py-2 rounded-xl bg-[#1A2C50] hover:bg-sky-600 border border-farol-border text-slate-200 hover:text-white font-medium text-xs flex items-center gap-2 transition-all shadow-md"
           >
             <Icon name="message-square" size={14} />
             <span>Chat com Mentorado</span>
@@ -180,7 +180,7 @@ export default function AcompanhamentoMentorado({
           <button
             type="button"
             onClick={() => onCriarOrientacao(mentoradoAtual)}
-            className="px-4 py-2 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white font-medium text-xs flex items-center gap-2 transition-all shadow-md"
+            className="px-4 py-2 rounded-xl bg-farol-primary hover:bg-farol-primary-hover text-white font-medium text-xs flex items-center gap-2 transition-all shadow-md"
           >
             <Icon name="plus" size={14} />
             <span>Registrar Orientação</span>
@@ -190,7 +190,7 @@ export default function AcompanhamentoMentorado({
 
       {/* Estado 1: CARREGANDO */}
       {carregando && (
-        <div className="p-16 rounded-3xl bg-[#0D1930] border border-[#26395C] text-center text-slate-400 space-y-4 shadow-xl">
+        <div className="p-16 rounded-3xl bg-farol-surface border border-farol-border text-center text-slate-400 space-y-4 shadow-xl">
           <span className="animate-spin inline-block text-3xl text-sky-400">◌</span>
           <p className="text-sm font-medium text-slate-300">Carregando objetivos, ilhas e tarefas do mentorado...</p>
         </div>
@@ -220,7 +220,7 @@ export default function AcompanhamentoMentorado({
 
       {/* Estado 3: NENHUM DADO DISPONÍVEL */}
       {!carregando && !erro && listaObjetivos.length === 0 && (
-        <div className="p-12 rounded-3xl bg-[#0D1930] border border-[#26395C] text-center text-slate-400 space-y-3 shadow-xl">
+        <div className="p-12 rounded-3xl bg-farol-surface border border-farol-border text-center text-slate-400 space-y-3 shadow-xl">
           <div className="w-14 h-14 rounded-2xl bg-[#070C1E] border border-[#1E3156] text-slate-400 flex items-center justify-center mx-auto">
             <Icon name="target" size={24} />
           </div>
@@ -236,7 +236,7 @@ export default function AcompanhamentoMentorado({
         <div className="space-y-6">
           {/* Métricas Consolidadas do Mentorado */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div className="p-5 rounded-2xl bg-[#0D1930] border border-[#26395C] space-y-2 shadow-md">
+            <div className="p-5 rounded-2xl bg-farol-surface border border-farol-border space-y-2 shadow-md">
               <span className="text-xs text-slate-400 font-medium">Progresso Geral</span>
               <div className="flex items-baseline gap-2">
                 <span className="text-3xl font-extrabold text-white">{percentualGeral}%</span>
@@ -244,13 +244,13 @@ export default function AcompanhamentoMentorado({
               </div>
               <div className="w-full bg-[#070C1E] h-2 rounded-full overflow-hidden mt-2">
                 <div
-                  className="bg-gradient-to-r from-sky-500 to-emerald-500 h-full rounded-full transition-all duration-500"
+                  className="bg-farol-accent h-full rounded-full transition-all duration-500"
                   style={{ width: `${percentualGeral}%` }}
                 />
               </div>
             </div>
 
-            <div className="p-5 rounded-2xl bg-[#0D1930] border border-[#26395C] space-y-2 shadow-md">
+            <div className="p-5 rounded-2xl bg-farol-surface border border-farol-border space-y-2 shadow-md">
               <span className="text-xs text-slate-400 font-medium">Objetivos & Mapas</span>
               <p className="text-3xl font-extrabold text-sky-400">{listaObjetivos.length}</p>
               <p className="text-xs text-slate-400">
@@ -258,7 +258,7 @@ export default function AcompanhamentoMentorado({
               </p>
             </div>
 
-            <div className="p-5 rounded-2xl bg-[#0D1930] border border-[#26395C] space-y-2 shadow-md">
+            <div className="p-5 rounded-2xl bg-farol-surface border border-farol-border space-y-2 shadow-md">
               <span className="text-xs text-slate-400 font-medium">Tarefas das Ilhas</span>
               <div className="flex items-baseline gap-2">
                 <span className="text-3xl font-extrabold text-emerald-400">{tarefasConcluidas}</span>
@@ -267,10 +267,10 @@ export default function AcompanhamentoMentorado({
               <p className="text-xs text-slate-400">atividades práticas das etapas</p>
             </div>
 
-            <div className="p-5 rounded-2xl bg-[#0D1930] border border-[#26395C] space-y-2 shadow-md">
+            <div className="p-5 rounded-2xl bg-farol-surface border border-farol-border space-y-2 shadow-md">
               <span className="text-xs text-slate-400 font-medium">Tópicos de Conteúdo</span>
               <div className="flex items-baseline gap-2">
-                <span className="text-3xl font-extrabold text-indigo-400">{topicosConcluidos}</span>
+                <span className="text-3xl font-extrabold text-farol-accent">{topicosConcluidos}</span>
                 <span className="text-xs text-slate-400">de {totalTopicos} absorvidos</span>
               </div>
               <p className="text-xs text-slate-400">tópicos teóricos estudados</p>
@@ -294,7 +294,7 @@ export default function AcompanhamentoMentorado({
               return (
                 <div
                   key={obj.id}
-                  className="p-6 rounded-3xl bg-[#0D1930] border border-[#26395C] shadow-lg space-y-5"
+                  className="p-6 rounded-3xl bg-farol-surface border border-farol-border shadow-lg space-y-5"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#1E3156] pb-4">
                     <div className="space-y-1">
@@ -310,11 +310,11 @@ export default function AcompanhamentoMentorado({
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#070C1E] border border-[#26395C] text-slate-300">
+                      <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#070C1E] border border-farol-border text-slate-300">
                         Prioridade: {obj.prioridade || 'MÉDIA'}
                       </span>
                       {prazoObjFormatado && (
-                        <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#070C1E] border border-[#26395C] text-sky-300">
+                        <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#070C1E] border border-farol-border text-sky-300">
                           Prazo: {prazoObjFormatado}
                         </span>
                       )}
@@ -388,7 +388,7 @@ export default function AcompanhamentoMentorado({
                                         return (
                                           <div
                                             key={t.id}
-                                            className="flex items-center gap-2 p-2 rounded-lg bg-[#0D1930] border border-[#1E3156] text-xs text-slate-300"
+                                            className="flex items-center gap-2 p-2 rounded-lg bg-farol-surface border border-[#1E3156] text-xs text-slate-300"
                                           >
                                             <span
                                               className={`w-4 h-4 rounded flex items-center justify-center text-[10px] font-bold shrink-0 ${
@@ -416,7 +416,7 @@ export default function AcompanhamentoMentorado({
                                           key={p.id || p.chave}
                                           className="flex items-center gap-2 p-1.5 rounded-lg bg-[#070C1E] border border-[#1E3156]/60 text-xs text-slate-400"
                                         >
-                                          <span className="text-indigo-400 text-[10px]">●</span>
+                                          <span className="text-farol-accent text-[10px]">●</span>
                                           <span className={`flex-1 truncate ${p.concluido ? 'line-through text-slate-500' : ''}`}>
                                             {p.titulo}
                                           </span>

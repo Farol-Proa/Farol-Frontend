@@ -78,10 +78,7 @@ export default function ConfirmarMentor() {
       <header className="max-w-xl mx-auto w-full flex items-center justify-between pb-6 border-b border-[#1A2944]">
         <a href="/" className="flex items-center gap-3 group">
           <Logo className="h-9 w-auto" />
-          <div>
-            <h1 className="text-lg font-bold tracking-tight text-white group-hover:text-blue-400 transition-colors">Farol</h1>
-            <p className="text-xs text-slate-400">Validação de Mentores</p>
-          </div>
+          <h1 className="text-sm font-semibold">Validação de mentores</h1>
         </a>
         <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
           Decisão Administrativa
@@ -91,7 +88,7 @@ export default function ConfirmarMentor() {
       {/* Conteúdo Central */}
       <main className="max-w-xl mx-auto w-full my-auto py-8">
         {carregando ? (
-          <div className="rounded-2xl border border-[#26395C] bg-[#0D1930] p-8 text-center shadow-2xl">
+          <div className="rounded-2xl border border-farol-border bg-farol-surface p-8 text-center shadow-2xl">
             <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-3 border-[#315CF5] border-t-transparent" />
             <h2 className="text-lg font-semibold text-slate-200">
               Validando link de segurança...
@@ -101,7 +98,7 @@ export default function ConfirmarMentor() {
             </p>
           </div>
         ) : sucesso ? (
-          <div className="rounded-2xl border border-[#26395C] bg-[#0D1930] p-8 text-center shadow-2xl">
+          <div className="rounded-2xl border border-farol-border bg-farol-surface p-8 text-center shadow-2xl">
             <div
               className={`mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl text-3xl ${
                 ehAprovacao
@@ -131,7 +128,7 @@ export default function ConfirmarMentor() {
             </div>
           </div>
         ) : erro ? (
-          <div className="rounded-2xl border border-red-500/30 bg-[#0D1930] p-8 text-center shadow-2xl">
+          <div className="rounded-2xl border border-red-500/30 bg-farol-surface p-8 text-center shadow-2xl">
             <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-red-500/10 text-3xl text-red-400">
               ⚠️
             </div>
@@ -154,7 +151,7 @@ export default function ConfirmarMentor() {
             </div>
           </div>
         ) : (
-          <div className="rounded-2xl border border-[#26395C] bg-[#0D1930] p-6 sm:p-8 shadow-2xl">
+          <div className="rounded-2xl border border-farol-border bg-farol-surface p-6 sm:p-8 shadow-2xl">
             {/* Cabeçalho da ação */}
             <div
               className={`rounded-xl p-4 border flex items-center gap-3 ${
@@ -179,7 +176,7 @@ export default function ConfirmarMentor() {
             </div>
 
             {/* Resumo do candidato */}
-            <div className="mt-6 rounded-xl border border-[#1E355B] bg-[#12203E]/60 p-4 space-y-2.5 text-sm">
+            <div className="mt-6 rounded-xl border border-[#1E355B] bg-farol-dashboard-card/60 p-4 space-y-2.5 text-sm">
               <div className="flex justify-between border-b border-[#1E355B]/60 pb-2">
                 <span className="text-slate-400 text-xs">Candidato:</span>
                 <span className="font-semibold text-slate-100">{dados?.nome}</span>

@@ -34,7 +34,7 @@ export default function MentoriaWorkspace({
   const ehMentorAprovado = perfilMentor && perfilMentor.status === 'APROVADO';
 
   return (
-    <div className="farol-mentoria-workspace">
+    <div className="farol-workspace farol-mentoria-workspace">
       {/* Sidebar principal do Farol */}
       <Sidebar activeItem="Mentoria" onNavegar={onNavegar} onLogout={onLogout} />
 

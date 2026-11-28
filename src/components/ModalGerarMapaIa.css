@@ -1,26 +1,13 @@
-.modal-ia-backdrop {
-  position: fixed;
-  inset: 0;
-  background-color: var(--farol-modal-backdrop);
-  backdrop-filter: blur(8px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-  padding: 16px;
-  animation: fadeIn 0.2s ease-out;
-}
-
 .modal-ia-conteudo {
   background-color: var(--farol-modal-bg);
   color: var(--farol-text);
   border: 1px solid var(--farol-border);
   border-radius: 20px;
-  max-width: 580px;
+  max-width: min(580px, calc(100% - 2rem));
   width: 100%;
   box-shadow: var(--farol-modal-shadow);
   padding: 28px;
-  position: relative;
+  position: fixed;
   max-height: 90vh;
   overflow-y: auto;
   animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
@@ -215,7 +202,7 @@
 }
 
 .btn-gerar-ia {
-  background: linear-gradient(135deg, var(--farol-primary) 0%, #1e42ea 100%);
+  background: var(--farol-primary);
   color: #ffffff;
   border: 1px solid rgba(255, 255, 255, 0.15);
   padding: 11px 24px;
@@ -226,18 +213,19 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  box-shadow: 0 4px 16px rgba(49, 92, 245, 0.35);
+  box-shadow: 0 3px 0 #1c3a94;
   transition: transform 0.15s, box-shadow 0.15s, background-color 0.15s;
 }
 
 .btn-gerar-ia:hover {
-  background: linear-gradient(135deg, var(--farol-primary-hover) 0%, #2b4ff5 100%);
+  background: var(--farol-primary-hover);
   transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(49, 92, 245, 0.5);
+  box-shadow: 0 3px 0 #1c3a94;
 }
 
 .btn-gerar-ia:active {
-  transform: translateY(0);
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #1c3a94;
 }
 
 /* Estado de Carregamento Animado */
@@ -265,7 +253,7 @@
   animation: pulse 2s infinite ease-in-out;
 }
 
-.farol-luz {
+.modal-ia-luz {
   position: absolute;
   inset: -10px;
   background: radial-gradient(circle, rgba(255, 223, 54, 0.4) 0%, rgba(255, 223, 54, 0) 70%);
@@ -316,4 +304,8 @@
   0% { transform: scale(0.9); opacity: 0.5; }
   50% { transform: scale(1.2); opacity: 0.8; }
   100% { transform: scale(0.9); opacity: 0.5; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-ia-conteudo, .modal-ia-luz, .farol-icone { animation: none; }
 }

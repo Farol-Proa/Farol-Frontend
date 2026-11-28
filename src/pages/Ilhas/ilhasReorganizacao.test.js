@@ -19,45 +19,11 @@ test('Ilhas reorganização: formulário ilhas-add-stage não fica permanentemen
   );
 });
 
-test('Ilhas reorganização: MapHeader possui ação primária unificada e ação secundária de nova ilha', () => {
-  const ilhasSourcePath = path.resolve(__dirname, '../Ilhas.jsx');
-  const source = fs.readFileSync(ilhasSourcePath, 'utf-8');
-
-  // Verifica que o botão unificado primário "Criar novo objetivo" existe
-  assert.ok(
-    source.includes('Criar novo objetivo'),
-    'Deve existir o botão "Criar novo objetivo"'
-  );
-  assert.ok(
-    source.includes('ilhas-btn-primary'),
-    'O botão de criação de objetivo deve utilizar a classe primária da identidade Farol'
-  );
-
-  // Verifica que o botão secundário "Adicionar nova ilha" existe
-  assert.ok(
-    source.includes('Adicionar nova ilha'),
-    'Deve existir o botão "Adicionar nova ilha"'
-  );
-  assert.ok(
-    source.includes('ilhas-btn-secondary'),
-    'O botão de nova ilha deve utilizar estilo de ação secundária'
-  );
-
-  // Verifica que não há botão solto duplicado "✨ Criar com IA" no cabeçalho do mapa
-  const headerMatch = source.match(/function MapHeader[\s\S]*?<\/header>/);
-  assert.ok(headerMatch, 'MapHeader deve estar presente');
-  assert.equal(
-    headerMatch[0].includes('✨ Criar com IA'),
-    false,
-    'O cabeçalho MapHeader não deve ter botão solto "✨ Criar com IA"'
-  );
-});
-
 test('Ilhas reorganização: ModalEscolhaObjetivo possui ambas as opções Manual e IA', () => {
   const ilhasSourcePath = path.resolve(__dirname, '../Ilhas.jsx');
   const source = fs.readFileSync(ilhasSourcePath, 'utf-8');
 
-  const modalEscolhaMatch = source.match(/function ModalEscolhaObjetivo[\s\S]*?<\/section>/);
+  const modalEscolhaMatch = source.match(/function ModalEscolhaObjetivo[\s\S]*?<\/DialogoMare>/);
   assert.ok(modalEscolhaMatch, 'ModalEscolhaObjetivo deve estar presente');
   const modalText = modalEscolhaMatch[0];
 
@@ -72,7 +38,7 @@ test('Ilhas reorganização: ModalNovaIlha possui título, descrição contextua
   const ilhasSourcePath = path.resolve(__dirname, '../Ilhas.jsx');
   const source = fs.readFileSync(ilhasSourcePath, 'utf-8');
 
-  const modalIlhaMatch = source.match(/function ModalNovaIlha[\s\S]*?<\/section>/);
+  const modalIlhaMatch = source.match(/function ModalNovaIlha[\s\S]*?<\/DialogoMare>/);
   assert.ok(modalIlhaMatch, 'ModalNovaIlha deve estar presente');
   const modalText = modalIlhaMatch[0];
 
@@ -97,83 +63,19 @@ test('Ilhas reorganização: Estado vazio de objetivos também unifica no botão
   assert.ok(emptyText.includes('setModalEscolhaAberto(true)'), 'Deve abrir o modal de escolha');
 });
 
-test('Ilhas: menu de ações mantém Criar novo objetivo, Adicionar nova ilha, Notas, Excluir e Início intactos', () => {
-  const ilhasSourcePath = path.resolve(__dirname, '../Ilhas.jsx');
-  const source = fs.readFileSync(ilhasSourcePath, 'utf-8');
-
-  // Verifica presença da barra de menu de ações
-  assert.ok(
-    source.includes('ilhas-mentoria-menu'),
-    'Deve possuir a barra de menu ilhas-mentoria-menu'
-  );
-  assert.ok(
-    source.includes('ilhas-menu-actions-section'),
-    'Deve possuir o grupo de ações de criação'
-  );
-
-  // Verifica que os botões de ação e ferramentas do menu foram todos preservados
-  assert.ok(source.includes('Criar novo objetivo'), 'Deve manter o botão Criar novo objetivo');
-  assert.ok(source.includes('Adicionar nova ilha'), 'Deve manter o botão Adicionar nova ilha');
-  assert.ok(source.includes('Notas'), 'Deve manter o botão Notas');
-  assert.ok(source.includes('Excluir'), 'Deve manter o botão Excluir');
-  assert.ok(source.includes('← Início'), 'Deve manter o botão ← Início');
+test('Ilhas: o cartão de criação pertence ao carrossel abaixo do canvas e abre a escolha de objetivo', () => {
+  const source = fs.readFileSync(path.resolve(__dirname, '../Ilhas.jsx'), 'utf8');
+  const strip = source.slice(source.indexOf('function RoadmapsStrip'), source.indexOf('function ModalEscolhaObjetivo'));
+  assert.match(strip, /<CarrosselMapas[\s\S]+onClick=\{onOpenCreateGoal\}[\s\S]+Novo mapa[\s\S]+<\/CarrosselMapas>/);
+  assert.ok(source.indexOf('<RoadmapsStrip') > source.indexOf('<RoadmapCanvas'));
+  assert.match(source, /<RoadmapsStrip[\s\S]*?onOpenCreateGoal=\{\(\) => setModalEscolhaAberto\(true\)\}/);
 });
 
-test('Ilhas: cards originais de mapas restaurados com formato e estrutura corretos flutuando acima do canvas', () => {
-  const ilhasSourcePath = path.resolve(__dirname, '../Ilhas.jsx');
-  const source = fs.readFileSync(ilhasSourcePath, 'utf-8');
-  const cssPath = path.resolve(__dirname, '../Ilhas.css');
-  const css = fs.readFileSync(cssPath, 'utf-8');
-
-  // Verifica que RoadmapsStrip existe e é renderizado antes do RoadmapCanvas
-  assert.ok(
-    source.includes('function RoadmapsStrip'),
-    'Deve possuir o componente RoadmapsStrip para seleção dos mapas'
-  );
-  assert.ok(
-    source.includes('className="ilhas-goals"'),
-    'Deve renderizar a seção com a classe original ilhas-goals'
-  );
-  assert.ok(
-    source.includes('className={`goal-card ${selecionado ? \'active\' : \'\'}`}'),
-    'Deve renderizar cada mapa com a classe original goal-card e estado active'
-  );
-
-  // Verifica posicionamento dos cards acima da área do mapa/canvas
-  const roadmapsStripIndex = source.indexOf('<RoadmapsStrip');
-  const roadmapCanvasIndex = source.indexOf('<RoadmapCanvas');
-  assert.ok(
-    roadmapsStripIndex !== -1 && roadmapCanvasIndex !== -1 && roadmapsStripIndex < roadmapCanvasIndex,
-    'Os cards de mapas devem ficar posicionados ligeiramente acima da área do mapa/canvas'
-  );
-
-  // Verifica estilo no CSS: fundo amarelo/dourado, texto preto, elevação com sombra suave e distinção ativa
-  assert.ok(
-    css.includes('.ilhas-goals'),
-    'CSS deve definir regras para .ilhas-goals'
-  );
-  assert.ok(
-    css.includes('.goal-card'),
-    'CSS deve definir regras para .goal-card'
-  );
-  assert.ok(
-    css.includes('background: linear-gradient(145deg, #fce068'),
-    'Cards devem possuir fundo amarelo/dourado da identidade Farol'
-  );
-  assert.ok(
-    css.includes('color: #000000;'),
-    'Cards devem possuir texto e informações internas em preto'
-  );
-  assert.ok(
-    css.includes('box-shadow: 0 8px 22px'),
-    'Cards devem possuir efeito sutil de elevação com sombra suave'
-  );
-  assert.ok(
-    css.includes('.goal-card.active'),
-    'CSS deve definir estilo específico para o card ativo selecionado'
-  );
-  assert.ok(
-    css.includes('border: 2px solid #000000;'),
-    'Card ativo deve possuir borda preta de destaque facilitando distinção visual'
-  );
+test('Ilhas: o editor mantém a confirmação vinculada à ilha escolhida e a exclusão do mapa separada', () => {
+  const source = fs.readFileSync(path.resolve(__dirname, '../Ilhas.jsx'), 'utf8');
+  const editor = fs.readFileSync(path.join(__dirname, 'EdicaoRoadmap.jsx'), 'utf8');
+  assert.match(source, /<EdicaoRoadmap[\s\S]*?onDelete=\{onRemoverIlha\}/);
+  assert.match(source, /onDelete=\{excluirObjetivo\}/);
+  assert.match(editor, /window.confirm\(.*etapa.texto/);
+  assert.match(editor, /await onDelete\(etapa.id\)/);
 });

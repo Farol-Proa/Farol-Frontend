@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
+import './Autenticacao.css';
 import Logo from '../components/Logo';
 import { requisicaoAPI } from '../services/api';
 
 export default function Autenticacao({
   onLoginSuccess,
+  telaInicial = 'login',
   initialVerificationToken,
   initialResetToken,
   onAuthLinkHandled,
 }) {
   const [screen, setScreen] = useState(
-    initialResetToken ? 'resetPassword' : initialVerificationToken ? 'verifyEmail' : 'login',
+    initialResetToken ? 'resetPassword' : initialVerificationToken ? 'verifyEmail' : telaInicial,
   );
   const [verificationToken] = useState(initialVerificationToken || '');
   const [resetToken] = useState(initialResetToken || '');
@@ -80,6 +82,22 @@ export default function Autenticacao({
     register: '',
     finish: '',
   });
+
+  const [enviando, setEnviando] = useState(false);
+  const envioEmCurso = useRef(false);
+
+  async function enviar(event, acao) {
+    event.preventDefault();
+    if (envioEmCurso.current) return;
+    envioEmCurso.current = true;
+    setEnviando(true);
+    try {
+      await acao(event);
+    } finally {
+      envioEmCurso.current = false;
+      setEnviando(false);
+    }
+  }
 
   // NAVEGAÇÃO ENTRE TELAS
 
@@ -372,56 +390,24 @@ export default function Autenticacao({
 
   // ESTILOS REUTILIZÁVEIS
 
-  const inputClass =
-    'w-full h-12 rounded-xl border border-[#233658] bg-[#0B1529] px-3.5 text-sm text-[#F4F6FC] placeholder-[#5D7092] outline-none transition focus:border-[#315CF5] focus:ring-2 focus:ring-[#315CF5]/25';
-
-  const labelClass = 'mb-2 block text-sm font-medium text-slate-200';
-
-  const buttonClass =
-    'mt-2 h-12 w-full rounded-xl bg-[#315CF5] font-bold text-white shadow-lg shadow-blue-500/20 transition hover:-translate-y-0.5 hover:bg-[#426BFF] active:bg-[#254ACC] cursor-pointer';
+  const inputClass = 'mare-auth-input';
+  const labelClass = 'mare-auth-label';
+  const buttonClass = 'mare-auth-submit';
 
   return (
     <>
-      <main className="flex min-h-screen items-center justify-center bg-[#070C16] p-4 md:p-6">
-        <div className="grid min-h-[590px] w-full max-w-[1050px] grid-cols-1 overflow-hidden rounded-[22px] border border-[#1E2F50] bg-[#0D172E] shadow-2xl md:grid-cols-[1.15fr_0.85fr]">
-          {/* PAINEL AZUL NÁUTICO */}
-
-          <section className="relative flex flex-col overflow-hidden bg-gradient-to-br from-[#0A1633] via-[#0E204A] to-[#081226] border-r border-[#1B2B4D] p-6 text-white md:p-8">
-            {/* TEXTURA */}
-
-            <div
-              className="pointer-events-none absolute inset-0 opacity-10"
-              style={{
-                backgroundImage: `
-                  linear-gradient(rgba(255,255,255,.2) 1px, transparent 1px),
-                  linear-gradient(90deg, rgba(255,255,255,.2) 1px, transparent 1px)
-                `,
-                backgroundSize: '35px 35px',
-              }}
-            />
-
-            {/* LOGO OFICIAL */}
-            <div className="relative z-20 flex items-center">
-              <Logo className="h-12 w-auto" />
-            </div>
-
-            {/* IMAGEM PRINCIPAL */}
-
-            <div className="absolute inset-0 z-0 flex items-center justify-center">
-              <img
-                src={screen === 'login' ? '/images/robriel.png' : '/images/menina.png'}
-                alt={screen === 'login' ? 'Robriel' : 'Menina'}
-                className={`h-full w-full object-contain ${
-                  screen === 'login' ? '' : 'scale-[1.08]'
-                }`}
-              />
+      <main className="mare-auth">
+        <div className="mare-auth-layout">
+          <section className="mare-auth-capa" aria-label="Farol">
+            <Logo className="mare-auth-logo" />
+            <div className="mare-auth-apresentacao">
+              <h1>Se junte ao <strong>Farol!</strong></h1>
+              <p>Organize seus estudos e trace o caminho até seus objetivos.</p>
+              <div aria-hidden="true" className={`mare-auth-arte ${screen === 'login' ? 'estudante' : 'estudante-agenda'}`} />
             </div>
           </section>
-
-          {/* PAINEL DOS FORMULÁRIOS */}
-
-          <section className="flex items-center justify-center bg-[#0D172E] px-6 py-10 text-white md:px-9">
-            <div className="w-full max-w-[350px]">
+          <section className="mare-auth-formulario">
+            <div className="mare-auth-conteudo">
               {/* TELA 1 - LOGIN */}
 
               {screen === 'verifyEmail' && (
@@ -443,8 +429,8 @@ export default function Autenticacao({
                   </p>
                   {screen === 'verificationError' && (
                     <div className="mb-4">
-                      <label className={labelClass}>E-mail da conta</label>
-                      <input
+                      <label htmlFor="verificar-email" className={labelClass}>E-mail da conta</label>
+                      <input id="verificar-email"
                         type="email"
                         value={verificationEmail}
                         onChange={(event) => setVerificationEmail(event.target.value)}
@@ -605,16 +591,16 @@ export default function Autenticacao({
                   <p className="mb-5 text-sm text-slate-300">
                     Informe seu e-mail. Se houver uma conta associada, enviaremos as instruções.
                   </p>
-                  <form onSubmit={handleRecoveryRequest}>
-                    <label className={labelClass}>E-mail</label>
-                    <input
+                  <form onSubmit={(evento) => enviar(evento, handleRecoveryRequest)} aria-busy={enviando}>
+                    <label htmlFor="recuperar-email" className={labelClass}>E-mail</label>
+                    <input id="recuperar-email"
                       type="email"
                       required
                       value={recoveryEmail}
                       onChange={(event) => setRecoveryEmail(event.target.value)}
                       className={inputClass}
                     />
-                    <button type="submit" className={buttonClass}>
+                    <button type="submit" className={buttonClass} disabled={enviando}>
                       Enviar instruções
                     </button>
                   </form>
@@ -653,10 +639,10 @@ export default function Autenticacao({
                     ← Voltar para login
                   </button>
                   <h2 className="mb-5 text-3xl font-bold">Criar nova senha</h2>
-                  <form onSubmit={handleResetPassword}>
-                    <label className={labelClass}>Nova senha</label>
+                  <form onSubmit={(evento) => enviar(evento, handleResetPassword)} aria-busy={enviando}>
+                    <label htmlFor="nova-senha" className={labelClass}>Nova senha</label>
                     <div className="relative">
-                      <input
+                      <input id="nova-senha"
                         type={showResetPassword ? 'text' : 'password'}
                         required
                         minLength={8}
@@ -668,14 +654,14 @@ export default function Autenticacao({
                       <button
                         type="button"
                         onClick={() => setShowResetPassword((prev) => !prev)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 hover:text-white"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold mare-auth-mostrar"
                       >
                         {showResetPassword ? 'Ocultar' : 'Mostrar'}
                       </button>
                     </div>
-                    <label className={`${labelClass} mt-4`}>Confirmar nova senha</label>
+                    <label htmlFor="confirmar-nova-senha" className={`${labelClass} mt-4`}>Confirmar nova senha</label>
                     <div className="relative">
-                      <input
+                      <input id="confirmar-nova-senha"
                         type={showConfirmResetPassword ? 'text' : 'password'}
                         required
                         minLength={8}
@@ -687,12 +673,12 @@ export default function Autenticacao({
                       <button
                         type="button"
                         onClick={() => setShowConfirmResetPassword((prev) => !prev)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 hover:text-white"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold mare-auth-mostrar"
                       >
                         {showConfirmResetPassword ? 'Ocultar' : 'Mostrar'}
                       </button>
                     </div>
-                    <button type="submit" className={buttonClass}>
+                    <button type="submit" className={buttonClass} disabled={enviando}>
                       Redefinir senha
                     </button>
                   </form>
@@ -723,16 +709,16 @@ export default function Autenticacao({
                   <h2 className="mb-6 text-3xl font-bold">Login</h2>
 
                   {loginSuccessNotice && (
-                    <div className="mb-6 rounded-xl border border-green-500/40 bg-green-500/10 p-3.5 text-xs font-semibold text-green-300">
+                    <div role="status" className="mb-6 rounded-xl border border-green-500/40 bg-green-500/10 p-3.5 text-xs font-semibold text-green-300">
                       {loginSuccessNotice}
                     </div>
                   )}
 
-                  <form onSubmit={handleLogin}>
+                  <form onSubmit={(evento) => enviar(evento, handleLogin)} aria-busy={enviando}>
                     <div className="mb-5">
-                      <label className={labelClass}>E-mail</label>
+                      <label htmlFor="login-email" className={labelClass}>E-mail</label>
 
-                      <input
+                      <input id="login-email" autoComplete="username" aria-describedby={messages.login ? "erro-login" : undefined}
                         type="email"
                         placeholder="Insira seu e-mail"
                         className={inputClass}
@@ -748,9 +734,9 @@ export default function Autenticacao({
                     </div>
 
                     <div className="mb-3">
-                      <label className={labelClass}>Senha</label>
+                      <label htmlFor="login-senha" className={labelClass}>Senha</label>
                       <div className="relative">
-                        <input
+                        <input id="login-senha" autoComplete="current-password" aria-describedby={messages.login ? "erro-login" : undefined}
                           type={showLoginPassword ? 'text' : 'password'}
                           placeholder="Insira a sua senha"
                           className={`${inputClass} pr-16`}
@@ -766,7 +752,7 @@ export default function Autenticacao({
                         <button
                           type="button"
                           onClick={() => setShowLoginPassword((prev) => !prev)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 hover:text-white"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold mare-auth-mostrar"
                         >
                           {showLoginPassword ? 'Ocultar' : 'Mostrar'}
                         </button>
@@ -781,12 +767,12 @@ export default function Autenticacao({
                       Esqueceu sua senha?
                     </button>
 
-                    <button type="submit" className={buttonClass}>
-                      Entrar
+                    <button type="submit" className={buttonClass} disabled={enviando}>
+                      {enviando ? 'Entrando…' : 'Entrar'}
                     </button>
 
                     {messages.login && (
-                      <p className="mt-3 text-xs text-red-300">{messages.login}</p>
+                      <p id="erro-login" role="alert" className="mt-3 text-xs text-red-300">{messages.login}</p>
                     )}
                     {resendVisible && (
                       <div className="mt-3 rounded-xl border border-yellow-500/30 bg-yellow-500/10 p-3.5">
@@ -845,9 +831,9 @@ export default function Autenticacao({
 
                   <form onSubmit={handleRegister}>
                     <div className="mb-4">
-                      <label className={labelClass}>Nome</label>
+                      <label htmlFor="cadastro-nome" className={labelClass}>Nome</label>
 
-                      <input
+                      <input id="cadastro-nome" aria-describedby={messages.register ? "erro-register" : undefined}
                         type="text"
                         placeholder="Insira o seu nome"
                         className={inputClass}
@@ -859,9 +845,9 @@ export default function Autenticacao({
                     </div>
 
                     <div className="mb-4">
-                      <label className={labelClass}>E-mail</label>
+                      <label htmlFor="cadastro-email" className={labelClass}>E-mail</label>
 
-                      <input
+                      <input id="cadastro-email" aria-describedby={messages.register ? "erro-register" : undefined}
                         type="email"
                         placeholder="Insira seu e-mail"
                         className={inputClass}
@@ -872,9 +858,9 @@ export default function Autenticacao({
                     </div>
 
                     <div className="mb-4">
-                      <label className={labelClass}>Telefone</label>
+                      <label htmlFor="cadastro-telefone" className={labelClass}>Telefone</label>
 
-                      <input
+                      <input id="cadastro-telefone" aria-describedby={messages.register ? "erro-register" : undefined}
                         type="tel"
                         placeholder="(00) 00000-0000"
                         className={inputClass}
@@ -885,12 +871,12 @@ export default function Autenticacao({
                       />
                     </div>
 
-                    <button type="submit" className={buttonClass}>
+                    <button type="submit" className={buttonClass} disabled={enviando}>
                       Continuar
                     </button>
 
                     {messages.register && (
-                      <p className="mt-3 text-xs text-red-300">{messages.register}</p>
+                      <p id="erro-register" role="alert" className="mt-3 text-xs text-red-300">{messages.register}</p>
                     )}
                   </form>
 
@@ -927,11 +913,11 @@ export default function Autenticacao({
 
                   <h2 className="mb-7 text-3xl font-bold">Quase lá!</h2>
 
-                  <form onSubmit={handleFinish}>
+                  <form onSubmit={(evento) => enviar(evento, handleFinish)} aria-busy={enviando}>
                     <div className="mb-4">
-                      <label className={labelClass}>Data de nascimento</label>
+                      <label htmlFor="cadastro-nascimento" className={labelClass}>Data de nascimento</label>
 
-                      <input
+                      <input id="cadastro-nascimento" aria-describedby={messages.finish ? "erro-finish" : undefined}
                         type="date"
                         className={inputClass}
                         value={userData.birthDate}
@@ -941,9 +927,9 @@ export default function Autenticacao({
                     </div>
 
                     <div className="mb-4">
-                      <label className={labelClass}>Senha</label>
+                      <label htmlFor="cadastro-senha" className={labelClass}>Senha</label>
                       <div className="relative">
-                        <input
+                        <input id="cadastro-senha" aria-describedby={messages.finish ? "erro-finish" : undefined}
                           type={showRegisterPassword ? 'text' : 'password'}
                           placeholder="Insira sua senha"
                           className={`${inputClass} pr-16`}
@@ -955,7 +941,7 @@ export default function Autenticacao({
                         <button
                           type="button"
                           onClick={() => setShowRegisterPassword((prev) => !prev)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 hover:text-white"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold mare-auth-mostrar"
                         >
                           {showRegisterPassword ? 'Ocultar' : 'Mostrar'}
                         </button>
@@ -963,9 +949,9 @@ export default function Autenticacao({
                     </div>
 
                     <div className="mb-5">
-                      <label className={labelClass}>Confirme a senha</label>
+                      <label htmlFor="cadastro-confirmar-senha" className={labelClass}>Confirme a senha</label>
                       <div className="relative">
-                        <input
+                        <input id="cadastro-confirmar-senha" aria-describedby={messages.finish ? "erro-finish" : undefined}
                           type={showConfirmPassword ? 'text' : 'password'}
                           placeholder="Confirme sua senha"
                           className={`${inputClass} pr-16`}
@@ -977,19 +963,19 @@ export default function Autenticacao({
                         <button
                           type="button"
                           onClick={() => setShowConfirmPassword((prev) => !prev)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 hover:text-white"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold mare-auth-mostrar"
                         >
                           {showConfirmPassword ? 'Ocultar' : 'Mostrar'}
                         </button>
                       </div>
                     </div>
 
-                    <button type="submit" className={buttonClass}>
+                    <button type="submit" className={buttonClass} disabled={enviando}>
                       Finalizar cadastro
                     </button>
 
                     {messages.finish && (
-                      <p className="mt-3 text-xs text-green-300">{messages.finish}</p>
+                      <p id="erro-finish" role="alert" className="mt-3 text-xs text-red-300">{messages.finish}</p>
                     )}
                   </form>
 

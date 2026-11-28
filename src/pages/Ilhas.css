@@ -1,20 +1,9 @@
-﻿.ilhas-screen {
-  display: flex;
+.ilhas-screen {
   width: 100%;
-  height: 100dvh;
-  min-height: 560px;
-  gap: 16px;
-  overflow: hidden;
-  padding: 16px;
+  min-height: 100dvh;
   background: var(--farol-bg);
   color: var(--farol-text);
-  font-family:
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    'Segoe UI',
-    sans-serif;
+  font-family: var(--font-display, 'Outfit', system-ui, sans-serif);
 }
 
 .ilhas-main {
@@ -83,7 +72,8 @@
 .ilhas-title {
   margin: 0;
   color: #ffffff;
-  font-size: 20px;
+  font-size: clamp(1.4rem, 2.1vw, 2rem);
+  overflow-wrap: anywhere;
   font-weight: 700;
   letter-spacing: -0.025em;
   line-height: 1.2;
@@ -105,10 +95,8 @@
   margin: 2px 0 0;
   color: var(--farol-text-secondary);
   font-size: 13px;
-  max-width: 580px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  max-width: 70ch;
+  overflow-wrap: anywhere;
 }
 
 .ilhas-header-tools {
@@ -150,6 +138,12 @@
 }
 
 .ilhas-tool-button.voltar {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
   background: #10234a;
   border-color: #26395c;
   color: #eef1ff;
@@ -158,138 +152,6 @@
 .ilhas-tool-button.voltar:hover {
   background: #18336c;
   border-color: #3b82f6;
-}
-
-/* O Menu de Ações (Estrutura e visual padrão Mentoria) */
-.ilhas-mentoria-menu {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 14px;
-  padding: 6px 10px;
-  border-radius: 16px;
-  background: rgba(10, 19, 38, 0.88);
-  border: 1px solid var(--farol-border);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
-}
-
-.ilhas-menu-mapas-section {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  flex: 1;
-}
-
-.ilhas-menu-section-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--farol-text-muted);
-  white-space: nowrap;
-  padding-left: 4px;
-}
-
-.ilhas-menu-tabs-track {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding: 2px 0;
-  min-width: 0;
-}
-
-.ilhas-menu-tabs-track::-webkit-scrollbar {
-  display: none;
-}
-
-.ilhas-menu-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 12px;
-  border-radius: 10px;
-  font-size: 12.5px;
-  font-weight: 500;
-  background: transparent;
-  border: 1px solid transparent;
-  color: var(--farol-text-secondary);
-  cursor: pointer;
-  white-space: nowrap;
-  transition: all 160ms ease;
-  flex-shrink: 0;
-}
-
-.ilhas-menu-tab:hover {
-  background: var(--farol-surface-card);
-  color: #ffffff;
-  border-color: var(--farol-border);
-}
-
-.ilhas-menu-tab.is-active {
-  background: var(--farol-primary);
-  border-color: var(--farol-primary);
-  color: #ffffff;
-  font-weight: 600;
-  box-shadow: 0 2px 10px rgba(49, 92, 245, 0.4);
-}
-
-.ilhas-menu-tab-name {
-  max-width: 160px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.ilhas-menu-tab-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 1px 6px;
-  border-radius: 999px;
-  font-size: 10.5px;
-  font-weight: 600;
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--farol-text-secondary);
-}
-
-.ilhas-menu-tab.is-active .ilhas-menu-tab-pill {
-  background: rgba(255, 255, 255, 0.22);
-  color: #ffffff;
-}
-
-.ilhas-menu-divider {
-  width: 1px;
-  height: 24px;
-  background: var(--farol-border);
-  flex-shrink: 0;
-}
-
-.ilhas-menu-actions-section {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-@media (max-width: 900px) {
-  .ilhas-mentoria-menu {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-  }
-  .ilhas-menu-divider {
-    display: none;
-  }
-  .ilhas-menu-actions-section {
-    justify-content: flex-start;
-    overflow-x: auto;
-  }
 }
 
 .ilhas-notifications {
@@ -338,11 +200,13 @@
 
 .roadmap-canvas {
   /* Personalize estas duas cores para trocar o fundo do mapa e as linhas da grade. */
-  --roadmap-background: radial-gradient(circle at 50% 30%, #1e42ea 0%, #1836c0 50%, #0d2288 100%);
+  --roadmap-background: #1d3cbd;
   --roadmap-grid-line: rgba(252, 252, 252, 0.144);
   position: relative;
-  min-height: 0;
-  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 19rem;
+  flex: 1 0 clamp(19rem, 58dvh, 48rem);
   overflow: hidden;
   border: 1px solid rgb(255 255 255 / 0.08);
   border-radius: 28px;
@@ -352,21 +216,21 @@
 
 .roadmap-canvas.tema-oceano-noturno,
 .roadmap-flow.tema-oceano-noturno {
-  --roadmap-background: radial-gradient(circle at 50% 30%, #1e42ea 0%, #1836c0 50%, #0d2288 100%);
+  --roadmap-background: #1d3cbd;
   --roadmap-grid-line: rgba(252, 252, 252, 0.14);
   background: var(--roadmap-background);
 }
 
 .roadmap-canvas.tema-oceano-profundo,
 .roadmap-flow.tema-oceano-profundo {
-  --roadmap-background: radial-gradient(circle at 50% 30%, #0d1842 0%, #080f2b 50%, #040817 100%);
+  --roadmap-background: #0a193c;
   --roadmap-grid-line: rgba(93, 122, 255, 0.18);
   background: var(--roadmap-background);
 }
 
 .roadmap-canvas.tema-contraste-suave,
 .roadmap-flow.tema-contraste-suave {
-  --roadmap-background: radial-gradient(circle at 50% 30%, #1a295c 0%, #141f47 50%, #0f1736 100%);
+  --roadmap-background: #18234a;
   --roadmap-grid-line: rgba(255, 255, 255, 0.08);
   background: var(--roadmap-background);
 }
@@ -402,14 +266,63 @@
 .roadmap-flow .react-flow__handle.roadmap-handle {
   width: 10px;
   height: 10px;
-  border: 2px solid #f5d547;
-  background: #0d1333;
-  opacity: 0;
+  border: 0;
+  background: transparent;
+  visibility: hidden;
+  pointer-events: none;
 }
 
-.roadmap-flow .react-flow__node.selected .react-flow__handle.roadmap-handle,
-.roadmap-flow .react-flow__node:hover .react-flow__handle.roadmap-handle {
-  opacity: 1;
+.roadmap-flow .react-flow__handle.roadmap-handle.connectable {
+  z-index: 4;
+  visibility: visible;
+  pointer-events: auto;
+  cursor: crosshair;
+}
+
+/* Amplia o clique sem deslocar o ponto de ancoragem das conexões existentes. */
+.roadmap-handle.connectable::before,
+.roadmap-connector-marker {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.roadmap-handle.connectable::before {
+  content: '';
+  width: calc(var(--roadmap-connector-size, 40px) + 16px);
+  aspect-ratio: 1;
+}
+
+.roadmap-connector-marker {
+  width: calc(var(--roadmap-connector-size, 40px) * .5);
+  aspect-ratio: 1;
+  border: 2px solid #163474;
+  border-radius: 28%;
+  background: #f4f7ff;
+  box-shadow: var(--farol-shadow-sm);
+  pointer-events: none;
+}
+
+.roadmap-handle.source .roadmap-connector-marker {
+  background: var(--farol-beacon);
+}
+
+#root .roadmap-flow .roadmap-handle:focus-visible { outline: none; }
+
+.roadmap-handle:focus-visible .roadmap-connector-marker,
+.roadmap-handle.clickconnecting .roadmap-connector-marker,
+.roadmap-handle.connectingfrom .roadmap-connector-marker,
+.roadmap-handle.valid .roadmap-connector-marker {
+  outline: 3px solid var(--farol-focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .roadmap-handle:hover .roadmap-connector-marker {
+    border-color: #10213a;
+    box-shadow: var(--farol-shadow-md);
+  }
 }
 
 .roadmap-edge-glow {
@@ -419,6 +332,12 @@
   opacity: 0.14;
   pointer-events: none;
 }
+
+.roadmap-flow .react-flow__edge-roadmap .react-flow__edge-interaction {
+  vector-effect: non-scaling-stroke;
+}
+
+.roadmap-flow .roadmap-final-edge { pointer-events: none; }
 
 .roadmap-edge-progress .react-flow__edge-path {
   animation: route-flow 1.2s linear infinite;
@@ -510,87 +429,36 @@
   }
 }
 
-.lighthouse-node {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  border: 1px solid rgb(245 213 71 / 0.25);
-  border-radius: 32px;
-  box-shadow:
-    0 30px 60px -24px rgb(0 0 0 / 0.9),
-    0 0 60px -10px rgb(245 213 71 / 0.25);
-  cursor: grab;
-  user-select: none;
+.roadmap-final-goal {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: .75rem;
+  min-height: 108px;
+  padding: 1rem;
+  border: 2px solid #a98bf1;
+  border-radius: var(--farol-radius-xl);
+  background: #dfd4ff;
+  color: #271b4e;
+  box-shadow: var(--farol-shadow-md);
 }
 
-.lighthouse-image-button {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 2;
-  padding: 7px 10px;
-  border: 1px solid rgb(255 255 255 / 0.2);
-  border-radius: 999px;
-  background: rgb(7 11 28 / 0.7);
-  color: #eef1ff;
-  font-size: 11px;
-  cursor: pointer;
-  opacity: 0.9;
-  transition:
-    opacity 160ms ease,
-    background 160ms ease;
-}
-
-.lighthouse-node:hover .lighthouse-image-button,
-.lighthouse-image-button:focus-visible {
-  opacity: 1;
-}
-
-.lighthouse-image-button:hover {
-  background: rgb(7 11 28 / 0.95);
-}
-
-.lighthouse-file-input {
-  display: none;
-}
-
-.lighthouse-node.dragging {
-  cursor: grabbing;
-}
-
-.lighthouse-node > img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  pointer-events: none;
-}
-
-.lighthouse-caption {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  padding: 48px 20px 20px;
-  background: linear-gradient(to top, #070b1c, rgb(7 11 28 / 0.7), transparent);
-}
-
-.lighthouse-caption p {
-  margin: 0;
-  color: #f5d547;
-  font-size: 10px;
+.roadmap-final-goal p {
+  margin: 0 0 .2rem;
+  color: #4d366f;
+  font-size: .75rem;
   font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
 }
 
-.lighthouse-caption strong {
+.roadmap-final-goal strong {
   display: block;
-  margin-top: 4px;
-  color: #eef1ff;
-  font-size: 18px;
-  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.roadmap-final-edge .react-flow__edge-path {
+  stroke: #d8c4ff;
+  stroke-width: 3;
 }
 
 .island-node-wrap {
@@ -960,6 +828,25 @@
   pointer-events: auto;
 }
 
+.roadmap-remove-connection {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-height: 2.5rem;
+  padding: .4rem .7rem;
+  border: 1px solid var(--farol-danger-soft);
+  border-radius: var(--farol-radius-md);
+  background: var(--farol-surface-card);
+  color: var(--farol-danger-soft);
+  font-size: .8rem;
+  font-weight: 650;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.roadmap-remove-connection:disabled { opacity: .7; }
+.roadmap-remove-connection:hover:enabled { background: var(--farol-surface-raised); }
+
 .roadmap-controls button {
   display: grid;
   width: 32px;
@@ -1001,141 +888,189 @@
 }
 
 .ilhas-goals {
+  --largura-cartao-mapa: clamp(9rem, 12vw, 11rem);
   position: relative;
-  z-index: 20;
-  display: flex;
-  flex: 0 0 auto;
-  gap: 14px;
-  overflow-x: auto;
-  padding: 4px 4px 10px 4px;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(245, 213, 71, 0.35) transparent;
-}
-
-.ilhas-goals::-webkit-scrollbar {
-  height: 6px;
-}
-
-.ilhas-goals::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.ilhas-goals::-webkit-scrollbar-thumb {
-  background: rgba(245, 213, 71, 0.35);
-  border-radius: 999px;
+  z-index: 1;
+  flex: none;
+  margin-top: -2.65rem;
+  padding-inline: clamp(.35rem, 1.4vw, 1.25rem);
 }
 
 .goal-card {
-  position: relative;
   display: flex;
-  width: 256px;
-  min-height: 130px;
-  flex: 0 0 256px;
   flex-direction: column;
-  overflow: hidden;
-  padding: 16px;
-  border-radius: 18px;
-  border: 1.5px solid rgba(0, 0, 0, 0.12);
-  background: linear-gradient(145deg, #fce068 0%, #eab82a 100%);
-  color: #000000;
-  text-decoration: none;
+  align-items: stretch;
+  min-width: 0;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: clamp(.65rem, 1vw, .9rem);
+  gap: .2rem;
+  border: 2px solid #a98322;
+  border-radius: var(--farol-radius-lg);
+  background: var(--farol-beacon);
+  color: #101827;
   text-align: left;
   cursor: pointer;
-  box-shadow: 0 8px 22px -4px rgba(0, 0, 0, 0.42), 0 3px 8px rgba(0, 0, 0, 0.2);
-  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms ease, background 180ms ease;
+  box-shadow: 0 3px 0 #957421;
+  transition: transform 150ms ease, background-color 150ms ease;
 }
 
-.goal-card:hover {
-  transform: translateY(-3px);
-  border-color: rgba(0, 0, 0, 0.28);
-  box-shadow: 0 14px 30px -4px rgba(0, 0, 0, 0.5), 0 5px 12px rgba(0, 0, 0, 0.25);
-  background: linear-gradient(145deg, #fde47a 0%, #f0c034 100%);
-}
-
-.goal-card.active {
-  border: 2px solid #000000;
-  background: linear-gradient(145deg, #fff06b 0%, #f6ca2f 100%);
-  box-shadow: 0 12px 28px -3px rgba(0, 0, 0, 0.52), 0 4px 14px rgba(245, 213, 71, 0.35);
-  transform: translateY(-2px);
-}
+.goal-card.active { background: #ffe769; border-color: #423311; }
+.goal-card:hover { transform: translateY(-2px); }
+.goal-card:active { transform: translateY(1px); }
 
 .goal-card-meta {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  color: #1a1a1a;
-  font-family: inherit;
-  font-size: 11px;
+  gap: .3rem;
+  margin-bottom: auto;
+  font-size: .7rem;
   font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
 }
 
-.goal-card-meta > span:first-child {
-  display: flex;
+.goal-card-title, .goal-card-description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  line-height: 1.15;
+}
+
+.goal-card-title { -webkit-line-clamp: 2; font-size: 1rem; font-weight: 800; }
+.goal-card-description { -webkit-line-clamp: 1; font-size: .75rem; }
+.goal-card small { margin-top: auto; font-size: .68rem; font-weight: 600; }
+.goal-card-progress { height: 4px; border-radius: 4px; background: #b99829; }
+.goal-card-progress span { display: block; height: 100%; background: #202817; border-radius: inherit; }
+.goal-card-create {
   align-items: center;
-  gap: 6px;
-  font-family: inherit;
-  color: #1a1a1a;
+  justify-content: center;
+  gap: .4rem;
+  border-color: var(--farol-primary);
+  box-shadow: 0 3px 0 var(--farol-primary-active);
+  background: var(--farol-surface-card);
+  color: var(--farol-text);
 }
+.goal-card-create svg { color: #87aaff; }
+.goal-card-create:hover { background: var(--farol-surface-raised); }
+.ilhas-goals .goal-card:focus-visible { outline: 3px solid #101827; outline-offset: -6px; }
+.ilhas-goals .goal-card-create:focus-visible { outline-color: #fff; }
 
-.goal-card-meta > span.is-active {
+.roadmap-toolbar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .65rem;
+  padding: .75rem clamp(.7rem, 1.4vw, 1.2rem) .4rem;
+  /* Só os controles recebem cliques. O mapa começa atrás da barra. */
+  pointer-events: none;
+}
+.roadmap-percurso {
+  display: grid;
+  text-align: right;
+  flex: none;
+  padding-block: .2rem;
+  font-size: .75rem;
+  color: #f5f7ff;
+}
+.roadmap-percurso strong { font-weight: 700; }
+.roadmap-editor {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: .5rem;
+}
+.roadmap-editor-toggle {
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  width: 2.65rem;
+  height: 2.65rem;
+  border-radius: 50%;
+  border: 1px solid #dce5ff;
+  color: #173276;
+  background: #fff;
+  box-shadow: 0 3px 0 #aabada;
+  cursor: pointer;
+}
+.roadmap-editor-toggle[aria-expanded="true"] { background: #e7efff; }
+.roadmap-editor-panel:not([hidden]) {
+  pointer-events: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .4rem;
+  padding: .45rem;
+  border-radius: .8rem;
+  width: fit-content;
+  max-width: 100%;
+  background: var(--farol-surface-card);
+  color: var(--farol-text);
+}
+.roadmap-editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+}
+.roadmap-editor-panel button, .roadmap-editor-panel select {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  background: #000000;
-  color: #fce068;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-weight: 800;
+  justify-content: center;
+  gap: .3rem;
+  min-width: 0;
+  min-height: 2.25rem;
+  border-radius: .5rem;
+  padding: .35rem .6rem;
+  font: inherit;
+  font-size: .8rem;
+}
+.roadmap-editor-panel select {
+  max-width: min(12rem, 100%);
+  background: var(--farol-input-bg);
+  border: 1px solid var(--farol-input-border);
+  color: var(--farol-text);
+}
+.roadmap-editor-panel button { cursor: pointer; }
+.roadmap-editor-add { background: var(--farol-primary); color: white; }
+.roadmap-editor-delete { background: var(--farol-danger-subtle); color: var(--farol-danger-soft); }
+.roadmap-editor-panel button:disabled { opacity: .6; cursor: default; }
+.roadmap-editor-panel p {
+  /* O texto quebra na largura dos controles sem alargar o painel. */
+  contain: inline-size;
+  overflow-wrap: anywhere;
+  font-size: .8rem;
+}
+.roadmap-editor-panel [role="alert"] { color: var(--farol-danger-soft); }
+.roadmap-connection-hint { color: var(--farol-text-secondary); }
+.roadmap-editor :focus-visible { outline: 3px solid var(--farol-beacon); outline-offset: 2px; }
+.roadmap-workspace { position: relative; z-index: 0; flex: 1; min-height: 15rem; }
+.roadmap-overlay-bottom { bottom: 1.25rem; }
+@media (max-width: 640px) {
+  .roadmap-editor-panel:not([hidden]) {
+    position: absolute;
+    top: 100%;
+    inset-inline-start: .7rem;
+    max-width: calc(100% - 1.4rem);
+  }
+}
+@media (max-width: 360px) {
+  .roadmap-editor-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .roadmap-editor-add {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .goal-card, .ilhas-escolha-card, .ilhas-escolha-arrow { transition: none; }
+  .goal-card:hover, .goal-card:active { transform: none; }
 }
 
-.goal-card-meta > span.is-active svg {
-  color: #fce068;
-}
-
-.goal-card-title {
-  margin-top: 10px;
-  color: #000000;
-  font-size: 15px;
-  font-weight: 800;
-  line-height: 1.25;
-  letter-spacing: -0.015em;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.goal-card-description {
-  margin-top: 2px;
-  overflow: hidden;
-  color: #1f2937;
-  font-size: 12px;
-  font-weight: 500;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.goal-card-progress {
-  height: 5px;
-  overflow: hidden;
-  margin-top: auto;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.16);
-}
-
-.goal-card-progress span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: #000000;
-  transition: width 240ms ease;
-}
-
-.goal-card-progress span.is-active {
-  background: #000000;
-}
 
 .new-map-button {
   display: flex;
@@ -1172,11 +1107,6 @@
 }
 
 @media (max-width: 1023px) {
-  .ilhas-screen {
-    flex-direction: column;
-    gap: 12px;
-    padding: 12px;
-  }
 
   .ilhas-main {
     min-height: 0;
@@ -1185,11 +1115,6 @@
 }
 
 @media (max-width: 640px) {
-  .ilhas-screen {
-    min-height: 520px;
-    padding: 8px;
-    gap: 8px;
-  }
 
   .ilhas-main {
     gap: 8px;
@@ -1199,9 +1124,7 @@
     font-size: 26px;
   }
 
-  .ilhas-subtitle {
-    display: none;
-  }
+
 
   .ilhas-notifications {
     width: 34px;
@@ -1245,21 +1168,7 @@
     display: none;
   }
 
-  .goal-card {
-    width: 220px;
-    flex-basis: 220px;
-  }
-}
 
-@media (max-height: 640px) {
-  .ilhas-subtitle {
-    display: none;
-  }
-
-  .goal-card {
-    min-height: 100px;
-    padding: 10px 14px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1649,18 +1558,24 @@
   margin: 10px 0;
   color: var(--farol-danger-soft);
 }
-.ilhas-modal-backdrop {
+.mare-dialogo.ilhas-detalhes {
   position: fixed;
-  inset: 0;
-  z-index: 110;
-  display: grid;
-  place-items: center;
-  padding: 18px;
-  background: var(--farol-modal-backdrop);
-  backdrop-filter: blur(8px);
+  inset: 0 0 0 auto;
+  width: min(100%, 42rem);
+  height: 100dvh;
+  max-height: 100dvh;
+  max-width: 100%;
+  padding: 0;
+  margin: 0;
+  overflow-y: auto;
+  border: 0;
+  border-left: 1px solid var(--farol-border);
+  background: var(--farol-modal-bg);
 }
 .ilhas-modal {
-  width: min(500px, 100%);
+  width: min(500px, calc(100% - 2rem));
+  max-height: calc(100dvh - 36px);
+  overflow-y: auto;
   padding: 26px;
   border: 1px solid var(--farol-border);
   border-radius: 20px;
@@ -1688,7 +1603,7 @@
 }
 
 .ilhas-modal.ilhas-modal-escolha {
-  width: min(600px, 100%);
+  width: min(600px, calc(100% - 2rem));
   padding: 28px;
 }
 
@@ -1772,13 +1687,13 @@
 .ilhas-escolha-card:hover {
   transform: translateY(-2px);
   border-color: var(--farol-primary);
-  box-shadow: 0 8px 26px -6px rgba(49, 92, 245, 0.35);
+
   background: var(--farol-surface-raised);
 }
 
 .ilhas-escolha-card.ia:hover {
   border-color: rgba(245, 201, 106, 0.6);
-  box-shadow: 0 8px 26px -6px rgba(245, 201, 106, 0.25);
+
 }
 
 .ilhas-escolha-icon {
@@ -1854,7 +1769,7 @@
   gap: 6px;
   font-size: 12px;
   font-weight: 600;
-  color: var(--farol-primary);
+  color: #8bb0ff;
   margin-top: auto;
   transition: transform 160ms ease;
 }

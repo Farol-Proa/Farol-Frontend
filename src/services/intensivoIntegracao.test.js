@@ -42,14 +42,6 @@ test('intensivoIntegracao: FarolLuz e CardIntensivoFarol possuem estilos náutic
     'FarolLuz.css deve conter suporte a prefers-reduced-motion',
   );
 
-  // Verifica níveis 0 a 5 no CSS
-  for (let nivel = 1; nivel <= 5; nivel++) {
-    assert.ok(
-      cssFarolLuz.includes(`.nivel-${nivel}`),
-      `FarolLuz.css deve conter estilos para o nível ${nivel}`,
-    );
-  }
-
   // Verifica classes do histórico de 7 dias
   assert.ok(cssCard.includes('.historico-dia-item.concluido'), 'CardIntensivoFarol.css deve conter estilo para dia concluído.');
   assert.ok(cssCard.includes('.historico-dia-item.dia-hoje.pendente'), 'CardIntensivoFarol.css deve conter estilo para dia de hoje pendente.');
@@ -76,9 +68,8 @@ test('intensivoIntegracao: Sidebar possui card compacto de Intensivo com FarolLu
   const sidebarContent = fs.readFileSync(sidebarPath, 'utf8');
   const cssSidebarContent = fs.readFileSync(cssSidebarPath, 'utf8');
 
-  // Verifica integração do FarolLuz com propriedades nivelLuz e concluiuHoje
   assert.ok(sidebarContent.includes('nivelLuz={intensivo?.nivelLuz ?? 0}'), 'Sidebar deve repassar nivelLuz para FarolLuz');
-  assert.ok(sidebarContent.includes('concluiuHoje={Boolean(intensivo?.concluiuHoje)}'), 'Sidebar deve repassar concluiuHoje para FarolLuz');
+  assert.match(sidebarContent, /intensivo\.concluiuHoje\s*\? 'Sua constância/, 'A mensagem textual acompanha a conclusão informada pela API');
   assert.ok(sidebarContent.includes('farol-luz-sidebar'), 'Sidebar deve aplicar classe compacta farol-luz-sidebar');
 
   // Verifica contador de dias de luz
@@ -99,15 +90,24 @@ test('intensivoIntegracao: Sidebar possui card compacto de Intensivo com FarolLu
   assert.ok(cssSidebarContent.includes('overflow-y: auto'), 'Sidebar.css deve permitir rolagem interna sem corte');
 });
 
-test('intensivoIntegracao: FarolLuz gera IDs de gradiente dinamicos e isolados por instancia', () => {
-  const farolLuzPath = path.resolve('src/components/FarolLuz.jsx');
-  const farolLuzContent = fs.readFileSync(farolLuzPath, 'utf8');
-
-  // Verifica que useId é utilizado para evitar colisão de IDs em telas com elementos ocultos
-  assert.ok(farolLuzContent.includes('useId('), 'FarolLuz deve utilizar useId para escopo de gradientes');
-  assert.ok(farolLuzContent.includes('idCeuNoturno'), 'FarolLuz deve vincular idCeuNoturno dinâmico');
-  assert.ok(farolLuzContent.includes('idTorreFarol'), 'FarolLuz deve vincular idTorreFarol dinâmico');
-  assert.ok(farolLuzContent.includes('idMarOceano'), 'FarolLuz deve vincular idMarOceano dinâmico');
+test('FarolLuz renderiza as cinco cenas e isola as máscaras de cada instância', async () => {
+  const { createServer } = await import('vite');
+  const { createElement } = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const servidor = await createServer({ configFile: false, optimizeDeps: { noDiscovery: true, include: [] }, esbuild: { jsx: 'automatic' },
+    server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom' });
+  try {
+    const { default: FarolLuz } = await servidor.ssrLoadModule('/src/components/FarolLuz.jsx');
+    const nomes = ['Início', 'Primeira luz', 'Crescendo', 'Noite estrelada', 'Noite estrelada', 'Farol pleno'];
+    const cenas = nomes.map((_, nivelLuz) => createElement(FarolLuz, { key: nivelLuz, nivelLuz }));
+    const html = renderToStaticMarkup(createElement('div', null, cenas));
+    assert.deepEqual([...html.matchAll(/aria-label="Luz da ofensiva — ([^"]+)"/g)].map((m) => m[1]), nomes);
+    const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+    assert.equal(ids.length, new Set(ids).size);
+    for (const [, id] of html.matchAll(/url\(#([^)]+)\)/g)) assert.ok(ids.includes(id));
+  } finally {
+    await servidor.close();
+  }
 });
 
 test('intensivoIntegracao: intensivoApi implementa cache em memoria e sessionStorage para troca instantanea de telas', async () => {

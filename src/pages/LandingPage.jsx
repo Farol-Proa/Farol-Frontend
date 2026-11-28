@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import DialogoMare from '../components/DialogoMare';
 import Header from '../components/Header';
 import heroFarol from '/images/hero_farol.png';
 import heroHome from '/images/foto-da-home.png';
@@ -204,10 +205,10 @@ function LandingPage({ onEntrar }) {
         </div>
       </section>
 
-      <section className="landing-rotas-objetivos bg-color-farol-background flex flex-row items-center gap-16 py-24 px-22">
-        <img className="block h-auto w-176 object-contain" src={heroObjetivo}></img>
+      <section className="landing-rotas-objetivos">
+        <img className="block h-auto w-full object-contain" src={heroObjetivo} alt="Prévia de um mapa de estudos com ilhas" />
 
-        <div className="landing-home_rotas-objetivos flex w-124 flex-col items-start gap-6 p-0">
+        <div className="landing-home_rotas-objetivos flex min-w-0 flex-col items-start gap-6 p-0">
           {/* Section label */}
           <span className="flex items-center gap-2.5 text-xs font-semibold uppercase leading-[15px] text-farol-accent">
             <span className="size-1.5 rounded-[2px] bg-farol-accent" />
@@ -497,8 +498,7 @@ function LandingPage({ onEntrar }) {
 
       {/* MODAL DE HOMOLOGAÇÃO DE PAGAMENTO */}
       {modalHomologacao && (
-        <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-lg rounded-3xl border border-blue-500/30 bg-[#0A1633] p-7 shadow-2xl text-left">
+        <DialogoMare onFechar={() => setModalHomologacao(false)} aria-labelledby="aviso-assinatura" className="mare-aviso-plano">
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-3">
                 <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-400/10 text-2xl text-amber-300 border border-amber-400/20">
@@ -508,7 +508,7 @@ function LandingPage({ onEntrar }) {
                   <span className="rounded-full bg-blue-500/10 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-blue-300 border border-blue-500/20">
                     {planoSelecionadoModal}
                   </span>
-                  <h3 className="mt-1 text-xl font-bold text-white">
+                  <h3 id="aviso-assinatura" className="mt-1 text-xl font-bold text-white">
                     Assinatura em homologação
                   </h3>
                 </div>
@@ -516,6 +516,7 @@ function LandingPage({ onEntrar }) {
               <button
                 type="button"
                 onClick={() => setModalHomologacao(false)}
+                aria-label="Fechar aviso"
                 className="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white"
               >
                 ✕
@@ -552,8 +553,7 @@ function LandingPage({ onEntrar }) {
                 Voltar aos planos
               </button>
             </div>
-          </div>
-        </div>
+        </DialogoMare>
       )}
     </div>
   );

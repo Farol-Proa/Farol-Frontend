@@ -250,30 +250,25 @@ export default function CadastroMentor() {
   ];
 
   return (
-    <main className="min-h-screen bg-[#070C16] text-white">
+    <main className="mare-mentor-acesso min-h-screen bg-farol-background text-white">
       <div className="grid min-h-screen lg:grid-cols-[0.85fr_1.15fr]">
 
         {/* LADO ESQUERDO */}
-        <section className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-[#0A1633] via-[#0E204A] to-[#081226] border-r border-[#1B2B4D] p-10 lg:flex xl:p-14">
-          <div className="absolute -right-32 -top-32 h-96 w-96 rounded-full border border-blue-500/10 bg-blue-500/5 blur-3xl pointer-events-none" />
-          <div className="absolute -bottom-40 -left-32 h-96 w-96 rounded-full border border-amber-500/10 bg-amber-500/5 blur-3xl pointer-events-none" />
+        <section className="relative hidden flex-col justify-between overflow-hidden bg-farol-primary-deep border-r border-[#1B2B4D] p-10 lg:flex xl:p-14">
 
           <a href="/" className="relative flex items-center gap-3 group">
             <Logo className="h-10 w-auto" />
-            <span className="text-2xl font-extrabold tracking-tight text-white group-hover:text-blue-400 transition-colors">
-              Farol
-            </span>
           </a>
 
           <div className="relative max-w-lg">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#FFDF36]/30 bg-[#FFDF36]/10 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-[#FFDF36]">
-              <span className="h-2 w-2 rounded-full bg-[#FFDF36] animate-pulse" />
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#FFDF36]/30 bg-[#FFDF36]/10 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-farol-accent">
+              <span className="h-2 w-2 rounded-full bg-farol-accent" />
               Programa de Mentoria
             </span>
 
             <h1 className="mt-8 text-4xl font-extrabold leading-tight xl:text-5xl text-white">
               Sua experiência pode iluminar{" "}
-              <span className="text-[#FFDF36]">novos caminhos.</span>
+              <span className="text-farol-accent">novos caminhos.</span>
             </h1>
 
             <p className="mt-6 max-w-md text-base leading-relaxed text-slate-300">
@@ -289,7 +284,7 @@ export default function CadastroMentor() {
                 ["03", "Ajude outras pessoas a alcançar seus objetivos"],
               ].map(([numero, texto]) => (
                 <div key={numero} className="flex items-center gap-4 rounded-xl border border-white/5 bg-white/[0.03] p-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#14264A] font-bold text-[#FFDF36] border border-[#2B4075]">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#14264A] font-bold text-farol-accent border border-[#2B4075]">
                     {numero}
                   </span>
                   <p className="text-sm font-medium text-slate-200">{texto}</p>
@@ -316,7 +311,6 @@ export default function CadastroMentor() {
             <div className="mb-8 flex items-center gap-3 lg:hidden">
               <a href="/" className="flex items-center gap-3">
                 <Logo className="h-9 w-auto" />
-                <span className="text-2xl font-extrabold">Farol</span>
               </a>
             </div>
 
@@ -375,7 +369,7 @@ export default function CadastroMentor() {
             </div>
 
             {sucesso ? (
-              <div className="rounded-2xl border border-[#26395C] bg-[#0D1930] p-8 text-center shadow-2xl">
+              <div className="rounded-2xl border border-farol-border bg-farol-surface p-8 text-center shadow-2xl">
                 <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-green-500/10 text-3xl text-green-400">
                   ✓
                 </div>
@@ -406,7 +400,7 @@ export default function CadastroMentor() {
                 </div>
               </div>
             ) : etapaConfirmacao ? (
-              <div className="rounded-2xl border border-[#26395C] bg-[#0D1930] p-6 shadow-2xl sm:p-8">
+              <div className="rounded-2xl border border-farol-border bg-farol-surface p-6 shadow-2xl sm:p-8">
                 <div className="mb-6 text-center">
                   <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-500/10 text-3xl text-blue-400">
                     ✉️
@@ -495,7 +489,7 @@ export default function CadastroMentor() {
                   avancar();
                 }
               }
-              className="rounded-2xl border border-[#26395C] bg-[#0D1930] p-5 shadow-2xl sm:p-7"
+              className="rounded-2xl border border-farol-border bg-farol-surface p-5 shadow-2xl sm:p-7"
             >
 
               {/* ETAPA 1 */}

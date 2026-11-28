@@ -9,31 +9,31 @@
      ========================================================================== */
 
   /* Fundos e superfícies */
-  --farol-bg: #070c16;
-  --farol-bg-deep: #050912;
-  --farol-surface: #0f182e;
-  --farol-surface-card: #12203e;
+  --farol-bg: #061020;
+  --farol-bg-deep: #040b16;
+  --farol-surface: #11203a;
+  --farol-surface-card: #142541;
   --farol-surface-raised: #18284c;
   --farol-surface-hover: #1c2e56;
   --farol-surface-muted: #101b33;
 
   /* Cor Primária — Ação, Destaque e Interatividade (Azul Vibrante) */
-  --farol-primary: #315cf5;
+  --farol-primary: #315bef;
   --farol-primary-hover: #426bff;
   --farol-primary-active: #254acc;
   --farol-primary-subtle: rgba(49, 92, 245, 0.15);
   --farol-primary-border: rgba(49, 92, 245, 0.4);
 
   /* Cor Secundária — Luz do Farol, Conquistas e Marcos (Dourado/Amarelo) */
-  --farol-accent: #f5c96a;
+  --farol-accent: #ffe352;
   --farol-accent-hover: #fcd34d;
   --farol-accent-subtle: rgba(245, 201, 106, 0.15);
-  --farol-beacon: #f5d547;
+  --farol-beacon: #ffdb22;
 
   /* Tipografia */
   --farol-text: #f4f6fc;
   --farol-text-secondary: #9cb0d1;
-  --farol-text-muted: #6b7fa3;
+  --farol-text-muted: #a4b4cf;
   --farol-text-light: #ffffff;
   --farol-text-subtle: #8294b5;
 
@@ -41,14 +41,14 @@
   --farol-border: #1e2f50;
   --farol-border-subtle: rgba(255, 255, 255, 0.08);
   --farol-border-light: rgba(255, 255, 255, 0.14);
-  --farol-border-hover: #315cf5;
-  --farol-border-focus: #315cf5;
+  --farol-border-hover: #315bef;
+  --farol-border-focus: #315bef;
 
   /* Formulários */
   --farol-input-bg: #0b1529;
   --farol-input-border: #233658;
-  --farol-input-focus: #315cf5;
-  --farol-input-placeholder: #5d7092;
+  --farol-input-focus: #315bef;
+  --farol-input-placeholder: #98aaca;
 
   /* Estados Funcionais */
   --farol-danger: #ef4444;
@@ -64,6 +64,14 @@
   --farol-modal-border: rgba(255, 255, 255, 0.08);
   --farol-modal-shadow: 0 24px 50px rgba(0, 0, 0, 0.65);
 
+  --farol-ink: #10213a;
+  --farol-paper: #f6f5ed;
+  --farol-edge-yellow: #cb9e26;
+  --farol-focus: #ffe975;
+  --farol-press: 110ms;
+  --farol-transition: 180ms;
+  --farol-space: 0.5rem;
+
   /* Arredondamentos */
   --farol-radius-sm: 6px;
   --farol-radius-md: 10px;
@@ -76,7 +84,7 @@
   --farol-shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.25);
   --farol-shadow-md: 0 4px 14px rgba(0, 0, 0, 0.35);
   --farol-shadow-lg: 0 10px 28px rgba(0, 0, 0, 0.45);
-  --farol-shadow-glow: 0 0 20px rgba(49, 92, 245, 0.28);
+  --farol-shadow-glow: 0 3px 0 #213b8d;
 }
 
 @theme {
@@ -95,7 +103,7 @@
   --color-farol-primary: var(--farol-primary);
   --color-farol-primary-hover: var(--farol-primary-hover);
   --color-farol-dashboard: var(--farol-bg);
-  --color-farol-sidebar: #050912;
+  --color-farol-sidebar: #040b16;
   --color-farol-sidebar-border: #162035;
   --color-farol-dashboard-card: var(--farol-surface-card);
   --color-farol-dashboard-border: var(--farol-border);
@@ -106,7 +114,7 @@
   --color-farol-danger-surface: var(--farol-danger-subtle);
   --color-farol-calendar-text: var(--farol-text);
   --color-farol-border-light: var(--farol-border-light);
-  --color-farol-card-hover-border: #315cf5;
+  --color-farol-card-hover-border: #315bef;
   --color-farol-footer-border: #162035;
   --color-farol-footer-label: var(--farol-text-muted);
   --color-farol-progress-ring: var(--farol-primary);
@@ -119,7 +127,7 @@
   --color-island: #8fe876;
   --color-island-shore: #4f9e3f;
   --color-island-foreground: #0d1a10;
-  --color-sidebar: #050912;
+  --color-sidebar: #040b16;
   --color-sidebar-foreground: #c9cfee;
   --color-sidebar-accent: #131c36;
   --color-sidebar-border: rgba(255, 255, 255, 0.08);
@@ -218,7 +226,7 @@ select {
 
 html {
   scrollbar-width: thin;
-  scrollbar-color: #233658 #070c16;
+  scrollbar-color: #233658 #061020;
 }
 
 /* Fallback para navegadores sem suporte ao padrão */
@@ -228,12 +236,12 @@ html {
   }
 
   html::-webkit-scrollbar-track {
-    background: #070c16;
+    background: #061020;
   }
 
   html::-webkit-scrollbar-thumb {
-    background: linear-gradient(180deg, #315cf5, #1e3a8a);
-    border: 2px solid #070c16;
+    background: var(--farol-primary);
+    border: 2px solid #061020;
     border-radius: 999px;
   }
 
@@ -241,3 +249,43 @@ html {
     background: #426bff;
   }
 }
+
+::selection { background: #ffe352; color: #10213a; }
+:where(input, textarea, [contenteditable="true"]) { caret-color: currentColor; }
+:where(input, button, select, textarea) { accent-color: var(--farol-primary); }
+#root :focus-visible { outline: 3px solid var(--farol-focus); outline-offset: 2px; }
+#root :where(button, input, select, textarea):disabled { cursor: not-allowed; }
+:where(a) { text-underline-offset: .18em; }
+@media (prefers-reduced-motion: reduce) {
+  html:focus-within { scroll-behavior: auto; }
+  #root :where(button, a, input, select, textarea, [role="dialog"], [role="switch"]) {
+    transition-duration: 0s;
+    animation-iteration-count: 1;
+  }
+  .animate-pulse, .animate-bounce { animation: none; }
+}
+
+.mare-auth-submit, .landing-page button.button-primary {
+  border: 1px solid #ffd54a; border-radius: .85rem;
+  background: var(--farol-accent); color: var(--farol-ink); font-weight: 750;
+  box-shadow: 0 4px 0 var(--farol-edge-yellow);
+  transition: translate var(--farol-press), box-shadow var(--farol-press), background-color var(--farol-transition);
+}
+@media (hover: hover) {
+  .mare-auth-submit:hover:enabled, .landing-page button.button-primary:hover { background: #ffed79; transform: none; }
+}
+.mare-auth-submit:enabled:active, .landing-page button.button-primary:active { translate: 0 3px; box-shadow: 0 1px 0 var(--farol-edge-yellow); }
+
+.mare-dialogo { margin: auto; color: var(--farol-text); }
+.mare-dialogo::backdrop { background: var(--farol-modal-backdrop); }
+.mare-aviso-plano { width: min(32rem, calc(100% - 2rem)); max-height: 90dvh; overflow: auto; padding: clamp(1rem,4vw,2rem); border: 1px solid var(--farol-border); border-radius: var(--farol-radius-modal); background: var(--farol-surface-card); }
+
+.mare-mentor-acesso form :is(input, select, textarea):not([type=checkbox]):not([type=radio]) {
+  border: 1px solid var(--farol-input-border);
+  border-radius: var(--farol-radius-md);
+}
+.mare-mentor-acesso button[type=submit] {
+  color: var(--farol-ink); background: var(--farol-accent); box-shadow: 0 3px 0 var(--farol-edge-yellow);
+}
+.mare-mentor-acesso button[type=submit]:enabled:active { translate: 0 2px; box-shadow: 0 1px 0 var(--farol-edge-yellow); }
+@media (prefers-reduced-motion: reduce) { .mare-mentor-acesso button[type=submit]:enabled:active { translate: none; } }

@@ -36,7 +36,7 @@ function Card({ children, className = "", id }) {
   return (
     <section
       id={id}
-      className={`rounded-2xl border border-[#26395C] bg-[#12203E] p-5 ${className}`}
+      className={`rounded-2xl border border-farol-border bg-farol-dashboard-card p-5 ${className}`}
     >
       {children}
     </section>
@@ -232,12 +232,12 @@ export default function PainelMentor({ onLogout }) {
   const vinculosAtivos = vinculos.filter((v) => v.status === "ATIVO");
 
   return (
-    <div className="min-h-screen bg-[#070C16] text-white">
+    <div className="min-h-screen bg-farol-background text-white">
       <div className="flex min-h-screen">
 
         {/* SIDEBAR */}
-        <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-[#26395C] bg-[#091326] lg:flex">
-          <div className="border-b border-[#26395C] px-6 py-5">
+        <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-farol-border bg-[#091326] lg:flex">
+          <div className="border-b border-farol-border px-6 py-5">
             <Logo />
           </div>
 
@@ -289,7 +289,7 @@ export default function PainelMentor({ onLogout }) {
         <main className="min-w-0 flex-1 lg:ml-64">
 
           {/* HEADER */}
-          <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-[#26395C] bg-[#091326]/95 px-5 backdrop-blur-md lg:px-9">
+          <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-farol-border bg-[#091326]/95 px-5 backdrop-blur-md lg:px-9">
             <div>
               <p className="text-sm font-semibold text-white">
                 Área do Mentor
@@ -331,7 +331,7 @@ export default function PainelMentor({ onLogout }) {
 
             {/* BOAS-VINDAS */}
             <section id="inicio" className="scroll-mt-24">
-              <div className="flex flex-col justify-between gap-5 rounded-2xl border border-blue-900 bg-gradient-to-r from-[#102B69] via-[#122F72] to-[#10203D] p-6 md:flex-row md:items-center md:p-8">
+              <div className="flex flex-col justify-between gap-5 rounded-2xl border border-blue-900 bg-farol-dashboard-card p-6 md:flex-row md:items-center md:p-8">
                 <div>
                   <p className="mb-2 text-xs font-bold uppercase tracking-widest text-blue-300">
                     Painel do mentor voluntário
@@ -420,7 +420,7 @@ export default function PainelMentor({ onLogout }) {
                     {solicitacoes.map((solicitacao) => (
                       <div
                         key={solicitacao.id}
-                        className="rounded-xl border border-[#26395C] bg-[#0D1930] p-4"
+                        className="rounded-xl border border-farol-border bg-farol-surface p-4"
                       >
                         <div className="flex items-center gap-3">
                           <Avatar nome={solicitacao.mentoradoNome} />
@@ -488,7 +488,7 @@ export default function PainelMentor({ onLogout }) {
                       return (
                         <div
                           key={vinculo.id}
-                          className="flex flex-col gap-4 rounded-xl border border-[#26395C] bg-[#0D1930] p-4 sm:flex-row sm:items-center"
+                          className="flex flex-col gap-4 rounded-xl border border-farol-border bg-farol-surface p-4 sm:flex-row sm:items-center"
                         >
                           <Avatar nome={vinculo.mentoradoNome} />
 
@@ -588,7 +588,7 @@ export default function PainelMentor({ onLogout }) {
                   </div>
                 </div>
 
-                <div className="mt-6 border-t border-[#26395C] pt-5">
+                <div className="mt-6 border-t border-farol-border pt-5">
                   <h4 className="mb-3 text-sm font-bold text-slate-300">
                     Habilidades e temas
                   </h4>
@@ -609,7 +609,7 @@ export default function PainelMentor({ onLogout }) {
                   </div>
                 </div>
 
-                <div className="mt-6 border-t border-[#26395C] pt-5">
+                <div className="mt-6 border-t border-farol-border pt-5">
                   <h4 className="mb-2 text-sm font-bold text-slate-300">
                     Link padrão de reunião
                   </h4>
@@ -621,7 +621,7 @@ export default function PainelMentor({ onLogout }) {
             </section>
 
             {/* RODAPÉ */}
-            <footer className="border-t border-[#26395C] py-6 text-center text-xs text-slate-500">
+            <footer className="border-t border-farol-border py-6 text-center text-xs text-slate-500">
               Farol — Que ilumina o seu caminho!
               <p className="mt-1">
                 Obrigado por compartilhar seu conhecimento voluntário.
@@ -634,7 +634,7 @@ export default function PainelMentor({ onLogout }) {
       {/* MODAL PARA ACEITAR SOLICITAÇÃO INFORMANDO LINK */}
       {modalAceitar && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl border border-[#26395C] bg-[#0D1930] p-6 shadow-2xl">
+          <div className="w-full max-w-md rounded-2xl border border-farol-border bg-farol-surface p-6 shadow-2xl">
             <h3 className="text-lg font-bold">Aceitar mentoria</h3>
             <p className="mt-1 text-xs text-slate-400">
               Defina o link da sala de reunião para orientar <strong>{modalAceitar.mentoradoNome}</strong>.
@@ -684,7 +684,7 @@ export default function PainelMentor({ onLogout }) {
       {/* MODAL PARA ALTERAR LINK DA REUNIÃO */}
       {modalLink && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl border border-[#26395C] bg-[#0D1930] p-6 shadow-2xl">
+          <div className="w-full max-w-md rounded-2xl border border-farol-border bg-farol-surface p-6 shadow-2xl">
             <h3 className="text-lg font-bold">Atualizar link da reunião</h3>
             <p className="mt-1 text-xs text-slate-400">
               Mentorado: <strong>{modalLink.mentoradoNome}</strong>
@@ -729,7 +729,7 @@ export default function PainelMentor({ onLogout }) {
       )}
 
       {/* NAVEGAÇÃO MOBILE */}
-      <nav className="fixed bottom-0 left-0 right-0 z-40 flex justify-around border-t border-[#26395C] bg-[#091326] px-2 py-3 lg:hidden">
+      <nav className="fixed bottom-0 left-0 right-0 z-40 flex justify-around border-t border-farol-border bg-[#091326] px-2 py-3 lg:hidden">
         {menu.map((item) => (
           <button
             key={item.id}

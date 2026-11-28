@@ -2,6 +2,7 @@ import { createElement, useState, useEffect, useRef } from 'react';
 import { mensagemErroGeracaoMapa } from './erroGeracaoMapa.js';
 import { criarEstadoInicialFormularioIa } from './formularioMapaIa.js';
 import './ModalGerarMapaIa.css';
+import DialogoMare from './DialogoMare';
 
 const MENSAGENS_CARREGAMENTO = [
   'Iluminando o caminho do seu objetivo...',
@@ -73,14 +74,8 @@ function ConteudoModalGerarMapaIa({ onFechar, onGerar }) {
   }
 
   return (
-    <div className="modal-ia-backdrop" onClick={gerando ? undefined : onFechar}>
-      <div
-        className="modal-ia-conteudo"
-        onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="modal-ia-titulo"
-      >
+    <DialogoMare className="modal-ia-conteudo" onFechar={onFechar}
+      bloqueado={gerando} aria-labelledby="modal-ia-titulo">
         <header className="modal-ia-header">
           <div className="modal-ia-tag">
             <span aria-hidden="true">✨</span> Inteligência Artificial do Farol
@@ -111,7 +106,7 @@ function ConteudoModalGerarMapaIa({ onFechar, onGerar }) {
           <div className="modal-ia-carregando" aria-live="polite">
             <div className="modal-ia-farol-animado">
               <span className="farol-icone" aria-hidden="true">🗼</span>
-              <div className="farol-luz" />
+              <div className="modal-ia-luz" />
             </div>
             <h3>Iluminando seu mapa de estudos</h3>
             <p className="modal-ia-mensagem-progresso">
@@ -250,7 +245,6 @@ function ConteudoModalGerarMapaIa({ onFechar, onGerar }) {
             </footer>
           </form>
         )}
-      </div>
-    </div>
+    </DialogoMare>
   );
 }

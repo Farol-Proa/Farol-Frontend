@@ -88,7 +88,7 @@ function App() {
     const verificarSessaoNavegador = () => {
       if (!tokenEstaValido(sessionStorage.getItem('token'))) {
         setMostrarPainel(false);
-        setMostrarAutenticacao(false);
+        setMostrarAutenticacao(new URLSearchParams(window.location.search).get('entrar') === 'true');
         setPaginaAtiva('Início');
       }
     };
@@ -167,6 +167,7 @@ function App() {
   if (caminhoAtual === '/login' || caminhoAtual === '/cadastro') {
     return (
       <Autenticacao
+        telaInicial={caminhoAtual === '/cadastro' ? 'register' : 'login'}
         onLoginSuccess={() => {
           window.location.href = '/';
         }}
@@ -195,6 +196,7 @@ function App() {
   }
 
   function navegar(destino, opcoes = {}) {
+    const rolagem = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
     if (notasSujo) {
       const confirmar = window.confirm('Há alterações não salvas na nota. Deseja descartá-las?');
       if (!confirmar) return;
@@ -206,7 +208,7 @@ function App() {
 
     if (destino === 'Planos') {
       window.history.replaceState(null, '', '/planos');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: rolagem });
       return;
     }
 
@@ -230,7 +232,7 @@ function App() {
     if (destino === 'Anotações') {
       const etapaId = opcoes.etapaId ?? null;
       const objetivoId = etapaId == null ? opcoes.objetivoId ?? null : null;
-      setContextoNotas(etapaId == null && objetivoId == null ? null : { objetivoId, etapaId });
+      setContextoNotas({ objetivoId, etapaId, notaId: opcoes.notaId ?? null });
       return;
     }
 
@@ -247,9 +249,9 @@ function App() {
       const secao = document.getElementById(secoes[destino]);
 
       if (destino === 'Início') {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({ top: 0, behavior: rolagem });
       } else {
-        secao?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        secao?.scrollIntoView({ behavior: rolagem, block: 'start' });
       }
     });
   }
@@ -272,9 +274,6 @@ function App() {
           tarefas={dadosDashboard.tarefas}
           activeItem={paginaAtiva}
           onNavegar={navegar}
-          contextoNotas={contextoNotas}
-          onNotasRascunhoSujo={atualizarEstadoRascunhoNota}
-          onRegistrarDescarteNota={registrarDescarteNota}
           onAlternarTarefa={dadosDashboard.alternarTarefa}
           onRemoverTarefa={dadosDashboard.removerTarefa}
           carregando={dadosDashboard.carregando}
@@ -343,6 +342,7 @@ function App() {
 
       {paginaAtiva === 'Anotações' && (
         <AnotacoesWorkspace
+          key={JSON.stringify(contextoNotas)}
           objetivos={dadosDashboard.objetivos}
           contexto={contextoNotas}
           onNavegar={navegar}

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Icon from './Icon';
 import FarolLuz from './FarolLuz';
 import { obterDadosIntensivo } from '../services/intensivoApi';
@@ -8,58 +8,61 @@ import {
 } from '../services/intensivoMilestones';
 import './CardIntensivoFarol.css';
 
-function CardIntensivoFarol({ tarefas = [] }) {
+function CardIntensivoFarol() {
   const usuario = JSON.parse(sessionStorage.getItem('usuario') || '{}');
   const usuarioId = usuario.id || usuario.email || 'padrao';
 
-  const [dados, setDados] = useState({
-    diasConsecutivos: 0,
-    recordePessoal: 0,
-    concluiuHoje: false,
-    nivelLuz: 0,
-    historico7Dias: [],
-    proximoMarco: null,
-    marcos: [],
-    mensagem: null,
-  });
-
+  const [dados, setDados] = useState(null);
+  const [carregado, setCarregado] = useState(false);
   const [marcoCelebracao, setMarcoCelebracao] = useState(null);
+  const dialogo = useRef(null);
 
-  const carregarIntensivo = useCallback(async () => {
-    try {
+  useEffect(() => {
+    let pedidoAtual = 0;
+    async function carregarIntensivo() {
+      const pedido = ++pedidoAtual;
       const resposta = await obterDadosIntensivo();
+      // Uma resposta anterior pode chegar depois da atualização de hoje.
+      if (pedido !== pedidoAtual) return;
+      setDados(resposta);
+      setCarregado(true);
       if (resposta) {
-        setDados(resposta);
-
-        // Verificar se há novo marco alcançado para celebrar
         const novoMarco = obterProximoMarcoParaCelebrar(usuarioId, resposta.marcos);
-        if (novoMarco) {
-          setMarcoCelebracao(novoMarco);
-        }
+        setMarcoCelebracao((atual) => atual?.dias === novoMarco?.dias ? atual : novoMarco);
       }
-    } catch (e) {
-      console.warn('Erro ao carregar dados do intensivo:', e);
     }
+    carregarIntensivo();
+    window.addEventListener('farol:intensivo-atualizado', carregarIntensivo);
+    return () => {
+      pedidoAtual++;
+      window.removeEventListener('farol:intensivo-atualizado', carregarIntensivo);
+    };
   }, [usuarioId]);
 
   useEffect(() => {
-    carregarIntensivo();
-
-    function onAtualizacao() {
-      carregarIntensivo();
-    }
-
-    window.addEventListener('farol:intensivo-atualizado', onAtualizacao);
-    return () => {
-      window.removeEventListener('farol:intensivo-atualizado', onAtualizacao);
-    };
-  }, [carregarIntensivo, tarefas]);
+    const modal = dialogo.current;
+    if (!marcoCelebracao || !modal) return;
+    modal.showModal();
+    return () => modal.close();
+  }, [marcoCelebracao]);
 
   function fecharCelebracao() {
     if (marcoCelebracao) {
+      dialogo.current?.close();
       marcarMarcoVisualizado(usuarioId, marcoCelebracao.dias);
       setMarcoCelebracao(null);
     }
+  }
+
+  if (!dados) {
+    return (
+      <article className="painel-card card-intensivo-farol" id="intensivo-farol">
+        <h3>Intensivo do Farol</h3>
+        <p role="status">
+          {carregado ? 'Sequência indisponível no momento.' : 'Carregando sua sequência…'}
+        </p>
+      </article>
+    );
   }
 
   const {
@@ -76,9 +79,7 @@ function CardIntensivoFarol({ tarefas = [] }) {
   const percentualProximoMarco = proximoMarco
     ? Math.min(
         100,
-        Math.round(
-          ((proximoMarco.dias - proximoMarco.diasRestantes) / proximoMarco.dias) * 100,
-        ),
+        Math.round(((proximoMarco.dias - proximoMarco.diasRestantes) / proximoMarco.dias) * 100),
       )
     : 100;
 
@@ -110,11 +111,13 @@ function CardIntensivoFarol({ tarefas = [] }) {
 
       {/* Ilustração Visual da Luz do Farol */}
       <div className="intensivo-farol-visual">
-        <FarolLuz nivelLuz={nivelLuz} concluiuHoje={concluiuHoje} />
+        <FarolLuz nivelLuz={nivelLuz} />
       </div>
 
       {/* Status da Luz de Hoje & Mensagem Motivacional */}
-      <div className={`intensivo-status-banner ${concluiuHoje ? 'status-concluido' : 'status-pendente'}`}>
+      <div
+        className={`intensivo-status-banner ${concluiuHoje ? 'status-concluido' : 'status-pendente'}`}
+      >
         <div className="intensivo-status-badge">
           <span className="intensivo-status-dot" aria-hidden="true" />
           <span className="intensivo-status-texto">
@@ -133,7 +136,11 @@ function CardIntensivoFarol({ tarefas = [] }) {
       {historico7Dias.length > 0 && (
         <div className="intensivo-historico-secao">
           <div className="intensivo-historico-rotulo">Últimos 7 dias</div>
-          <div className="intensivo-historico-grid" role="list" aria-label="Histórico dos últimos 7 dias">
+          <div
+            className="intensivo-historico-grid"
+            role="list"
+            aria-label="Histórico dos últimos 7 dias"
+          >
             {historico7Dias.map((dia) => {
               const statusClasse = dia.status.toLowerCase();
               return (
@@ -201,27 +208,33 @@ function CardIntensivoFarol({ tarefas = [] }) {
 
       {/* Modal / Alerta de Celebração de Marco */}
       {marcoCelebracao && (
-        <div className="intensivo-celebracao-overlay" role="dialog" aria-modal="true">
+        <dialog
+          ref={dialogo}
+          className="intensivo-celebracao-overlay"
+          aria-labelledby="titulo-marco"
+          onCancel={(evento) => {
+            evento.preventDefault();
+            fecharCelebracao();
+          }}
+        >
           <div className="intensivo-celebracao-modal">
             <div className="celebracao-icone-wrapper">
               <Icon name="lighthouse" size={32} />
             </div>
             <span className="celebracao-tag">Nova Conquista Desbloqueada!</span>
-            <h4 className="celebracao-titulo">{marcoCelebracao.titulo}</h4>
+            <h4 id="titulo-marco" className="celebracao-titulo">
+              {marcoCelebracao.titulo}
+            </h4>
             <p className="celebracao-descricao">{marcoCelebracao.descricao}</p>
             <p className="celebracao-dias">
-              Você manteve <strong>{marcoCelebracao.dias} dias consecutivos</strong> de consistência. Seu farol
-              agora ilumina as águas com mais vigor!
+              Você manteve <strong>{marcoCelebracao.dias} dias consecutivos</strong> de
+              consistência. Seu farol agora ilumina as águas com mais vigor!
             </p>
-            <button
-              type="button"
-              className="celebracao-botao-fechar"
-              onClick={fecharCelebracao}
-            >
+            <button type="button" className="celebracao-botao-fechar" onClick={fecharCelebracao}>
               Continuar iluminando
             </button>
           </div>
-        </div>
+        </dialog>
       )}
     </article>
   );

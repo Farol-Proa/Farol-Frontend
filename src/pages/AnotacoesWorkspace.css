@@ -4,9 +4,8 @@
    ========================================================================== */
 
 .anotacoes-workspace-root {
-  display: flex;
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  height: 100dvh;
   overflow: hidden;
   background: var(--farol-bg);
   color: var(--farol-text);
@@ -18,9 +17,9 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  height: 100vh;
+  min-height: 0;
   overflow: hidden;
-  background: radial-gradient(circle at 80% 10%, rgba(49, 92, 245, 0.05) 0%, transparent 60%), var(--farol-bg);
+  background: var(--farol-bg);
 }
 
 /* ==========================================================================
@@ -34,8 +33,7 @@
   gap: 16px;
   padding: 14px 24px;
   border-bottom: 1px solid var(--farol-border);
-  background: rgba(11, 20, 42, 0.9);
-  backdrop-filter: blur(12px);
+  background: var(--farol-surface);
   z-index: 20;
 }
 
@@ -87,14 +85,14 @@
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.15s ease-in-out;
-  box-shadow: 0 2px 10px rgba(49, 92, 245, 0.3);
+  transition: background-color 0.15s ease-in-out;
+  box-shadow: 0 3px 0 var(--farol-primary-active);
 }
 
 .anotacoes-botao-nova:hover {
   background: var(--farol-primary-hover);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(49, 92, 245, 0.4);
+
+
 }
 
 /* ==========================================================================
@@ -123,7 +121,7 @@
   background: transparent;
   border: none;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease;
 }
 
 .anotacoes-mobile-nav-btn.ativo {
@@ -238,20 +236,20 @@
   border: 1px solid var(--farol-border);
   border-radius: 12px;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease;
   user-select: none;
 }
 
 .anotacoes-item-card:hover {
   background: var(--farol-surface-hover);
   border-color: #2b4170;
-  transform: translateY(-1px);
+
 }
 
 .anotacoes-item-card.ativo {
-  background: linear-gradient(135deg, #152752, #0d1a38);
+  background: var(--farol-surface-hover);
   border-color: var(--farol-primary);
-  box-shadow: 0 0 14px rgba(49, 92, 245, 0.22);
+
 }
 
 .anotacoes-item-titulo {
@@ -272,7 +270,7 @@
   cursor: pointer;
   padding: 2px 4px;
   border-radius: 4px;
-  transition: all 0.15s;
+  transition: background-color 0.15s;
 }
 
 .anotacoes-item-btn-excluir:hover {
@@ -452,7 +450,7 @@
   font-weight: 700;
   border: none;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease;
 }
 
 .anotacoes-btn-salvar:hover:not(:disabled) {
@@ -471,7 +469,7 @@
   color: #F87171;
   border: 1px solid rgba(239, 68, 68, 0.2);
   cursor: pointer;
-  transition: all 0.15s;
+  transition: background-color 0.15s;
 }
 
 .anotacoes-btn-excluir-editor:hover {
@@ -585,7 +583,7 @@
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: background-color 0.15s;
 }
 
 .anotacoes-guia-botao-acao:hover {
@@ -659,7 +657,7 @@
   padding: 16px 8px;
   width: 100%;
   height: 100%;
-  transition: all 0.15s;
+  transition: background-color 0.15s;
   position: relative;
 }
 
@@ -722,25 +720,57 @@
    RESPONSIVIDADE (TABLET E MOBILE)
    ========================================================================== */
 
-@media (max-width: 1100px) {
-  .anotacoes-coluna-guia {
-    width: 320px;
-  }
+
+.anotacoes-item-card { text-align: left; flex-shrink: 0; }
+.anotacoes-item-titulo { display: block; }
+.anotacoes-item-data, .anotacoes-badge-independente { color: var(--farol-text-secondary); }
+.anotacoes-coluna-lista { width: clamp(13rem, 20vw, 19rem); }
+.anotacoes-coluna-guia { width: clamp(15rem, 22vw, 22rem); }
+.anotacoes-grid-container[data-guia-aberto="false"] > .anotacoes-coluna-guia { display: none; }
+.anotacoes-mobile-nav { display: none; }
+.anotacoes-vinculo-select { min-width: 0; max-width: 100%; }
+.anotacoes-dialogo { width: min(26rem, calc(100vw - 2rem)); padding: 1.25rem; }
+.anotacoes-workspace-root :focus-visible { outline: 2px solid var(--farol-focus); outline-offset: 2px; }
+.anotacoes-botao-nova:disabled { opacity: .6; cursor: wait; }
+.anotacoes-formatacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .3rem;
+  padding: .4rem;
+  margin: 0 0 .75rem;
+  border: 1px solid var(--farol-border);
+  border-radius: .65rem;
+  background: var(--farol-surface-card);
 }
-
-@media (max-width: 768px) {
-  .anotacoes-coluna-lista,
-  .anotacoes-coluna-editor,
-  .anotacoes-coluna-guia {
-    width: 100%;
-    border: none;
-  }
-
-  .oculto-mobile {
-    display: none !important;
-  }
-
-  .anotacoes-topbar {
-    padding: 10px 14px;
-  }
+.anotacoes-formatacao :is(button, select) {
+  padding: .4rem .55rem;
+  font-size: .76rem;
+  font-weight: 600;
+  color: var(--farol-text);
+  border-radius: .35rem;
+}
+.anotacoes-formatacao select { min-width: 0; background: var(--farol-input-bg); }
+.anotacoes-formatacao button[aria-pressed="true"] { background: var(--farol-primary-active); }
+.anotacoes-formatacao:disabled { opacity: .55; }
+.anotacoes-editor-corpo .bn-editor { background: transparent; padding-inline: 2.5rem 1rem; }
+@media (hover: hover) {
+  .anotacoes-formatacao button:hover { background: var(--farol-surface-hover); }
+}
+@media (min-width: 768px) and (max-width: 1319px) {
+  .anotacoes-grid-container[data-guia-aberto="true"] .anotacoes-coluna-lista { display: none; }
+  .anotacoes-coluna-guia { width: 16rem; }
+}
+@media (max-width: 767px) {
+  .anotacoes-mobile-nav { display: flex; }
+  .anotacoes-toggle-guia { display: none; }
+  .anotacoes-coluna-lista, .anotacoes-coluna-editor, .anotacoes-coluna-guia { width: 100%; border: none; }
+  .anotacoes-grid-container > .oculto-mobile { display: none; }
+  .anotacoes-topbar { padding: .65rem .85rem; }
+  .anotacoes-editor-cabecalho, .anotacoes-editor-corpo { padding: .75rem; }
+  .anotacoes-editor-cabecalho { max-height: 45%; overflow-y: auto; }
+  .anotacoes-editor-corpo .bn-editor { padding-inline: 1.75rem .5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .anotacoes-workspace-main *, .anotacoes-workspace-main *::before { transition-duration: 0s; animation-duration: 0s; }
 }

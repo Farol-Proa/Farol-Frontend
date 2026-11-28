@@ -1,22 +1,12 @@
 /* Workspace de Minha Evolução (Seção Objetivos) - Farol */
 
 .farol-evolucao-screen {
-  display: flex;
   width: 100%;
   height: 100dvh;
-  min-height: 560px;
-  gap: 16px;
   overflow: hidden;
-  padding: 16px;
   background: var(--farol-bg);
   color: var(--farol-text);
-  font-family:
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    'Segoe UI',
-    sans-serif;
+  font-family: inherit;
 }
 
 .farol-evolucao-main {
@@ -73,7 +63,6 @@
   height: 6px;
   border-radius: 50%;
   background: currentColor;
-  box-shadow: 0 0 8px #f5d547;
 }
 
 .farol-evolucao-heading h1 {
@@ -448,14 +437,14 @@
 
 .farol-grafico-preenchimento {
   width: 100%;
-  background: linear-gradient(180deg, #60a5fa 0%, #315cf5 100%);
+  background: var(--farol-primary);
   border-radius: 8px 8px 0 0;
   transition: height 300ms ease;
   position: relative;
 }
 
 .farol-grafico-preenchimento.completo {
-  background: linear-gradient(180deg, #f5d547 0%, #eab308 100%);
+  background: var(--farol-beacon);
 }
 
 .farol-grafico-label-coluna {
@@ -560,12 +549,12 @@
 .farol-evolucao-barra-fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #315cf5, #60a5fa);
+  background: var(--farol-primary);
   transition: width 300ms ease;
 }
 
 .farol-evolucao-barra-fill.concluido {
-  background: linear-gradient(90deg, #f5d547, #4ade80);
+  background: var(--farol-beacon);
 }
 
 .farol-evolucao-mapa-rodape {
@@ -653,17 +642,14 @@
   border-radius: 50%;
   background: var(--farol-surface-card);
   border: 2px solid var(--farol-primary);
-  box-shadow: 0 0 8px rgba(49, 92, 245, 0.6);
 }
 
 .farol-timeline-dot.gold {
   border-color: var(--farol-accent);
-  box-shadow: 0 0 8px rgba(245, 201, 106, 0.6);
 }
 
 .farol-timeline-dot.green {
   border-color: #22c55e;
-  box-shadow: 0 0 6px rgba(34, 197, 94, 0.6);
 }
 
 .farol-timeline-card {
@@ -759,11 +745,7 @@
   line-height: 1.4;
 }
 
-@media (max-width: 768px) {
-  .farol-evolucao-screen {
-    flex-direction: column;
-    padding: 8px;
-  }
+@media (max-width: 1023px) {
   .farol-evolucao-header {
     flex-direction: column;
     align-items: flex-start;

@@ -1,0 +1,69 @@
+.carrossel-mapas {
+  --margem-seta: clamp(2rem, 4vw, 2.75rem);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  min-width: 0;
+  width: 100%;
+}
+
+.carrossel-mapas[data-overflow="true"] {
+  grid-template-columns: var(--margem-seta) minmax(0, 1fr) var(--margem-seta);
+}
+
+.carrossel-mapas-medida {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+  width: min(100%, var(--largura-cartao-mapa, 11rem));
+  height: var(--margem-seta);
+}
+
+.carrossel-mapas-janela {
+  position: relative;
+  display: flex;
+  gap: .75rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  /* Os controles alinham por cartão. O snap nativo reposicionaria a faixa de criação
+     quando os mapas da API são inseridos antes dela. */
+  overflow-anchor: none;
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+  padding-block: .5rem;
+}
+.carrossel-mapas-janela::-webkit-scrollbar { display: none; }
+
+.carrossel-mapas-item {
+  display: grid;
+  min-width: 0;
+  flex: 0 0 var(--largura-item, var(--largura-cartao-mapa, 11rem));
+}
+
+#root .carrossel-mapas-item :focus-visible {
+  outline: 3px solid var(--farol-focus);
+  outline-offset: 2px;
+  box-shadow: inset 0 0 0 3px var(--farol-ink);
+}
+
+.carrossel-mapas-seta {
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  width: calc(var(--margem-seta) - 4px);
+  aspect-ratio: 1;
+  border: 1px solid var(--farol-border-light);
+  border-radius: 50%;
+  background: var(--farol-surface-card);
+  color: var(--farol-text);
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+.carrossel-mapas-seta:hover:not([aria-disabled="true"]) { background: var(--farol-primary); }
+.carrossel-mapas-seta[aria-disabled="true"] { color: var(--farol-text-muted); cursor: default; }
+.carrossel-mapas-seta:focus-visible { outline: 2px solid var(--farol-beacon); }
+@media (prefers-reduced-motion: reduce) {
+  .carrossel-mapas-janela { scroll-behavior: auto; }
+  .carrossel-mapas-seta { transition: none; }
+}

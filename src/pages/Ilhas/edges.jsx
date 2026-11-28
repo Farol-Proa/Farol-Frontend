@@ -1,6 +1,6 @@
 import { BaseEdge, getBezierPath } from '@xyflow/react';
 
-function RoadmapEdge({ id, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, data }) {
+function RoadmapEdge({ id, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, data, selected, selectable }) {
   // A curva acompanha os lados dos conectores, mesmo quando os nós são movidos no canvas.
   const [path] = getBezierPath({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition });
   // Fallback para ligações novas ou dados ausentes; cada estado conserva a mesma legenda visual do selo da ilha.
@@ -14,8 +14,10 @@ function RoadmapEdge({ id, sourceX, sourceY, targetX, targetY, sourcePosition, t
       <BaseEdge
         id={id}
         path={path}
-        className={status === 'progress' ? 'roadmap-edge-progress' : ''}
-        style={{ stroke: colors[status], strokeWidth: 3, strokeDasharray: '2 12', opacity: status === 'locked' ? 0.28 : 0.82 }}
+        interactionWidth={selectable ? 24 : 0}
+        className={status === 'progress' && !selected ? 'roadmap-edge-progress' : ''}
+        style={selected ? { stroke: '#ffe975', strokeWidth: 5, vectorEffect: 'non-scaling-stroke' }
+          : { stroke: colors[status], strokeWidth: 3, strokeDasharray: '2 12', opacity: status === 'locked' ? 0.28 : 0.82 }}
       />
     </>
   );

@@ -86,7 +86,7 @@ export default function EvolucaoWorkspace({
   }, [metricas.dadosGrafico]);
 
   return (
-    <div className="farol-evolucao-screen">
+    <div className="farol-workspace farol-evolucao-screen">
       <Sidebar activeItem="Objetivos" onNavegar={onNavegar} onLogout={onLogout} />
 
       <main className="farol-evolucao-main" tabIndex={0}>

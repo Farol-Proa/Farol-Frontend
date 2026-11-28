@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import Sidebar from '../components/Sidebar';
 import Icon from '../components/Icon';
+import DialogoMare from '../components/DialogoMare';
 import BlockNoteEditor from '../components/Editor/BlockNoteEditor';
 import PainelGuiaEstudo from './Anotacoes/PainelGuiaEstudo';
 import { notasAPI } from '../dashboard/notasApi';
@@ -46,7 +47,6 @@ export default function AnotacoesWorkspace({
   onNotasRascunhoSujo = () => {},
   onRegistrarDescarteNota = () => {},
   onCarregarIlha = async () => {},
-  onSalvarConteudo = async () => {},
 }) {
   const [estado, dispatch] = useReducer(notasReducer, estadoInicialNotas);
   const [termoBusca, setTermoBusca] = useState('');
@@ -55,11 +55,11 @@ export default function AnotacoesWorkspace({
     if (contexto?.objetivoId != null) return `mapa:${contexto.objetivoId}`;
     return 'todas';
   });
-  const [guiaAberto, setGuiaAberto] = useState(true);
-  const [visaoMobile, setVisaoMobile] = useState('editor'); // 'lista' | 'editor' | 'guia'
+  const [guiaAberto, setGuiaAberto] = useState(() => window.matchMedia('(min-width: 1320px)').matches);
+  const [visaoMobile, setVisaoMobile] = useState(contexto?.notaId || contexto?.etapaId ? 'editor' : 'lista'); // 'lista' | 'editor' | 'guia'
   const [notaParaExcluir, setNotaParaExcluir] = useState(null);
   const seletorVinculoRef = useRef(null);
-
+  const botaoNovaRef = useRef(null);
   // Carregar notas da API
   useEffect(() => {
     let cancelado = false;
@@ -71,23 +71,15 @@ export default function AnotacoesWorkspace({
         if (!cancelado) {
           dispatch({ tipo: 'carregamento-concluido', notas });
 
-          // Se tiver contexto inicial com etapaId, tenta selecionar ou criar nota para ela
-          if (contexto?.etapaId != null) {
-            const notaCorrespondente = notas.find(
-              (n) => String(n.etapaId) === String(contexto.etapaId)
-            );
-            if (notaCorrespondente) {
-              dispatch({ tipo: 'selecionar-nota', nota: notaCorrespondente });
-            } else {
-              dispatch({
-                tipo: 'criar-rascunho',
-                etapaId: contexto.etapaId,
-                objetivoId: contexto.objetivoId ?? null,
-              });
-            }
-          } else if (notas.length > 0 && !estado.idSelecionado && !estado.notaNova) {
-            // Seleciona a primeira nota automaticamente para abrir a área de trabalho pronta
-            dispatch({ tipo: 'selecionar-nota', nota: notas[0] });
+          const { notaId, etapaId, objetivoId } = contexto ?? {};
+          const notaInicial = notaId != null ? notas.find((nota) => nota.id === notaId)
+            : etapaId != null ? notas.find((nota) => nota.etapaId === etapaId)
+            : objetivoId != null ? notas.find((nota) => nota.objetivoId === objetivoId)
+            : notas[0];
+          if (notaInicial) {
+            dispatch({ tipo: 'selecionar-nota', nota: notaInicial });
+          } else if (etapaId != null || objetivoId != null) {
+            dispatch({ tipo: 'criar-rascunho', etapaId, objetivoId });
           }
         }
       })
@@ -103,7 +95,7 @@ export default function AnotacoesWorkspace({
     return () => {
       cancelado = true;
     };
-  }, [contexto?.etapaId, contexto?.objetivoId]);
+  }, [contexto]);
 
   // Se a nota selecionada tiver uma ilha vinculada, carrega os detalhes atualizados da ilha
   useEffect(() => {
@@ -156,7 +148,10 @@ export default function AnotacoesWorkspace({
   }
 
   function handleSelecionarNota(nota) {
-    if (nota.id === estado.idSelecionado && !estado.notaNova) return;
+    if (nota.id === estado.idSelecionado && !estado.notaNova) {
+      setVisaoMobile('editor');
+      return;
+    }
     if (!confirmarDescarte()) return;
     dispatch({ tipo: 'selecionar-nota', nota });
     setVisaoMobile('editor');
@@ -196,6 +191,7 @@ export default function AnotacoesWorkspace({
       await notasAPI.remover(notaParaExcluir.id);
       dispatch({ tipo: 'nota-excluida', id: notaParaExcluir.id });
       setNotaParaExcluir(null);
+      requestAnimationFrame(() => botaoNovaRef.current?.focus());
     } catch (erro) {
       dispatch({
         tipo: 'exclusao-falhou',
@@ -263,12 +259,10 @@ export default function AnotacoesWorkspace({
     }
   }
 
-  // Estatísticas do Workspace
-  const totalNotas = estado.notas.length;
-  const totalVinculadas = estado.notas.filter((n) => n.etapaId != null).length;
+
 
   return (
-    <div className="anotacoes-workspace-root">
+    <div className="farol-workspace anotacoes-workspace-root">
       {/* Sidebar Principal do Farol */}
       <Sidebar activeItem="Anotações" onNavegar={onNavegar} onLogout={onLogout} />
 
@@ -285,27 +279,18 @@ export default function AnotacoesWorkspace({
                 <h1 className="text-base font-bold text-white tracking-tight truncate">
                   Anotações
                 </h1>
-                <span className="anotacoes-badge-status">Workspace</span>
               </div>
-              <p className="text-xs text-slate-400 truncate">
-                Caderno de aprendizado pessoal integrado ao Guia das Ilhas
-              </p>
             </div>
           </div>
 
           {/* Estatísticas e Ações de Topo */}
           <div className="flex items-center gap-2">
-            <div className="hidden sm:flex items-center gap-2 text-xs text-slate-400 mr-2 border-r border-[#1E293B] pr-3">
-              <span className="font-semibold text-slate-200">{totalNotas}</span> {totalNotas === 1 ? 'nota' : 'notas'}
-              <span className="text-slate-600">·</span>
-              <span className="font-semibold text-sky-400">{totalVinculadas}</span> com Ilha
-            </div>
-
             {/* Alternador de painel do Guia no desktop */}
             <button
               type="button"
               onClick={() => setGuiaAberto((prev) => !prev)}
-              className={`hidden md:inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+              aria-expanded={guiaAberto}
+              className={`anotacoes-toggle-guia hidden md:inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
                 guiaAberto
                   ? 'border-sky-500/40 bg-sky-500/10 text-sky-300 hover:bg-sky-500/20'
                   : 'border-[#26395C] bg-[#0A1128] text-slate-300 hover:bg-[#102040]'
@@ -321,11 +306,13 @@ export default function AnotacoesWorkspace({
             <button
               type="button"
               onClick={handleCriarNota}
+              ref={botaoNovaRef}
+              disabled={estado.salvando || estado.carregando}
               className="anotacoes-botao-nova"
               title="Criar nova anotação"
             >
               <Icon name="edit" size={14} />
-              <span>Nova Anotação</span>
+              <span>Nova anotação</span>
             </button>
           </div>
         </header>
@@ -335,6 +322,7 @@ export default function AnotacoesWorkspace({
           <button
             type="button"
             onClick={() => setVisaoMobile('lista')}
+            aria-pressed={visaoMobile === 'lista'}
             className={`anotacoes-mobile-nav-btn ${visaoMobile === 'lista' ? 'ativo' : ''}`}
           >
             <Icon name="list" size={14} />
@@ -343,6 +331,7 @@ export default function AnotacoesWorkspace({
           <button
             type="button"
             onClick={() => setVisaoMobile('editor')}
+            aria-pressed={visaoMobile === 'editor'}
             className={`anotacoes-mobile-nav-btn ${visaoMobile === 'editor' ? 'ativo' : ''}`}
           >
             <Icon name="edit" size={14} />
@@ -350,7 +339,8 @@ export default function AnotacoesWorkspace({
           </button>
           <button
             type="button"
-            onClick={() => setVisaoMobile('guia')}
+            onClick={() => { setGuiaAberto(true); setVisaoMobile('guia'); }}
+            aria-pressed={visaoMobile === 'guia'}
             className={`anotacoes-mobile-nav-btn ${visaoMobile === 'guia' ? 'ativo' : ''}`}
           >
             <Icon name="bookOpen" size={14} />
@@ -360,10 +350,8 @@ export default function AnotacoesWorkspace({
         </div>
 
         {/* Corpo do Workspace: Grid de 3 Colunas */}
-        <div className="anotacoes-grid-container">
-          {/* ========================================================= */}
+        <div className="anotacoes-grid-container" data-guia-aberto={guiaAberto}>
           {/* COLUNA 1: LISTA DE ANOTAÇÕES (SIDEBAR INTERNA)           */}
-          {/* ========================================================= */}
           <aside className={`anotacoes-coluna-lista ${visaoMobile !== 'lista' ? 'oculto-mobile' : ''}`}>
             {/* Campo de Busca em Tempo Real */}
             <div className="anotacoes-busca-wrapper">
@@ -403,7 +391,7 @@ export default function AnotacoesWorkspace({
                 aria-label="Filtrar por contexto"
               >
                 <option value="todas">Todas as anotações</option>
-                <option value="vinculadas">Apenas vinculadas a Ilhas</option>
+                <option value="vinculadas">Vinculadas a mapas ou ilhas</option>
                 <option value="independentes">Apenas notas independentes</option>
                 {objetivos.map((obj) => (
                   <optgroup key={`mapa-${obj.id}`} label={`Mapa · ${obj.nome || obj.titulo}`}>
@@ -419,7 +407,7 @@ export default function AnotacoesWorkspace({
             </div>
 
             {/* Lista de Cards de Anotações */}
-            <div className="anotacoes-cards-lista" role="tablist">
+            <div className="anotacoes-cards-lista" role="group" aria-label="Anotações encontradas">
               {estado.carregando && (
                 <div className="anotacoes-estado-msg">
                   <span className="anotacoes-spinner" />
@@ -455,22 +443,13 @@ export default function AnotacoesWorkspace({
                       ? `Nenhum resultado para "${termoBusca}".`
                       : 'Crie uma anotação para começar seu caderno de estudos.'}
                   </p>
-                  {termoBusca ? (
+                  {termoBusca && (
                     <button
                       type="button"
                       onClick={() => setTermoBusca('')}
                       className="mt-3 text-xs text-sky-400 hover:underline"
                     >
                       Limpar filtro de busca
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={handleCriarNota}
-                      className="mt-3 inline-flex items-center gap-1 rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-500"
-                    >
-                      <Icon name="edit" size={12} />
-                      <span>Criar primeira anotação</span>
                     </button>
                   )}
                 </div>
@@ -483,35 +462,18 @@ export default function AnotacoesWorkspace({
                   const previa = extrairPreviaDocumento(nota.conteudo);
 
                   return (
-                    <div
+                    <button
+                      type="button"
+                      disabled={estado.salvando}
                       key={nota.id}
                       className={`anotacoes-item-card ${ativa ? 'ativo' : ''}`}
                       onClick={() => handleSelecionarNota(nota)}
-                      role="tab"
-                      aria-selected={ativa}
-                      tabIndex={0}
+                      aria-pressed={ativa}
                     >
-                      <div className="flex items-start justify-between gap-2">
-                        <h3 className="anotacoes-item-titulo truncate">
-                          {nota.titulo || <span className="italic opacity-60">Sem título</span>}
-                        </h3>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setNotaParaExcluir(nota);
-                          }}
-                          className="anotacoes-item-btn-excluir"
-                          title={`Excluir "${nota.titulo || 'Sem título'}"`}
-                          aria-label={`Excluir anotação ${nota.titulo}`}
-                        >
-                          <Icon name="trash" size={13} />
-                        </button>
-                      </div>
+                      <strong className="anotacoes-item-titulo truncate">{nota.titulo || 'Sem título'}</strong>
+                      <span className="anotacoes-item-previa line-clamp-2">{previa}</span>
 
-                      <p className="anotacoes-item-previa line-clamp-2">{previa}</p>
-
-                      <div className="anotacoes-item-rodape">
+                      <span className="anotacoes-item-rodape">
                         {ilha ? (
                           <span
                             className="anotacoes-badge-ilha"
@@ -523,7 +485,7 @@ export default function AnotacoesWorkspace({
                         ) : nota.objetivoId ? (
                           <span className="anotacoes-badge-mapa">
                             <Icon name="target" size={11} />
-                            <span>Mapa</span>
+                            <span>{objetivos.find((item) => item.id === nota.objetivoId)?.nome ?? 'Mapa'}</span>
                           </span>
                         ) : (
                           <span className="anotacoes-badge-independente">Independente</span>
@@ -532,16 +494,14 @@ export default function AnotacoesWorkspace({
                         <span className="anotacoes-item-data">
                           {formatarDataAmigavel(nota.atualizadoEm || nota.criadoEm)}
                         </span>
-                      </div>
-                    </div>
+                      </span>
+                    </button>
                   );
                 })}
             </div>
           </aside>
 
-          {/* ========================================================= */}
           {/* COLUNA 2: ÁREA CENTRAL DE EDIÇÃO                         */}
-          {/* ========================================================= */}
           <main className={`anotacoes-coluna-editor ${visaoMobile !== 'editor' ? 'oculto-mobile' : ''}`}>
             {temNotaAtiva ? (
               <div className="anotacoes-editor-container">
@@ -565,7 +525,7 @@ export default function AnotacoesWorkspace({
                     {/* Barra de Status e Ações de Salvamento */}
                     <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
                       {/* Indicador de Status de Salvamento */}
-                      <div className="anotacoes-status-salvamento">
+                      <div className="anotacoes-status-salvamento" role="status">
                         {estado.salvando ? (
                           <span className="anotacoes-status-badge salvando">
                             <span className="anotacoes-mini-spinner" />
@@ -574,7 +534,7 @@ export default function AnotacoesWorkspace({
                         ) : estado.conflito ? (
                           <span className="anotacoes-status-badge conflito" title="Versão alterada em outra sessão">
                             <Icon name="flame" size={12} />
-                            <span>Conflito (409)</span>
+                            <span>Conflito de versão</span>
                           </span>
                         ) : estado.erro ? (
                           <span className="anotacoes-status-badge erro" title={estado.erro}>
@@ -589,7 +549,7 @@ export default function AnotacoesWorkspace({
                         ) : (
                           <span className="anotacoes-status-badge salvo">
                             <Icon name="check" size={12} />
-                            <span>Salvo</span>
+                            <span>{estado.notaNova ? 'Rascunho' : 'Salvo'}</span>
                           </span>
                         )}
                       </div>
@@ -609,6 +569,7 @@ export default function AnotacoesWorkspace({
                       {notaSelecionada && (
                         <button
                           type="button"
+                          disabled={estado.salvando}
                           onClick={() => setNotaParaExcluir(notaSelecionada)}
                           className="anotacoes-btn-excluir-editor"
                           title="Excluir nota"
@@ -622,19 +583,20 @@ export default function AnotacoesWorkspace({
 
                   {/* Seletor de Vínculo com a Ilha */}
                   <div className="mt-3 flex flex-wrap items-center gap-2 pt-2 border-t border-[#1E293B]">
-                    <label className="flex items-center gap-1.5 text-xs text-slate-400">
+                    <label htmlFor="anotacao-vinculo" className="flex items-center gap-1.5 text-xs text-slate-400">
                       <Icon name="map" size={13} className="text-sky-400" />
-                      <span>Vínculo com Ilha:</span>
+                      <span>Vínculo da anotação</span>
                     </label>
 
-                    <select
+                    <select id="anotacao-vinculo"
+                      disabled={estado.salvando}
                       ref={seletorVinculoRef}
                       value={valorVinculoAtual}
                       onChange={handleAlterarVinculo}
                       className="anotacoes-vinculo-select"
-                      aria-label="Vincular anotação a uma ilha"
+                      aria-label="Vincular anotação a um mapa ou ilha"
                     >
-                      <option value="independente">Nenhuma (Nota independente)</option>
+                      <option value="independente">Independente</option>
                       {objetivos.map((obj) => (
                         <optgroup key={`vinculo-obj-${obj.id}`} label={`Mapa: ${obj.nome || obj.titulo}`}>
                           <option value={`mapa:${obj.id}`}>Mapa completo ({obj.nome || obj.titulo})</option>
@@ -647,12 +609,7 @@ export default function AnotacoesWorkspace({
                       ))}
                     </select>
 
-                    {ilhaVinculada && (
-                      <span className="text-[11px] text-sky-400 flex items-center gap-1">
-                        <Icon name="sparkles" size={11} />
-                        <span>Guia sincronizado ao lado</span>
-                      </span>
-                    )}
+
                   </div>
                 </div>
 
@@ -661,7 +618,7 @@ export default function AnotacoesWorkspace({
                   <div className="anotacoes-alerta-conflito" role="alert">
                     <Icon name="flame" size={16} className="text-amber-400 shrink-0 mt-0.5" />
                     <div>
-                      <p className="font-semibold text-amber-200 text-xs">Conflito de Versão (409)</p>
+                      <p className="font-semibold text-amber-200 text-xs">Alteração em outra sessão</p>
                       <p className="text-[11px] text-amber-100/90 mt-0.5">
                         Esta anotação foi modificada em outra sessão. Seu rascunho local está preservado para que você não perca seu texto. Copie suas alterações antes de recarregar.
                       </p>
@@ -685,40 +642,30 @@ export default function AnotacoesWorkspace({
                 <div className="anotacoes-editor-vazio-box">
                   <span className="anotacoes-editor-vazio-estrela">✦</span>
                   <h2 className="text-base font-bold text-white mt-2">
-                    {estado.notas.length ? 'Selecione uma anotação' : 'Seu espaço pessoal de anotações'}
+{estado.notas.length ? 'Selecione uma anotação' : 'Seu caderno de estudos'}
                   </h2>
                   <p className="text-xs text-slate-400 max-w-sm mt-1 leading-relaxed">
                     {estado.notas.length
-                      ? 'Escolha uma anotação na lista à esquerda para abrir, editar e estudar junto ao Guia da Ilha.'
+                      ? 'Escolha uma anotação na lista para abrir, editar e estudar junto ao Guia da Ilha.'
                       : 'Crie sua primeira anotação para registrar insights, resumos e associá-la às Ilhas do seu roadmap.'}
                   </p>
-                  <button
-                    type="button"
-                    onClick={handleCriarNota}
-                    className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-sky-600 px-4 py-2 text-xs font-bold text-white hover:bg-sky-500 shadow-md transition"
-                  >
-                    <Icon name="edit" size={14} />
-                    <span>Criar nova anotação</span>
-                  </button>
+
                 </div>
               </div>
             )}
           </main>
 
-          {/* ========================================================= */}
           {/* COLUNA 3: PAINEL CONTEXTUAL DO GUIA DE CONTEÚDO DA ILHA  */}
-          {/* ========================================================= */}
           <div className={`anotacoes-coluna-guia ${visaoMobile !== 'guia' ? 'oculto-mobile' : ''}`}>
             <PainelGuiaEstudo
               ilha={ilhaVinculada}
               mapaNome={mapaVinculado?.nome || mapaVinculado?.titulo || ''}
               onNavegar={onNavegar}
-              onVincularIlha={() => {
+              onVincularIlha={temNotaAtiva ? () => {
                 setVisaoMobile('editor');
-                seletorVinculoRef.current?.focus?.();
-              }}
-              aberto={guiaAberto}
-              onAlternarAberto={() => setGuiaAberto((prev) => !prev)}
+                requestAnimationFrame(() => seletorVinculoRef.current?.focus());
+              } : undefined}
+
             />
           </div>
         </div>
@@ -726,18 +673,8 @@ export default function AnotacoesWorkspace({
 
       {/* Modal de Confirmação de Exclusão */}
       {notaParaExcluir && (
-        <div
-          className="fixed inset-0 z-[1300] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
-          role="presentation"
-          onClick={() => setNotaParaExcluir(null)}
-        >
-          <div
-            className="w-full max-w-sm rounded-2xl border border-[#26395C] bg-[#0D1930] p-5 text-slate-100 shadow-2xl"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="titulo-excluir"
-            onClick={(e) => e.stopPropagation()}
-          >
+        <DialogoMare className="anotacoes-dialogo" aria-labelledby="titulo-excluir"
+          bloqueado={estado.salvando} onFechar={() => setNotaParaExcluir(null)}>
             <div className="flex items-center gap-3 text-red-400">
               <Icon name="trash" size={20} />
               <h3 id="titulo-excluir" className="text-sm font-bold text-white">
@@ -747,9 +684,11 @@ export default function AnotacoesWorkspace({
             <p className="mt-2 text-xs text-slate-300 leading-relaxed">
               Tem certeza que deseja excluir <strong>“{notaParaExcluir.titulo || 'Sem título'}”</strong>? Esta ação não pode ser desfeita.
             </p>
+            {estado.erro && <p role="alert" className="mt-2 text-red-300">{estado.erro}</p>}
             <div className="mt-5 flex items-center justify-end gap-2">
               <button
                 type="button"
+                disabled={estado.salvando}
                 onClick={() => setNotaParaExcluir(null)}
                 className="rounded-lg border border-[#26395C] bg-[#102040] px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-[#1E3156] transition"
               >
@@ -757,14 +696,14 @@ export default function AnotacoesWorkspace({
               </button>
               <button
                 type="button"
+                disabled={estado.salvando}
                 onClick={handleConfirmarExclusao}
                 className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-red-500 shadow transition"
               >
                 Excluir permanentemente
               </button>
             </div>
-          </div>
-        </div>
+        </DialogoMare>
       )}
     </div>
   );

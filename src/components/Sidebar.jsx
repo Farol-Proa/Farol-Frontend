@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useId, useRef } from 'react';
 import './Sidebar.css';
+import Logo from './Logo';
 import Icon from './Icon';
 import FarolLuz from './FarolLuz';
 import { obterDadosIntensivo, obterCacheIntensivo } from '../services/intensivoApi';
@@ -15,6 +16,9 @@ const itensNavegacao = [
 ];
 
 function Sidebar({ activeItem = 'Início', onNavegar = () => {}, onLogout = () => {} }) {
+  const controleMenu = useRef(null);
+  const idNavegacao = useId();
+  const [menuAberto, setMenuAberto] = useState(false);
   const [intensivo, setIntensivo] = useState(() => obterCacheIntensivo());
 
   useEffect(() => {
@@ -42,20 +46,27 @@ function Sidebar({ activeItem = 'Início', onNavegar = () => {}, onLogout = () =
 
   function selecionarItem(event, nome) {
     event.preventDefault();
+    setMenuAberto(false);
     onNavegar(nome);
   }
 
   return (
-    <aside className="farol-sidebar" aria-label="Menu lateral">
-      <div className="farol-sidebar-panel">
+    <aside className="farol-sidebar" aria-label="Menu lateral" onKeyDown={(event) => {
+      if (menuAberto && event.key === 'Escape') {
+        setMenuAberto(false);
+        controleMenu.current?.focus();
+      }
+    }}>
+      <div className={`farol-sidebar-panel ${menuAberto ? 'menu-aberto' : ''}`}>
         <div className="farol-sidebar-brand">
-          <span className="farol-brand-mark">
-            <Icon name="sparkles" size={20} fill="currentColor" />
-          </span>
-          <span>Farol</span>
+          <Logo className="farol-menu-logo" />
+          <button type="button" className="farol-menu-toggle" aria-label="Menu de navegação"
+            ref={controleMenu} aria-controls={idNavegacao} aria-expanded={menuAberto} onClick={() => setMenuAberto(!menuAberto)}>
+            Menu <span aria-hidden="true">{menuAberto ? '−' : '+'}</span>
+          </button>
         </div>
 
-        <nav aria-label="Navegação principal" className="farol-sidebar-nav">
+        <nav id={idNavegacao} aria-label="Navegação principal" className="farol-sidebar-nav">
           <ul>
             {itensNavegacao.map(({ nome, id, icone }) => {
               const ativo = activeItem === nome;
@@ -81,19 +92,18 @@ function Sidebar({ activeItem = 'Início', onNavegar = () => {}, onLogout = () =
           <div className="farol-streak-visual">
             <FarolLuz
               nivelLuz={intensivo?.nivelLuz ?? 0}
-              concluiuHoje={Boolean(intensivo?.concluiuHoje)}
               className="farol-luz-sidebar"
             />
           </div>
           <div className="farol-streak-info">
             <p className="farol-streak-count">
-              <span className="farol-streak-number">{intensivo?.diasConsecutivos ?? 0}</span>
+              <span className="farol-streak-number">{intensivo?.diasConsecutivos ?? '—'}</span>
               <span className="farol-streak-label">
                 {(intensivo?.diasConsecutivos ?? 0) === 1 ? 'dia de luz' : 'dias de luz'}
               </span>
             </p>
             <p className="farol-streak-copy">
-              {intensivo?.concluiuHoje
+              {!intensivo ? 'Ofensiva indisponível no momento.' : intensivo.concluiuHoje
                 ? 'Sua constância ilumina sua jornada.'
                 : (intensivo?.diasConsecutivos ?? 0) > 0
                   ? 'Mantenha sua luz acesa hoje.'

@@ -35,7 +35,7 @@ function CalendarioWorkspace({
   const [dataSelecionada, setDataSelecionada] = useState(hojeCivil);
   const [termoBusca, setTermoBusca] = useState('');
   const [modoVisualizacaoBusca, setModoVisualizacaoBusca] = useState('calendario'); // 'calendario' | 'lista'
-  const [barraLateralAberta, setBarraLateralAberta] = useState(true);
+  const [barraLateralAberta, setBarraLateralAberta] = useState(() => !window.matchMedia('(max-width: 700px)').matches);
 
   // Mês exibido no mini-calendário lateral (ano, mes)
   const [miniMesAno, setMiniMesAno] = useState(() => {
@@ -114,7 +114,7 @@ function CalendarioWorkspace({
   }, [tarefasPorData, dataSelecionada]);
 
   return (
-    <div className="cal-screen">
+    <div className="farol-workspace cal-screen">
       <Sidebar activeItem="Calendário" onNavegar={onNavegar} onLogout={onLogout} />
 
       <div className="cal-main-layout">

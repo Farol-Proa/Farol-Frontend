@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import Sidebar from '../components/Sidebar';
 import Icon from '../components/Icon';
 import { requisicaoAPI } from '../services/api';
@@ -6,17 +6,31 @@ import {
   obterPreferencias,
   salvarPreferencias,
   restaurarPreferenciasPadrao,
-  PREFERENCIAS_PADRAO,
 } from '../services/preferenciasUsuario';
 import './ConfiguracoesWorkspace.css';
 
 const SECOES = [
   { id: 'perfil', label: 'Perfil', icone: 'user', descricao: 'Dados cadastrais e plano' },
-  { id: 'painel', label: 'Personalizar painel', icone: 'layout', descricao: 'Módulos visíveis no início' },
-  { id: 'jornada', label: 'Minha Jornada', icone: 'flame', descricao: 'Acompanhamento do progresso' },
+  {
+    id: 'painel',
+    label: 'Personalizar painel',
+    icone: 'layout',
+    descricao: 'Módulos visíveis no início',
+  },
+  {
+    id: 'jornada',
+    label: 'Minha Jornada',
+    icone: 'lighthouse',
+    descricao: 'Acompanhamento do progresso',
+  },
   { id: 'ilhas', label: 'Minhas Ilhas', icone: 'map', descricao: 'Preferências dos mapas mentais' },
   { id: 'notificacoes', label: 'Notificações', icone: 'bell', descricao: 'Lembretes e avisos' },
-  { id: 'seguranca', label: 'Conta e segurança', icone: 'shield', descricao: 'Senha e encerramento' },
+  {
+    id: 'seguranca',
+    label: 'Conta e segurança',
+    icone: 'shield',
+    descricao: 'Senha e encerramento',
+  },
 ];
 
 function SwitchToggle({ id, label, descricao, checked, onChange, disabled = false }) {
@@ -26,13 +40,18 @@ function SwitchToggle({ id, label, descricao, checked, onChange, disabled = fals
         <label htmlFor={id} className="farol-config-toggle-label">
           {label}
         </label>
-        {descricao && <p className="farol-config-toggle-desc">{descricao}</p>}
+        {descricao && (
+          <p id={`${id}-descricao`} className="farol-config-toggle-desc">
+            {descricao}
+          </p>
+        )}
       </div>
       <button
         id={id}
         type="button"
         role="switch"
         aria-checked={checked}
+        aria-describedby={descricao ? `${id}-descricao` : undefined}
         disabled={disabled}
         onClick={() => onChange(!checked)}
         className={`farol-switch ${checked ? 'is-checked' : ''} ${disabled ? 'is-disabled' : ''}`}
@@ -80,6 +99,8 @@ export default function ConfiguracoesWorkspace({
   const [enviandoRecuperacao, setEnviandoRecuperacao] = useState(false);
   const [feedbackRecuperacao, setFeedbackRecuperacao] = useState(null);
 
+  const main = useRef(null);
+
   // Calcula se há alterações pendentes
   const temAlteracoes = useMemo(() => {
     return JSON.stringify(preferenciasSalvas) !== JSON.stringify(rascunho);
@@ -101,8 +122,32 @@ export default function ConfiguracoesWorkspace({
     setSecaoAtiva(idSecao);
     const elemento = document.getElementById(`secao-${idSecao}`);
     if (elemento) {
-      elemento.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      elemento.focus({ preventScroll: true });
+      elemento.scrollIntoView({ block: 'start' });
     }
+  }, []);
+
+  // A seção atual acompanha também a rolagem por toque, roda e teclado.
+  useEffect(() => {
+    const content = main.current;
+    let frame;
+    function atualizarSecao() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const limite = Math.max(0, content.getBoundingClientRect().top) + 32;
+        const atual = SECOES.findLast(
+          ({ id }) => document.getElementById(`secao-${id}`).getBoundingClientRect().top <= limite,
+        );
+        setSecaoAtiva(atual?.id ?? 'perfil');
+      });
+    }
+    content.addEventListener('scroll', atualizarSecao, { passive: true });
+    window.addEventListener('scroll', atualizarSecao, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      content.removeEventListener('scroll', atualizarSecao);
+      window.removeEventListener('scroll', atualizarSecao);
+    };
   }, []);
 
   // Atualizador de campo no rascunho
@@ -120,13 +165,14 @@ export default function ConfiguracoesWorkspace({
 
   // Salvar alterações
   const handleSalvar = useCallback(() => {
+    setMensagemErro('');
+    setMensagemSucesso('');
     try {
       const resultado = salvarPreferencias(rascunho, usuario);
       if (resultado.sucesso) {
         setPreferenciasSalvas(JSON.parse(JSON.stringify(rascunho)));
         setMensagemSucesso('Suas configurações foram salvas com sucesso!');
         setMensagemErro('');
-        setTimeout(() => setMensagemSucesso(''), 4000);
       } else {
         setMensagemErro(resultado.erro || 'Falha ao salvar preferências.');
       }
@@ -144,27 +190,32 @@ export default function ConfiguracoesWorkspace({
 
   // Restaurar padrões de fábrica
   const handleRestaurarPadrao = useCallback(() => {
-    if (window.confirm('Deseja restaurar todas as configurações para o padrão original do Farol?')) {
+    if (
+      window.confirm('Deseja restaurar todas as configurações para o padrão original do Farol?')
+    ) {
+      setMensagemErro('');
+      setMensagemSucesso('');
       const res = restaurarPreferenciasPadrao(usuario);
       if (res.sucesso) {
         setPreferenciasSalvas(res.dados);
         setRascunho(JSON.parse(JSON.stringify(res.dados)));
         setMensagemSucesso('Configurações restauradas para o padrão.');
-        setTimeout(() => setMensagemSucesso(''), 4000);
+      } else {
+        setMensagemErro(res.erro || 'Falha ao restaurar preferências.');
       }
     }
   }, [usuario]);
 
   // Ação de voltar protegendo alterações pendentes
-  const handleVoltar = useCallback(() => {
-    if (temAlteracoes) {
-      const confirmar = window.confirm(
-        'Você possui alterações não salvas. Deseja descartá-las e voltar ao painel?'
-      );
-      if (!confirmar) return;
-    }
-    onNavegar('Início');
-  }, [temAlteracoes, onNavegar]);
+  function podeSair() {
+    return !temAlteracoes || window.confirm('Descartar as alterações ainda não salvas?');
+  }
+  function navegar(destino) {
+    if (destino !== 'Configurações' && podeSair()) onNavegar(destino);
+  }
+  function sair() {
+    if (podeSair()) onLogout();
+  }
 
   // Solicitar redefinição de senha real
   const handleSolicitarRedefinicaoSenha = useCallback(async () => {
@@ -210,24 +261,24 @@ export default function ConfiguracoesWorkspace({
         const resultado = await Notification.requestPermission();
         setPermissaoNotificacao(resultado);
       } catch {
-        // silencioso
+        setMensagemErro('Não foi possível solicitar a permissão de notificações.');
       }
     }
   }, []);
 
   return (
-    <div className="farol-config-workspace-root">
+    <div className="farol-workspace farol-config-workspace-root">
       {/* Sidebar do Farol */}
-      <Sidebar activeItem="Configurações" onNavegar={onNavegar} onLogout={onLogout} />
+      <Sidebar activeItem="Configurações" onNavegar={navegar} onLogout={sair} />
 
       {/* Conteúdo da Workspace de Configurações */}
-      <main className="farol-config-main">
+      <main ref={main} className="farol-config-main">
         {/* Topbar / Cabeçalho */}
         <header className="farol-config-header">
           <div className="farol-config-header-left">
             <button
               type="button"
-              onClick={handleVoltar}
+              onClick={() => navegar('Início')}
               className="farol-config-btn-back"
               aria-label="Voltar ao Painel Principal"
             >
@@ -235,58 +286,17 @@ export default function ConfiguracoesWorkspace({
               <span>Painel</span>
             </button>
             <div className="farol-config-titles">
-              <span className="farol-config-eyebrow">PREFERÊNCIAS & CONTA</span>
               <h1>Configurações</h1>
-              <p>Personalize sua experiência, módulos do painel e visualização no Farol.</p>
+              <p>Gerencie seu perfil e escolha como acompanhar seus estudos.</p>
             </div>
           </div>
-
-          <div className="farol-config-header-actions">
-            {temAlteracoes && (
-              <div className="farol-config-pending-alert" role="status">
-                <span className="farol-config-pending-dot" />
-                <span>Alterações pendentes</span>
-              </div>
-            )}
-            <button
-              type="button"
-              onClick={handleCancelar}
-              disabled={!temAlteracoes}
-              className={`farol-config-btn-cancel ${!temAlteracoes ? 'opacity-50 cursor-not-allowed' : ''}`}
-            >
-              Cancelar
-            </button>
-            <button
-              type="button"
-              onClick={handleSalvar}
-              disabled={!temAlteracoes}
-              className={`farol-config-btn-save ${!temAlteracoes ? 'opacity-50 cursor-not-allowed' : ''}`}
-            >
-              <Icon name="check" size={16} />
-              <span>Salvar alterações</span>
-            </button>
-          </div>
         </header>
-
-        {/* Feedback flutuante / de status */}
-        {mensagemSucesso && (
-          <div className="farol-config-feedback success" role="alert">
-            <Icon name="check" size={16} />
-            <span>{mensagemSucesso}</span>
-          </div>
-        )}
-        {mensagemErro && (
-          <div className="farol-config-feedback error" role="alert">
-            <Icon name="close" size={16} />
-            <span>{mensagemErro}</span>
-          </div>
-        )}
 
         {/* Layout: Navegação Interna Lateral + Área de Cartões */}
         <div className="farol-config-layout">
           {/* Navegação interna de seções */}
           <aside className="farol-config-sidebar-nav" aria-label="Menu de Configurações">
-            <nav>
+            <nav aria-label="Seções de configurações">
               <ul>
                 {SECOES.map((secao) => {
                   const ativa = secaoAtiva === secao.id;
@@ -303,7 +313,6 @@ export default function ConfiguracoesWorkspace({
                         </span>
                         <div className="farol-config-nav-text">
                           <span className="farol-config-nav-label">{secao.label}</span>
-                          <span className="farol-config-nav-sub">{secao.descricao}</span>
                         </div>
                       </button>
                     </li>
@@ -326,14 +335,19 @@ export default function ConfiguracoesWorkspace({
           {/* Área Principal de Cartões */}
           <div className="farol-config-cards-container">
             {/* SEÇÃO 1: PERFIL */}
-            <section id="secao-perfil" className="farol-config-card">
+            <section
+              id="secao-perfil"
+              tabIndex={-1}
+              aria-labelledby="titulo-perfil"
+              className="farol-config-card"
+            >
               <div className="farol-config-card-header">
                 <span className="farol-config-card-badge blue">
                   <Icon name="user" size={20} />
                 </span>
                 <div>
-                  <h2>Perfil & Identificação</h2>
-                  <p>Informações visuais da sua conta autenticada no Farol.</p>
+                  <h2 id="titulo-perfil">Perfil</h2>
+                  <p>Dados da sua conta no Farol.</p>
                 </div>
               </div>
 
@@ -342,9 +356,6 @@ export default function ConfiguracoesWorkspace({
                   <div className="farol-config-avatar" aria-hidden="true">
                     {usuario.nome?.charAt(0).toUpperCase() || 'U'}
                   </div>
-                  <span className="farol-config-avatar-badge" title="Conta ativa">
-                    <Icon name="check" size={12} />
-                  </span>
                 </div>
 
                 <div className="farol-config-profile-fields">
@@ -364,32 +375,30 @@ export default function ConfiguracoesWorkspace({
                       <span className="farol-config-plan-tag">{planoFormatado}</span>
                       <button
                         type="button"
-                        onClick={() => onNavegar('Planos')}
+                        onClick={() => navegar('Planos')}
                         className="farol-config-plan-link"
                       >
-                        Ver planos →
+                        Ver planos
                       </button>
                     </div>
                   </div>
                 </div>
               </div>
-
-              <div className="farol-config-card-note">
-                <Icon name="sparkles" size={16} />
-                <span>
-                  A edição de avatar e troca de e-mail requerem autenticação avançada e estarão disponíveis em breve.
-                </span>
-              </div>
             </section>
 
             {/* SEÇÃO 2: PERSONALIZAR PAINEL */}
-            <section id="secao-painel" className="farol-config-card">
+            <section
+              id="secao-painel"
+              tabIndex={-1}
+              aria-labelledby="titulo-painel"
+              className="farol-config-card"
+            >
               <div className="farol-config-card-header">
                 <span className="farol-config-card-badge amber">
                   <Icon name="layout" size={20} />
                 </span>
                 <div>
-                  <h2>Personalizar Painel</h2>
+                  <h2 id="titulo-painel">Personalizar Painel</h2>
                   <p>Escolha quais módulos e cartões serão visíveis na tela inicial do Farol.</p>
                 </div>
               </div>
@@ -414,7 +423,7 @@ export default function ConfiguracoesWorkspace({
                 <SwitchToggle
                   id="toggle-jornada"
                   label="Minha Jornada"
-                  descricao="Anel de progresso geral e percentual de tarefas concluídas."
+                  descricao="Sua sequência de estudos e os marcos do intensivo."
                   checked={rascunho.painel?.minhaJornada !== false}
                   onChange={(val) => atualizarCampo('painel', 'minhaJornada', val)}
                 />
@@ -446,46 +455,45 @@ export default function ConfiguracoesWorkspace({
             </section>
 
             {/* SEÇÃO 3: MINHA JORNADA */}
-            <section id="secao-jornada" className="farol-config-card">
+            <section
+              id="secao-jornada"
+              tabIndex={-1}
+              aria-labelledby="titulo-jornada"
+              className="farol-config-card"
+            >
               <div className="farol-config-card-header">
                 <span className="farol-config-card-badge blue">
-                  <Icon name="flame" size={20} />
+                  <Icon name="lighthouse" size={20} />
                 </span>
                 <div>
-                  <h2>Minha Jornada</h2>
+                  <h2 id="titulo-jornada">Minha Jornada</h2>
                   <p>Personalize a exibição do seu progresso pessoal e rotina de objetivos.</p>
                 </div>
               </div>
 
-              <div className="farol-config-group">
-                <span className="farol-config-group-title">Modo de Exibição do Progresso</span>
-                <p className="farol-config-group-desc">
-                  Escolha como o cartão da jornada apresenta seu avanço geral.
-                </p>
+              <fieldset className="farol-config-group">
+                <legend className="farol-config-group-title">Exibição do progresso</legend>
                 <div className="farol-config-radio-cards">
-                  <button
-                    type="button"
-                    onClick={() => atualizarCampo('jornada', 'modoVisualizacao', 'completo')}
-                    className={`farol-config-radio-card ${rascunho.jornada?.modoVisualizacao === 'completo' ? 'is-selected' : ''}`}
-                  >
-                    <span className="farol-config-radio-title">Completo (Recomendado)</span>
-                    <span className="farol-config-radio-desc">
-                      Exibe o anel com porcentagem e a contagem de tarefas concluídas.
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => atualizarCampo('jornada', 'modoVisualizacao', 'resumido')}
-                    className={`farol-config-radio-card ${rascunho.jornada?.modoVisualizacao === 'resumido' ? 'is-selected' : ''}`}
-                  >
-                    <span className="farol-config-radio-title">Foco Direto</span>
-                    <span className="farol-config-radio-desc">
-                      Apresentação minimalista focada exclusivamente na porcentagem de avanço.
-                    </span>
-                  </button>
+                  {[
+                    ['completo', 'Completo', 'Porcentagem e contagem de tarefas concluídas.'],
+                    ['resumido', 'Foco direto', 'Somente a porcentagem de avanço.'],
+                  ].map(([valor, titulo, descricao]) => (
+                    <label key={valor} className="farol-config-radio-card">
+                      <input
+                        type="radio"
+                        name="modo-jornada"
+                        value={valor}
+                        checked={rascunho.jornada?.modoVisualizacao === valor}
+                        onChange={() => atualizarCampo('jornada', 'modoVisualizacao', valor)}
+                      />
+                      <span>
+                        <strong>{titulo}</strong>
+                        <small>{descricao}</small>
+                      </span>
+                    </label>
+                  ))}
                 </div>
-              </div>
+              </fieldset>
 
               <div className="farol-config-switches-list mt-4">
                 <SwitchToggle
@@ -507,13 +515,18 @@ export default function ConfiguracoesWorkspace({
             </section>
 
             {/* SEÇÃO 4: MINHAS ILHAS */}
-            <section id="secao-ilhas" className="farol-config-card">
+            <section
+              id="secao-ilhas"
+              tabIndex={-1}
+              aria-labelledby="titulo-ilhas"
+              className="farol-config-card"
+            >
               <div className="farol-config-card-header">
                 <span className="farol-config-card-badge teal">
                   <Icon name="map" size={20} />
                 </span>
                 <div>
-                  <h2>Minhas Ilhas & Mapas</h2>
+                  <h2 id="titulo-ilhas">Minhas Ilhas & Mapas</h2>
                   <p>Preferências visuais para o canvas de aprendizado, temas e nós de etapas.</p>
                 </div>
               </div>
@@ -579,13 +592,18 @@ export default function ConfiguracoesWorkspace({
             </section>
 
             {/* SEÇÃO 5: NOTIFICAÇÕES */}
-            <section id="secao-notificacoes" className="farol-config-card">
+            <section
+              id="secao-notificacoes"
+              tabIndex={-1}
+              aria-labelledby="titulo-notificacoes"
+              className="farol-config-card"
+            >
               <div className="farol-config-card-header">
                 <span className="farol-config-card-badge yellow">
                   <Icon name="bell" size={20} />
                 </span>
                 <div>
-                  <h2>Notificações & Lembretes</h2>
+                  <h2 id="titulo-notificacoes">Notificações & Lembretes</h2>
                   <p>Configure alertas no navegador para prazos de tarefas e rotina de estudos.</p>
                 </div>
               </div>
@@ -596,11 +614,16 @@ export default function ConfiguracoesWorkspace({
                     <Icon name="bell" size={18} />
                     <div>
                       <strong>Notificações no navegador</strong>
-                      <p>Receba avisos de tarefas e lembretes de estudos no seu computador.</p>
+                      <p>
+                        {permissaoNotificacao === 'denied'
+                          ? 'Para ativar os avisos, permita notificações nas configurações do navegador.'
+                          : 'Permita avisos de tarefas e lembretes neste dispositivo.'}
+                      </p>
                     </div>
                   </div>
                   <button
                     type="button"
+                    disabled={permissaoNotificacao === 'denied'}
                     onClick={handlePedirPermissaoNotificacao}
                     className="farol-config-btn-permission"
                   >
@@ -645,7 +668,9 @@ export default function ConfiguracoesWorkspace({
                 <select
                   id="select-horario-lembrete"
                   value={rascunho.notificacoes?.horarioLembrete || '08:00'}
-                  onChange={(e) => atualizarCampo('notificacoes', 'horarioLembrete', e.target.value)}
+                  onChange={(e) =>
+                    atualizarCampo('notificacoes', 'horarioLembrete', e.target.value)
+                  }
                   className="farol-config-select"
                 >
                   <option value="08:00">08:00 — Manhã (Início do dia)</option>
@@ -654,23 +679,21 @@ export default function ConfiguracoesWorkspace({
                   <option value="21:00">21:00 — Noite (Revisão antes de dormir)</option>
                 </select>
               </div>
-
-              <div className="farol-config-card-note mt-4">
-                <Icon name="sparkles" size={16} />
-                <span>
-                  Resumo semanal consolidado por e-mail e push em segundo plano estão em fase de homologação no servidor.
-                </span>
-              </div>
             </section>
 
             {/* SEÇÃO 6: CONTA E SEGURANÇA */}
-            <section id="secao-seguranca" className="farol-config-card">
+            <section
+              id="secao-seguranca"
+              tabIndex={-1}
+              aria-labelledby="titulo-seguranca"
+              className="farol-config-card"
+            >
               <div className="farol-config-card-header">
                 <span className="farol-config-card-badge red">
                   <Icon name="shield" size={20} />
                 </span>
                 <div>
-                  <h2>Conta & Segurança</h2>
+                  <h2 id="titulo-seguranca">Conta & Segurança</h2>
                   <p>Controle de credenciais, redefinição de senha e encerramento de sessão.</p>
                 </div>
               </div>
@@ -680,7 +703,8 @@ export default function ConfiguracoesWorkspace({
                   <div>
                     <h3 className="farol-config-security-title">Redefinição de Senha</h3>
                     <p className="farol-config-security-desc">
-                      Receba um link seguro no seu e-mail cadastrado ({usuario.email}) para cadastrar uma nova senha.
+                      Receba um link seguro no seu e-mail cadastrado ({usuario.email}) para
+                      cadastrar uma nova senha.
                     </p>
                   </div>
                   <button
@@ -695,8 +719,8 @@ export default function ConfiguracoesWorkspace({
 
                 {feedbackRecuperacao && (
                   <div
+                    role={feedbackRecuperacao.tipo === 'erro' ? 'alert' : 'status'}
                     className={`farol-config-feedback-inline ${feedbackRecuperacao.tipo === 'sucesso' ? 'success' : 'error'}`}
-                    role="alert"
                   >
                     <Icon
                       name={feedbackRecuperacao.tipo === 'sucesso' ? 'check' : 'close'}
@@ -712,20 +736,54 @@ export default function ConfiguracoesWorkspace({
                   <div>
                     <h3 className="farol-config-security-title">Sessão e Acesso</h3>
                     <p className="farol-config-security-desc">
-                      Sua sessão está ativa via token seguro Bearer JWT. Encerre para desconectar este dispositivo.
+                      Desconecte sua conta deste dispositivo.
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={onLogout}
-                    className="farol-config-btn-logout"
-                  >
+                  <button type="button" onClick={sair} className="farol-config-btn-logout">
                     <Icon name="log-out" size={16} />
                     <span>Encerrar sessão</span>
                   </button>
                 </div>
               </div>
             </section>
+            <footer className="farol-config-actions">
+              {mensagemSucesso && (
+                <div className="farol-config-feedback success" role="status">
+                  <Icon name="check" size={16} />
+                  <span>{mensagemSucesso}</span>
+                </div>
+              )}
+              {mensagemErro && (
+                <div className="farol-config-feedback error" role="alert">
+                  <Icon name="close" size={16} />
+                  <span>{mensagemErro}</span>
+                </div>
+              )}
+
+              {temAlteracoes && (
+                <div className="farol-config-pending-alert" role="status">
+                  <span className="farol-config-pending-dot" />
+                  <span>Alterações pendentes</span>
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={handleCancelar}
+                disabled={!temAlteracoes}
+                className="farol-config-btn-cancel"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={handleSalvar}
+                disabled={!temAlteracoes}
+                className="farol-config-btn-save"
+              >
+                <Icon name="check" size={16} />
+                <span>Salvar alterações</span>
+              </button>
+            </footer>
           </div>
         </div>
       </main>

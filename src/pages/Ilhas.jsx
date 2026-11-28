@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import CarrosselMapas from '../components/CarrosselMapas';
+import EdicaoRoadmap from './Ilhas/EdicaoRoadmap';
+import DialogoMare from '../components/DialogoMare';
 import Icon from '../components/Icon';
 import Sidebar from '../components/Sidebar';
 import RoadmapCanvas from './Ilhas/RoadmapCanvas';
@@ -106,7 +109,7 @@ function criarRoadmap(objetivo) {
     id: String(objetivo.id),
     title: objetivo.nome,
     objective: objetivo.descricao || 'Seu objetivo e as etapas para alcançá-lo.',
-    lighthouseCaption: 'Seu objetivo',
+    objetivoConcluido: objetivo.status === 'CONCLUIDO',
     percentual: objetivo.progresso?.percentual,
     islands,
     connections,
@@ -116,10 +119,6 @@ function criarRoadmap(objetivo) {
 
 function MapHeader({
   roadmap,
-  objetivos,
-  onChangeRoadmap,
-  onOpenCreateGoal,
-  onOpenAddIsland,
   onDelete,
   onOpenNotes,
   onVoltarPainel,
@@ -136,7 +135,6 @@ function MapHeader({
           </span>
           <div>
             <div className="ilhas-heading-title-row">
-              <span className="ilhas-eyebrow">Sua rota</span>
               <h1 className="ilhas-title">{roadmap.title}</h1>
               {percentualAtual !== null && (
                 <span className="ilhas-progress-badge">
@@ -166,115 +164,74 @@ function MapHeader({
             title="Excluir este objetivo e suas ilhas"
           >
             <Icon name="trash" size={14} />
-            <span>Excluir</span>
+            <span>Excluir mapa</span>
           </button>
           <button
             className="ilhas-tool-button voltar"
             type="button"
             onClick={onVoltarPainel}
-            title="Voltar ao Painel inicial"
+            aria-label="Voltar ao início"
+            title="Voltar ao início"
           >
-            <span>← Início</span>
+            <Icon name="arrowLeft" size={20} />
           </button>
         </div>
       </div>
 
-      {/* Menu de Navegação e Ações de Mapas (Padrão estrutural da Mentoria) */}
-      <nav className="ilhas-mentoria-menu" aria-label="Menu de mapas e ações">
-        {/* Grupo: Ações de Criação Agrupadas */}
-        <div className="ilhas-menu-actions-section">
-          {/* Ação Primária: Criar novo objetivo */}
-          <button
-            className="ilhas-action-button ilhas-btn-primary"
-            type="button"
-            onClick={onOpenCreateGoal}
-            title="Criar novo objetivo (manual ou com IA)"
-          >
-            <Icon name="plus" size={14} />
-            <span>Criar novo objetivo</span>
-          </button>
-
-          {/* Ação Secundária: Adicionar nova ilha ao mapa atual */}
-          <button
-            className="ilhas-action-button ilhas-btn-secondary"
-            type="button"
-            onClick={onOpenAddIsland}
-            title={`Adicionar nova ilha ao mapa ${roadmap.title}`}
-          >
-            <Icon name="sparkles" size={14} className="text-[#F5C96A]" />
-            <span>Adicionar nova ilha</span>
-          </button>
-        </div>
-      </nav>
     </header>
   );
 }
 
-function RoadmapsStrip({ objetivos, selectedId, onSelectRoadmap }) {
+function RoadmapsStrip({ objetivos, selectedId, onSelectRoadmap, onOpenCreateGoal }) {
   return (
-    <section className="ilhas-goals" aria-label="Seus mapas">
-      {objetivos.map((objetivo) => {
-        const percentual = percentualProgressoObjetivo(objetivo);
-        const selecionado = String(objetivo.id) === String(selectedId);
-        return (
-          <button
-            key={objetivo.id}
-            type="button"
-            aria-pressed={selecionado}
-            className={`goal-card ${selecionado ? 'active' : ''}`}
-            onClick={() => onSelectRoadmap(objetivo.id)}
-          >
-            <span className="goal-card-meta">
-              <span className={selecionado ? 'is-active' : ''}>
-                <Icon name="map" size={14} />
+    <div className="ilhas-goals">
+      <CarrosselMapas label="Seus mapas">
+        {objetivos.map((objetivo) => {
+          const percentual = percentualProgressoObjetivo(objetivo);
+          const selecionado = String(objetivo.id) === String(selectedId);
+          return (
+            <button
+              title={objetivo.nome}
+              key={objetivo.id}
+              type="button"
+              aria-pressed={selecionado}
+              className={`goal-card ${selecionado ? 'active' : ''}`}
+              onClick={() => onSelectRoadmap(objetivo.id)}
+            >
+              <span className="goal-card-meta">
+                <Icon name={selecionado ? 'check' : 'map'} size={16} />
                 {selecionado ? 'Mapa atual' : 'Mapa'}
               </span>
-              <span>
-                {percentual !== null ? `${percentual}% concluído` : `${objetivo.etapas?.length ?? 0} ilhas`}
+              <strong className="goal-card-title">{objetivo.nome}</strong>
+              <span className="goal-card-description">
+                {objetivo.descricao || 'Objetivo pessoal'}
               </span>
-            </span>
-            <strong className="goal-card-title">{objetivo.nome}</strong>
-            <span className="goal-card-description">
-              {objetivo.descricao || 'Objetivo pessoal'}
-            </span>
-            <span className="goal-card-progress">
-              {percentual !== null && (
-                <span
-                  className={selecionado ? 'is-active' : ''}
-                  style={{ width: `${percentual}%` }}
-                />
-              )}
-            </span>
-          </button>
-        );
-      })}
-    </section>
+              <small>{percentual !== null ? `${percentual}% concluído` : `${objetivo.etapas?.length ?? 0} ilhas`}</small>
+              <span className="goal-card-progress">
+                {percentual !== null && (
+                  <span
+                    className={selecionado ? 'is-active' : ''}
+                    style={{ width: `${percentual}%` }}
+                  />
+                )}
+              </span>
+            </button>
+          );
+        })}
+        <button type="button" className="goal-card goal-card-create" onClick={onOpenCreateGoal}>
+          <Icon name="plus" size={28} />
+          <strong>Novo mapa</strong>
+        </button>
+      </CarrosselMapas>
+    </div>
   );
 }
 
 function ModalEscolhaObjetivo({ onClose, onEscolherManual, onEscolherIa }) {
-  useEffect(() => {
-    function handleKeyDown(e) {
-      if (e.key === 'Escape') onClose();
-    }
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
 
   return (
-    <div
-      className="ilhas-modal-backdrop"
-      role="presentation"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <section
-        className="ilhas-modal ilhas-modal-escolha"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="escolha-objetivo-titulo"
-      >
+    <DialogoMare className="ilhas-modal ilhas-modal-escolha" onFechar={onClose}
+      aria-labelledby="escolha-objetivo-titulo">
         <div className="ilhas-modal-header-with-close">
           <div>
             <h2 id="escolha-objetivo-titulo" className="ilhas-modal-title">
@@ -299,6 +256,7 @@ function ModalEscolhaObjetivo({ onClose, onEscolherManual, onEscolherIa }) {
           <button
             type="button"
             className="ilhas-escolha-card"
+            autoFocus
             onClick={onEscolherManual}
           >
             <div className="ilhas-escolha-icon manual">
@@ -337,8 +295,7 @@ function ModalEscolhaObjetivo({ onClose, onEscolherManual, onEscolherIa }) {
             <span className="ilhas-escolha-arrow ia">Gerar roteiro →</span>
           </button>
         </div>
-      </section>
-    </div>
+    </DialogoMare>
   );
 }
 
@@ -360,15 +317,6 @@ function ModalObjetivo({ onClose, onCreate }) {
     }
   }, [salvando, titulo, descricao, onClose]);
 
-  useEffect(() => {
-    function handleKeyDown(e) {
-      if (e.key === 'Escape') {
-        handleFechar();
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleFechar]);
 
   async function enviar(event) {
     event.preventDefault();
@@ -386,19 +334,8 @@ function ModalObjetivo({ onClose, onCreate }) {
   }
 
   return (
-    <div
-      className="ilhas-modal-backdrop"
-      role="presentation"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) handleFechar();
-      }}
-    >
-      <section
-        className="ilhas-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="novo-objetivo-titulo"
-      >
+    <DialogoMare className="ilhas-modal" onFechar={handleFechar}
+      aria-labelledby="novo-objetivo-titulo" bloqueado={salvando}>
         <div className="ilhas-modal-header-with-close">
           <div>
             <h2 id="novo-objetivo-titulo" className="ilhas-modal-title">
@@ -470,8 +407,7 @@ function ModalObjetivo({ onClose, onCreate }) {
             </button>
           </div>
         </form>
-      </section>
-    </div>
+    </DialogoMare>
   );
 }
 
@@ -492,15 +428,6 @@ function ModalNovaIlha({ mapaNome, onClose, onCreate }) {
     }
   }, [salvando, titulo, descricao, onClose]);
 
-  useEffect(() => {
-    function handleKeyDown(e) {
-      if (e.key === 'Escape') {
-        handleFechar();
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleFechar]);
 
   async function enviar(event) {
     event.preventDefault();
@@ -521,19 +448,8 @@ function ModalNovaIlha({ mapaNome, onClose, onCreate }) {
   }
 
   return (
-    <div
-      className="ilhas-modal-backdrop"
-      role="presentation"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) handleFechar();
-      }}
-    >
-      <section
-        className="ilhas-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="nova-ilha-titulo"
-      >
+    <DialogoMare className="ilhas-modal" onFechar={handleFechar}
+      aria-labelledby="nova-ilha-titulo" bloqueado={salvando}>
         <div className="ilhas-modal-header-with-close">
           <div>
             <h2 id="nova-ilha-titulo" className="ilhas-modal-title">
@@ -597,8 +513,7 @@ function ModalNovaIlha({ mapaNome, onClose, onCreate }) {
             </button>
           </div>
         </form>
-      </section>
-    </div>
+    </DialogoMare>
   );
 }
 
@@ -709,7 +624,7 @@ function TarefaEtapa({ tarefa, onUpdateDeadline, onToggle, onDelete, onEdit, onE
           </p>
           <div className="flex flex-wrap items-center gap-2 text-xs">
             {isFocused && (
-              <span className="rounded bg-[#F5D547]/20 border border-[#F5D547]/40 px-1.5 py-0.5 text-[10px] font-semibold text-[#F5D547] animate-pulse">
+              <span className="rounded bg-[#F5D547]/20 border border-[#F5D547]/40 px-1.5 py-0.5 text-[10px] font-semibold text-[#F5D547]">
                 Selecionada no Calendário
               </span>
             )}
@@ -811,7 +726,6 @@ function DetalhesEtapa({
   onDeleteTask,
   onUpdateTask,
   onUpdateIsland,
-  onDeleteIsland,
   onToggleTopic,
   onAddTopic,
   onUpdateTopic,
@@ -832,15 +746,6 @@ function DetalhesEtapa({
   const [descIlha, setDescIlha] = useState(etapa.descricao || '');
   const [topicoEditandoId, setTopicoEditandoId] = useState(null);
   const [tituloTopicoEditado, setTituloTopicoEditado] = useState('');
-
-  // Fechar com tecla Escape
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
 
   useEffect(() => {
     setNomeIlha(etapa.texto);
@@ -895,21 +800,7 @@ function DetalhesEtapa({
   const blocos = normalizarConteudoIlha(etapa.conteudo).blocks;
 
   return (
-    <>
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 z-[120] bg-black/75 backdrop-blur-sm transition-opacity"
-        role="presentation"
-        onClick={onClose}
-      />
-
-      {/* Drawer / Painel Lateral da Ilha */}
-      <aside
-        className="fixed inset-y-0 right-0 z-[121] flex w-full max-w-2xl flex-col border-l border-[#26395C] bg-[#090F24] text-slate-100 shadow-2xl"
-        role="dialog"
-        aria-modal="true"
-        aria-label={etapa.texto}
-      >
+    <DialogoMare className="ilhas-detalhes flex flex-col text-slate-100" onFechar={onClose} aria-label={etapa.texto}>
         {/* Cabeçalho do Painel */}
         <header className="border-b border-[#1E293B] bg-[#070D1E] px-6 py-5">
           <div className="flex items-center justify-between gap-4">
@@ -1010,20 +901,6 @@ function DetalhesEtapa({
                 >
                   <Icon name="notebook" size={13} />
                   <span>Anotações</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    window.confirm(`Excluir permanentemente a ilha “${etapa.texto}”?`) &&
-                    executarAcao(async () => {
-                      await onDeleteIsland(etapa.id);
-                      onClose();
-                    })
-                  }
-                  className="flex items-center gap-1.5 rounded-lg border border-red-500/20 bg-red-500/10 px-2.5 py-1 text-xs text-red-300 hover:bg-red-500/20 transition ml-auto"
-                >
-                  <Icon name="trash" size={13} />
-                  <span>Excluir</span>
                 </button>
               </div>
             </div>
@@ -1156,8 +1033,8 @@ function DetalhesEtapa({
 
               {/* Formulário de Adicionar Tarefa */}
               <form onSubmit={adicionarTarefa} className="rounded-xl border border-[#26395C] bg-[#0B142F] p-4 space-y-3">
-                <span className="text-xs font-semibold text-sky-300 block">Adicionar nova tarefa</span>
-                <input
+                <label htmlFor="nova-tarefa-titulo" className="text-xs font-semibold text-sky-300 block">Adicionar nova tarefa</label>
+                <input id="nova-tarefa-titulo"
                   required
                   value={titulo}
                   onChange={(e) => setTitulo(e.target.value)}
@@ -1170,7 +1047,7 @@ function DetalhesEtapa({
                   <div className="flex flex-wrap items-center gap-4">
                     <label className="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer">
                       <input
-                        type="datetime-local"
+                        type="datetime-local" aria-label="Prazo da nova tarefa"
                         value={prazo}
                         onChange={(e) => setPrazo(e.target.value)}
                         className="rounded-lg border border-[#26395C] bg-[#070D1E] px-2 py-1 text-xs text-white focus:outline-none"
@@ -1382,8 +1259,7 @@ function DetalhesEtapa({
 
           <QuizDaEtapa etapaId={etapa.id} ativo={abaAtiva === 'quiz'} />
         </div>
-      </aside>
-    </>
+    </DialogoMare>
   );
 }
 
@@ -1518,41 +1394,19 @@ function Ilhas({
   }
 
   return (
-    <div className="ilhas-screen">
+    <div className="farol-workspace ilhas-screen">
       <Sidebar activeItem="Ilhas" onNavegar={onNavegar} onLogout={onLogout} />
       <main className="ilhas-main">
         {objetivo && roadmap ? (
           <>
             <MapHeader
               roadmap={roadmap}
-              objetivos={objetivos}
-              onChangeRoadmap={(id) => {
-                setSelectedGoalId(id);
-                setSelectedStageId(null);
-              }}
-              onOpenCreateGoal={() => setModalEscolhaAberto(true)}
-              onOpenAddIsland={() => setModalNovaIlhaAberto(true)}
               onDelete={excluirObjetivo}
               onOpenNotes={() => onNavegar('Anotações', { objetivoId: objetivo.id })}
               onVoltarPainel={() => onNavegar('Início')}
             />
-            {roadmap.islands.length === 0 && (
-              <div className="ilhas-empty-stage-banner" role="status">
-                <span>Este mapa ainda não possui ilhas cadastradas.</span>
-                <button type="button" onClick={() => setModalNovaIlhaAberto(true)}>
-                  + Adicionar primeira ilha
-                </button>
-              </div>
-            )}
-            <RoadmapsStrip
-              objetivos={objetivos}
-              selectedId={objetivo.id}
-              onSelectRoadmap={(id) => {
-                setSelectedGoalId(id);
-                setSelectedStageId(null);
-              }}
-            />
             <RoadmapCanvas
+              key={objetivo.id}
               roadmap={roadmap}
               temaOceano={preferencias?.ilhas?.estiloOceano || preferencias?.ilhas?.temaOceano || 'oceano-noturno'}
               exibirBarco={preferencias?.ilhas?.exibirBarco !== false}
@@ -1562,6 +1416,19 @@ function Ilhas({
               onDeleteConnection={onRemoverConexao}
               onPositionPersist={onAtualizarPosicaoIlha}
               onError={setErroAcao}
+              renderEditor={(open, onOpenChange) => (
+                <EdicaoRoadmap open={open} onOpenChange={onOpenChange} etapas={objetivo.etapas}
+                  onCreate={() => setModalNovaIlhaAberto(true)} onDelete={onRemoverIlha} />
+              )}
+            />
+            <RoadmapsStrip
+              objetivos={objetivos}
+              onOpenCreateGoal={() => setModalEscolhaAberto(true)}
+              selectedId={objetivo.id}
+              onSelectRoadmap={(id) => {
+                setSelectedGoalId(id);
+                setSelectedStageId(null);
+              }}
             />
             {roadmap.islands.some((island) => !island.persistedPosition) && (
               <p role="status" className="ilhas-error">Ilhas sem posição salva estão em posições temporárias. Arraste-as para salvar no mapa.</p>
@@ -1606,7 +1473,6 @@ function Ilhas({
           onDeleteTask={onRemoverTarefa}
           onUpdateTask={onAtualizarTarefa}
           onUpdateIsland={onAtualizarIlha}
-          onDeleteIsland={onRemoverIlha}
           onToggleTopic={onConcluirTopico}
           onAddTopic={onCriarTopico}
           onUpdateTopic={onAtualizarTopico}

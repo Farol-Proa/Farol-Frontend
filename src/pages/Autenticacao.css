@@ -1,0 +1,52 @@
+.mare-auth {
+  color: var(--farol-paper);
+  background: var(--farol-primary);
+  min-height: 100svh;
+}
+.mare-auth-layout {
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+}
+.mare-auth-capa {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding: 6.5rem clamp(1.5rem, 4vw, 5rem) 2rem;
+  background-color: var(--farol-primary);
+  background-image: linear-gradient(#143eac55 1px, transparent 1px),
+    linear-gradient(90deg, #143eac55 1px, transparent 1px);
+  background-size: clamp(60px, 8vw, 125px) clamp(60px, 8vw, 125px);
+}
+.mare-auth-logo { position: absolute; top: 1.5rem; left: 2rem; width: 8rem; }
+.mare-auth-apresentacao { width: min(100%, 42rem); }
+.mare-auth-capa h1 { font-size: clamp(2.5rem, 5vw, 5rem); font-weight: 800; line-height: 1.03; letter-spacing: -.035em; }
+.mare-auth-capa strong { color: var(--farol-beacon); }
+.mare-auth-capa p { margin-top: 1rem; max-width: 26ch; font-size: clamp(1.2rem, 2.15vw, 2.3rem); font-weight: 650; line-height: 1.18; }
+.mare-auth-arte { margin: 1rem auto 0; height: clamp(13rem, 33vh, 23rem); background-repeat: no-repeat; }
+/* As ilustrações originais contêm texto na imagem. O recorte conserva a figura e permite renderizar a chamada em HTML. */
+.mare-auth-arte.estudante { aspect-ratio: 104/144; background-image: url('/images/Robriel.png'); background-size: 269.23% auto; background-position: 16% 66.7%; }
+.mare-auth-arte.estudante-agenda { aspect-ratio: 145/125; background-image: url('/images/menina.png'); background-size: 180% auto; background-position: 96% 100%; }
+.mare-auth-formulario { min-width: 0; display: grid; align-content: center; justify-items: center; border-radius: 1.6rem 0 0 1.6rem; background: var(--farol-surface-card); padding: 3rem clamp(1.25rem, 4vw, 5rem); }
+.mare-auth-conteudo { width: min(100%, 25rem); }
+.mare-auth-formulario h2 { font-size: clamp(1.85rem, 3vw, 3rem); line-height: 1.08; font-weight: 750; }
+.mare-auth-label { display: block; margin-bottom: .45rem; font-weight: 650; }
+.mare-auth-input { width: 100%; min-height: 3rem; padding: .65rem .9rem; border-radius: .8rem; background: var(--farol-paper); color: var(--farol-ink); border: 1px solid #c6cbd2; box-shadow: 0 3px 0 #91a4ba; }
+.mare-auth-input.pr-16 { padding-right: 4.5rem; }
+.mare-auth-input::placeholder { color: #526077; }
+.mare-auth-mostrar { color: #294578; }
+.mare-auth-submit { display: block; width: 100%; margin-top: .8rem; min-height: 3rem; }
+.mare-auth-submit:disabled { opacity: .65; }
+@media (max-width: 760px) {
+  .mare-auth-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .mare-auth-capa { padding: 1rem 1.25rem; justify-items: start; }
+  .mare-auth-logo { position: static; width: 6.5rem; }
+  .mare-auth-apresentacao { display: none; }
+  .mare-auth-formulario { padding: 2rem 1.25rem 3rem; border-radius: 1.4rem 1.4rem 0 0; align-content: start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mare-auth-submit, .landing-page .button-primary { transition: none; }
+  .mare-auth-submit:enabled:active, .landing-page .button-primary:active { translate: none; }
+}

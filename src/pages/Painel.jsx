@@ -24,9 +24,6 @@ function Painel({
   activeItem,
   onNavegar,
   onLogout,
-  contextoNotas,
-  onNotasRascunhoSujo,
-  onRegistrarDescarteNota,
   onAlternarTarefa,
   onRemoverTarefa,
   carregando,
@@ -61,10 +58,6 @@ function Painel({
     setDataSelecionada(proximoEstado.dataSelecionada);
   }
 
-  const totalItens = tarefas.length;
-  const itensConcluidos = tarefas.filter((tarefa) => tarefa.concluida).length;
-  const progressoGeral = totalItens === 0 ? 0 : Math.round((itensConcluidos / totalItens) * 100);
-
   const configPainel = preferencias.painel || {};
   const exibirFrase = configPainel.fraseDoDia !== false;
   const exibirNotas = configPainel.notasDiarias !== false;
@@ -75,13 +68,12 @@ function Painel({
   const todosModulosDesativados = !exibirFrase && !exibirNotas && !exibirCalendario && !exibirJornada && !exibirIlhas && !exibirTarefas;
 
   return (
-    <div className="painel painel-farol bg-farol-dashboard text-farol-text flex max-[600px]:flex-col">
+    <div className="farol-workspace painel painel-farol bg-farol-dashboard text-farol-text">
       <Sidebar activeItem={activeItem} onNavegar={onNavegar} onLogout={onLogout} />
 
       <main className="painel-main min-w-0 flex-1" id="inicio">
         <header className="painel-topbar">
           <div>
-            <span className="painel-eyebrow">SEU ESPAÇO, SEU RITMO</span>
             <h1>{activeItem || 'Início'}</h1>
           </div>
           <div className="painel-avatar" aria-label={`Perfil de ${usuario.nome || 'usuário'}`}>
@@ -96,7 +88,6 @@ function Painel({
             {exibirFrase && (
               <section className="painel-welcome">
                 <div>
-                  <span className="painel-eyebrow">BEM-VINDO DE VOLTA</span>
                   <h2>Olá, {usuario.nome?.split(' ')[0] || 'visitante'}!</h2>
                   <p>“Qualquer ideia é estupidamente útil”</p>
                 </div>
@@ -138,55 +129,44 @@ function Painel({
               </div>
             )}
 
-            {(exibirNotas || exibirCalendario || exibirJornada) && (
-              <section className="painel-grid">
-                {exibirNotas && (
-                  <Notas
-                    key={contextoNotas?.etapaId != null
-                      ? `ilha-${contextoNotas.etapaId}`
-                      : contextoNotas?.objetivoId != null
-                        ? `mapa-${contextoNotas.objetivoId}`
-                        : 'todas'}
-                    objetivos={objetivos}
-                    contexto={contextoNotas}
-                    onNavegar={onNavegar}
-                    onRascunhoSujo={onNotasRascunhoSujo}
-                    onRegistrarDescarte={onRegistrarDescarteNota}
-                  />
-                )}
-
-                {exibirCalendario && (
-                  <Calendario
-                    mesExibido={mesExibido}
-                    dataSelecionada={dataSelecionada}
-                    tarefas={tarefas}
-                    onMudarMes={mudarMes}
-                    onSelecionarData={setDataSelecionada}
-                    onNavegar={onNavegar}
-                  />
-                )}
-
-                {exibirJornada && (
-                  <CardIntensivoFarol tarefas={tarefas} />
-                )}
-              </section>
-            )}
-
-            {(exibirIlhas || exibirTarefas) && (
-              <section className="painel-grid-secondary">
-                {exibirIlhas && (
-                  <Objetivos objetivos={objetivos} onNavegar={onNavegar} />
-                )}
-
-                {exibirTarefas && (
-                  <Tarefas
-                    tarefas={tarefas}
-                    onAlternarTarefa={onAlternarTarefa}
-                    onRemoverTarefa={onRemoverTarefa}
-                  />
-                )}
-              </section>
-            )}
+            <div className="painel-area-estudos">
+              {(exibirNotas || exibirCalendario || exibirIlhas) && (
+                <div className="painel-coluna-estudos">
+                  {(exibirNotas || exibirCalendario) && (
+                    <div className="painel-grid">
+                      {exibirNotas && activeItem === 'Início' && (
+                        <Notas objetivos={objetivos} onNavegar={onNavegar} />
+                      )}
+                      {exibirCalendario && (
+                        <Calendario
+                          mesExibido={mesExibido}
+                          dataSelecionada={dataSelecionada}
+                          tarefas={tarefas}
+                          onMudarMes={mudarMes}
+                          onSelecionarData={setDataSelecionada}
+                          onNavegar={onNavegar}
+                        />
+                      )}
+                    </div>
+                  )}
+                  {exibirIlhas && <Objetivos objetivos={objetivos} onNavegar={onNavegar} />}
+                </div>
+              )}
+              {(exibirTarefas || exibirJornada) && (
+                <section className="painel-coluna-tarefas" aria-label="Tarefas e ofensiva">
+                  {exibirTarefas && (
+                    <Tarefas
+                      objetivos={objetivos}
+                      onNavegar={onNavegar}
+                      tarefas={tarefas}
+                      onAlternarTarefa={onAlternarTarefa}
+                      onRemoverTarefa={onRemoverTarefa}
+                    />
+                  )}
+                  {exibirJornada && <CardIntensivoFarol />}
+                </section>
+              )}
+            </div>
 
             <section className="mt-6">
               <MentoriaMentorado />

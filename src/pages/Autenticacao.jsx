@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import './Autenticacao.css';
 import Logo from '../components/Logo';
 import { requisicaoAPI } from '../services/api';
@@ -10,6 +11,7 @@ export default function Autenticacao({
   initialResetToken,
   onAuthLinkHandled,
 }) {
+  const navigate = useNavigate();
   const [screen, setScreen] = useState(
     initialResetToken ? 'resetPassword' : initialVerificationToken ? 'verifyEmail' : telaInicial,
   );
@@ -103,6 +105,9 @@ export default function Autenticacao({
 
   function showScreen(nextScreen) {
     setScreen(nextScreen);
+    if (nextScreen === 'login' || nextScreen === 'register') {
+      navigate(nextScreen === 'login' ? '/login' : '/cadastro');
+    }
     if (nextScreen !== 'login') {
       setLoginSuccessNotice('');
     }

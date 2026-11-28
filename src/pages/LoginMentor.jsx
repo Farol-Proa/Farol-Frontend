@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import Logo from "../components/Logo";
 import { requisicaoAPI } from "../services/api";
 
 export default function LoginMentor({ onLoginSucesso }) {
+  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [mostrarSenha, setMostrarSenha] = useState(false);
@@ -106,7 +108,7 @@ export default function LoginMentor({ onLoginSucesso }) {
           if (onLoginSucesso) {
             onLoginSucesso(perfil);
           } else {
-            window.location.pathname = "/painel-mentor";
+            navigate("/painel-mentor");
           }
         } else if (perfil.status === "PENDENTE") {
           setAvisoStatus({
@@ -192,10 +194,6 @@ export default function LoginMentor({ onLoginSucesso }) {
     } catch (err) {
       setErroVerificacao(err.message || "Não foi possível reenviar o código agora.");
     }
-  }
-
-  function recuperarSenha() {
-    window.location.href = "/?reset=1";
   }
 
   return (

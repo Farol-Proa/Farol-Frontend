@@ -1,4 +1,14 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import {
+  Link,
+  Navigate,
+  Outlet,
+  Route,
+  Routes,
+  useBlocker,
+  useLocation,
+  useNavigate,
+} from 'react-router-dom';
 import { useDadosDashboard } from './dashboard/useDadosDashboard';
 import Ilhas from './pages/Ilhas';
 import CalendarioWorkspace from './pages/CalendarioWorkspace';
@@ -13,41 +23,72 @@ import CadastroMentor from './pages/CadastroMentor';
 import LoginMentor from './pages/LoginMentor';
 import PainelMentor from './pages/Painel/PainelMentoria';
 import ConfirmarMentor from './pages/ConfirmarMentor';
+import { criarUrlDaPagina, lerContextoDaRota, resolverPagina } from './routes';
 
 function tokenEstaValido(token) {
   if (!token) return false;
 
   try {
     const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
-
     return payload.exp * 1000 > Date.now();
   } catch {
     return false;
   }
 }
 
+function RotaAutenticada() {
+  const location = useLocation();
+  return tokenEstaValido(sessionStorage.getItem('token'))
+    ? <Outlet />
+    : <Navigate to="/login" replace state={{ from: location }} />;
+}
+
+function RotaMentor() {
+  const location = useLocation();
+  return tokenEstaValido(sessionStorage.getItem('token'))
+    ? <PainelMentor />
+    : <Navigate to="/login-mentor" replace state={{ from: location }} />;
+}
+
+function PaginaNaoEncontrada() {
+  return (
+    <main className="min-h-screen flex flex-col items-center justify-center gap-4 bg-[#080E1A] px-6 text-center text-slate-100">
+      <p className="text-sm font-semibold uppercase tracking-[0.2em] text-sky-300">Erro 404</p>
+      <h1 className="text-3xl font-bold">Não encontramos essa página</h1>
+      <p className="max-w-md text-slate-300">Confira o endereço ou volte para o início do Farol.</p>
+      <Link className="rounded-full bg-sky-300 px-5 py-3 font-semibold text-slate-950" to="/">
+        Voltar ao início
+      </Link>
+    </main>
+  );
+}
+
+function RedirecionarIlhasLegadas() {
+  const location = useLocation();
+  const sufixo = location.pathname.slice('/ilhas'.length);
+  return <Navigate to={`/mapas${sufixo}${location.search}`} replace />;
+}
+
 function App() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const caminhoAtual = location.pathname;
+  const paginaAtiva = resolverPagina(caminhoAtual) ?? 'Início';
+  const contextoRota = lerContextoDaRota(paginaAtiva, location.search, location.pathname);
+  const objetivoSelecionado = paginaAtiva === 'Ilhas' ? contextoRota.objetivoId : null;
+  const etapaSelecionadaInicial = paginaAtiva === 'Ilhas' ? contextoRota.etapaId : null;
+  const tarefaFocoId = paginaAtiva === 'Ilhas' ? contextoRota.tarefaId : null;
+  const abrirModalObjetivo = paginaAtiva === 'Ilhas' && contextoRota.abrirModal;
+  const abrirModalIa = paginaAtiva === 'Ilhas' && contextoRota.abrirModalIa;
+  const contextoNotas = paginaAtiva === 'Anotações' ? contextoRota : null;
   const [mostrarPainel, setMostrarPainel] = useState(() =>
     tokenEstaValido(sessionStorage.getItem('token')),
   );
-  const [mostrarAutenticacao, setMostrarAutenticacao] = useState(() => {
-    const parametros = new URLSearchParams(window.location.search);
-    return parametros.get('entrar') === 'true';
-  });
-  const [paginaAtiva, setPaginaAtiva] = useState(() => {
-    if (window.location.pathname === '/planos' && tokenEstaValido(sessionStorage.getItem('token'))) {
-      return 'Planos';
-    }
-    return 'Início';
-  });
-  const [objetivoSelecionado, setObjetivoSelecionado] = useState(null);
-  const [etapaSelecionadaInicial, setEtapaSelecionadaInicial] = useState(null);
-  const [tarefaFocoId, setTarefaFocoId] = useState(null);
-  const [contextoNotas, setContextoNotas] = useState(null);
+  const [mostrarAutenticacao, setMostrarAutenticacao] = useState(() =>
+    new URLSearchParams(window.location.search).get('entrar') === 'true',
+  );
   const [notasSujo, setNotasSujo] = useState(false);
-  const descarteNotaRef = useRef(() => { });
-  const [abrirModalObjetivo, setAbrirModalObjetivo] = useState(false);
-  const [abrirModalIa, setAbrirModalIa] = useState(false);
+  const descarteNotaRef = useRef(() => {});
   const [authLink, setAuthLink] = useState(() => {
     const parametros = new URLSearchParams(window.location.search);
     const verificationToken = parametros.get('verify');
@@ -60,14 +101,15 @@ function App() {
   const finalizarLinkAutenticacao = useCallback(() => {
     setAuthLink(null);
     setMostrarAutenticacao(true);
-  }, []);
+    navigate({ pathname: location.pathname, search: '', hash: '' }, { replace: true });
+  }, [location.pathname, navigate]);
 
   const atualizarEstadoRascunhoNota = useCallback((sujo) => {
     setNotasSujo(sujo);
   }, []);
 
   const registrarDescarteNota = useCallback((descarte) => {
-    descarteNotaRef.current = descarte ?? (() => { });
+    descarteNotaRef.current = descarte ?? (() => {});
   }, []);
 
   const fazerLogout = useCallback(() => {
@@ -76,50 +118,47 @@ function App() {
     descarteNotaRef.current();
     setNotasSujo(false);
     limparObjetivos();
-
-    window.history.replaceState(null, '', '/');
-
     setMostrarPainel(false);
     setMostrarAutenticacao(false);
-    setPaginaAtiva('Início');
-  }, [limparObjetivos]);
+    navigate('/', { replace: true });
+  }, [limparObjetivos, navigate]);
+
+  const concluirLogin = useCallback(() => {
+    setMostrarAutenticacao(false);
+    setAuthLink(null);
+    setMostrarPainel(true);
+    recarregarObjetivos();
+
+    const origem = location.state?.from;
+    const destino = origem ? `${origem.pathname}${origem.search ?? ''}${origem.hash ?? ''}` : '/';
+    navigate(destino, { replace: true });
+  }, [location.state, navigate, recarregarObjetivos]);
 
   useEffect(() => {
     const verificarSessaoNavegador = () => {
       if (!tokenEstaValido(sessionStorage.getItem('token'))) {
         setMostrarPainel(false);
         setMostrarAutenticacao(new URLSearchParams(window.location.search).get('entrar') === 'true');
-        setPaginaAtiva('Início');
       }
     };
 
     window.addEventListener('pageshow', verificarSessaoNavegador);
-    window.addEventListener('popstate', verificarSessaoNavegador);
-    return () => {
-      window.removeEventListener('pageshow', verificarSessaoNavegador);
-      window.removeEventListener('popstate', verificarSessaoNavegador);
-    };
+    return () => window.removeEventListener('pageshow', verificarSessaoNavegador);
   }, []);
 
   useEffect(() => {
     const token = sessionStorage.getItem('token');
-
-    if (!token || !mostrarPainel) return;
+    if (!token || !mostrarPainel) return undefined;
 
     try {
       const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
-
       const tempoRestante = payload.exp * 1000 - Date.now();
-
       if (tempoRestante <= 0) {
         const temporizador = setTimeout(fazerLogout, 0);
         return () => clearTimeout(temporizador);
       }
 
-      const temporizador = setTimeout(() => {
-        fazerLogout();
-      }, tempoRestante);
-
+      const temporizador = setTimeout(fazerLogout, tempoRestante);
       return () => clearTimeout(temporizador);
     } catch {
       const temporizador = setTimeout(fazerLogout, 0);
@@ -136,125 +175,83 @@ function App() {
     return () => window.removeEventListener('farol:auth-expired', tratarSessaoExpirada);
   }, [fazerLogout]);
 
-  const caminhoAtual = window.location.pathname;
+  const podeBloquearNavegacao = useCallback(({ currentLocation, nextLocation }) => (
+    notasSujo
+    && currentLocation.pathname.startsWith('/anotacoes')
+    && (currentLocation.pathname !== nextLocation.pathname
+      || currentLocation.search !== nextLocation.search
+      || currentLocation.hash !== nextLocation.hash)
+  ), [notasSujo]);
+  const bloqueador = useBlocker(podeBloquearNavegacao);
 
-  if (caminhoAtual === '/confirmar-mentor') {
-    return <ConfirmarMentor />;
-  }
+  useEffect(() => {
+    if (bloqueador.state !== 'blocked') return;
 
-  if (caminhoAtual === '/cadastro-mentor') {
-    return <CadastroMentor />;
-  }
-
-  if (caminhoAtual === '/login-mentor') {
-    return <LoginMentor onLoginSucesso={() => { window.location.pathname = '/painel-mentor'; }} />;
-  }
-
-  if (caminhoAtual === '/painel-mentor' || caminhoAtual === '/painelMentoria') {
-    if (!tokenEstaValido(sessionStorage.getItem('token'))) {
-      return <LoginMentor onLoginSucesso={() => { window.location.pathname = '/painel-mentor'; }} />;
-    }
-    return <PainelMentor onLogout={fazerLogout} />;
-  }
-
-  if (caminhoAtual === '/planos') {
-    if (!tokenEstaValido(sessionStorage.getItem('token'))) {
-      window.location.replace('/#planos');
-      return <LandingPage onEntrar={() => setMostrarAutenticacao(true)} />;
-    }
-  }
-
-  if (caminhoAtual === '/login' || caminhoAtual === '/cadastro') {
-    return (
-      <Autenticacao
-        telaInicial={caminhoAtual === '/cadastro' ? 'register' : 'login'}
-        onLoginSuccess={() => {
-          window.location.href = '/';
-        }}
-      />
-    );
-  }
-
-  if (!mostrarPainel && !mostrarAutenticacao && !authLink) {
-    return <LandingPage onEntrar={() => setMostrarAutenticacao(true)} />;
-  }
-
-  if (mostrarAutenticacao || authLink) {
-    return (
-      <Autenticacao
-        initialVerificationToken={authLink?.verificationToken}
-        initialResetToken={authLink?.resetToken}
-        onAuthLinkHandled={finalizarLinkAutenticacao}
-        onLoginSuccess={() => {
-          setMostrarAutenticacao(false);
-          setAuthLink(null);
-          setMostrarPainel(true);
-          recarregarObjetivos();
-        }}
-      />
-    );
-  }
-
-  function navegar(destino, opcoes = {}) {
-    const rolagem = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
-    if (notasSujo) {
-      const confirmar = window.confirm('Há alterações não salvas na nota. Deseja descartá-las?');
-      if (!confirmar) return;
+    if (window.confirm('Há alterações não salvas na nota. Deseja descartá-las?')) {
       descarteNotaRef.current();
-      setNotasSujo(false);
+      bloqueador.proceed();
+    } else {
+      bloqueador.reset();
     }
+  }, [bloqueador]);
 
-    setPaginaAtiva(destino);
-
-    if (destino === 'Planos') {
-      window.history.replaceState(null, '', '/planos');
-      window.scrollTo({ top: 0, behavior: rolagem });
-      return;
-    }
-
-    if (window.location.pathname === '/planos') {
-      window.history.replaceState(null, '', '/');
-    }
-
-    if (destino === 'Ilhas') {
-      setObjetivoSelecionado(opcoes.objetivoId ?? null);
-      setEtapaSelecionadaInicial(opcoes.etapaId ?? null);
-      setTarefaFocoId(opcoes.tarefaId ?? null);
-      setAbrirModalObjetivo(opcoes.abrirModal ?? false);
-      setAbrirModalIa(opcoes.abrirModalIa ?? false);
-      return;
-    }
-
-    if (destino === 'Calendário' || destino === 'Mentoria' || destino === 'Configurações' || destino === 'Objetivos') {
-      return;
-    }
-
-    if (destino === 'Anotações') {
-      const etapaId = opcoes.etapaId ?? null;
-      const objetivoId = etapaId == null ? opcoes.objetivoId ?? null : null;
-      setContextoNotas({ objetivoId, etapaId, notaId: opcoes.notaId ?? null });
-      return;
-    }
-
-    const secoes = {
-      Início: 'inicio',
-      Objetivos: 'objetivos',
-      Anotações: 'anotacoes',
-      Calendário: 'calendario',
-      Mentoria: 'mentoria',
-      Planos: 'inicio',
+  useEffect(() => {
+    if (!notasSujo) return undefined;
+    const avisarAntesDeFechar = (event) => {
+      event.preventDefault();
+      event.returnValue = '';
     };
+    window.addEventListener('beforeunload', avisarAntesDeFechar);
+    return () => window.removeEventListener('beforeunload', avisarAntesDeFechar);
+  }, [notasSujo]);
 
-    window.requestAnimationFrame(() => {
-      const secao = document.getElementById(secoes[destino]);
+  const navegar = useCallback((destino, opcoes = {}) => {
+    const url = criarUrlDaPagina(destino, opcoes);
+    navigate(url);
 
-      if (destino === 'Início') {
-        window.scrollTo({ top: 0, behavior: rolagem });
-      } else {
-        secao?.scrollIntoView({ behavior: rolagem, block: 'start' });
-      }
-    });
-  }
+    if (destino === 'Início' || destino === 'Planos') {
+      const rolagem = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+      window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: rolagem }));
+    }
+  }, [navigate]);
+
+  const propriedadesIlhas = {
+    onNavegar: navegar,
+    onLogout: sairPainel,
+    objetivoSelecionado,
+    etapaSelecionadaInicial,
+    tarefaFocoId,
+    abaSelecionadaInicial: contextoRota?.aba,
+    onLimparFocoTarefa: () => {
+      navigate(criarUrlDaPagina('Ilhas', { objetivoId: objetivoSelecionado }), { replace: true });
+    },
+    abrirModalObjetivo,
+    abrirModalIa,
+    objetivos: dadosDashboard.objetivos,
+    onAdicionarObjetivo: dadosDashboard.adicionarObjetivo,
+    onGerarObjetivoIa: dadosDashboard.gerarObjetivoIa,
+    onRemoverObjetivo: dadosDashboard.removerObjetivo,
+    onAdicionarEtapa: dadosDashboard.adicionarEtapa,
+    onAdicionarTarefa: dadosDashboard.adicionarTarefa,
+    onAtualizarPrazoTarefa: dadosDashboard.atualizarPrazoTarefa,
+    onAlternarTarefa: dadosDashboard.alternarTarefa,
+    onRemoverTarefa: dadosDashboard.removerTarefa,
+    onAtualizarTarefa: dadosDashboard.atualizarTarefa,
+    onAtualizarIlha: dadosDashboard.atualizarIlha,
+    onRemoverIlha: dadosDashboard.removerIlha,
+    onAtualizarPosicaoIlha: dadosDashboard.atualizarPosicaoIlha,
+    onCriarConexao: dadosDashboard.criarConexao,
+    onRemoverConexao: dadosDashboard.removerConexao,
+    onConcluirTopico: dadosDashboard.concluirTopico,
+    onCriarTopico: dadosDashboard.criarTopico,
+    onAtualizarTopico: dadosDashboard.atualizarTopico,
+    onRemoverTopico: dadosDashboard.removerTopico,
+    onSalvarConteudo: dadosDashboard.salvarConteudo,
+    onCarregarMapa: dadosDashboard.carregarMapa,
+    onCarregarIlha: dadosDashboard.carregarIlha,
+    carregando: dadosDashboard.carregando,
+    erro: dadosDashboard.erro,
+  };
 
   function sairPainel() {
     if (notasSujo) {
@@ -265,10 +262,25 @@ function App() {
     fazerLogout();
   }
 
+  const parametrosUrl = new URLSearchParams(location.search);
+  const estaNaPaginaInicial = caminhoAtual === '/' || caminhoAtual === '/planos';
+  const telaInicial = authLink || mostrarAutenticacao
+    ? (
+      <Autenticacao
+        initialVerificationToken={authLink?.verificationToken}
+        initialResetToken={authLink?.resetToken}
+        onAuthLinkHandled={finalizarLinkAutenticacao}
+        onLoginSuccess={concluirLogin}
+      />
+    )
+    : !mostrarPainel
+      ? <LandingPage onEntrar={() => setMostrarAutenticacao(true)} />
+      : null;
+
   return (
     <>
-      {/* hidden mantém o estado local do painel ao alternar entre as telas. */}
-      <div hidden={paginaAtiva === 'Ilhas' || paginaAtiva === 'Calendário' || paginaAtiva === 'Mentoria' || paginaAtiva === 'Anotações' || paginaAtiva === 'Configurações' || paginaAtiva === 'Objetivos'}>
+      {/* O painel fica montado ao trocar de rota para preservar filtros e estado local. */}
+      <div hidden={!mostrarPainel || !estaNaPaginaInicial || mostrarAutenticacao || Boolean(authLink)}>
         <Painel
           objetivos={dadosDashboard.objetivos}
           tarefas={dadosDashboard.tarefas}
@@ -282,94 +294,101 @@ function App() {
         />
       </div>
 
-      {paginaAtiva === 'Ilhas' && (
-        <Ilhas
-          onNavegar={navegar}
-          onLogout={sairPainel}
-          objetivoSelecionado={objetivoSelecionado}
-          etapaSelecionadaInicial={etapaSelecionadaInicial}
-          tarefaFocoId={tarefaFocoId}
-          onLimparFocoTarefa={() => {
-            setEtapaSelecionadaInicial(null);
-            setTarefaFocoId(null);
-          }}
-          abrirModalObjetivo={abrirModalObjetivo}
-          abrirModalIa={abrirModalIa}
-          objetivos={dadosDashboard.objetivos}
-          onAdicionarObjetivo={dadosDashboard.adicionarObjetivo}
-          onGerarObjetivoIa={dadosDashboard.gerarObjetivoIa}
-          onRemoverObjetivo={dadosDashboard.removerObjetivo}
-          onAdicionarEtapa={dadosDashboard.adicionarEtapa}
-          onAdicionarTarefa={dadosDashboard.adicionarTarefa}
-          onAtualizarPrazoTarefa={dadosDashboard.atualizarPrazoTarefa}
-          onAlternarTarefa={dadosDashboard.alternarTarefa}
-          onRemoverTarefa={dadosDashboard.removerTarefa}
-          onAtualizarTarefa={dadosDashboard.atualizarTarefa}
-          onAtualizarIlha={dadosDashboard.atualizarIlha}
-          onRemoverIlha={dadosDashboard.removerIlha}
-          onAtualizarPosicaoIlha={dadosDashboard.atualizarPosicaoIlha}
-          onCriarConexao={dadosDashboard.criarConexao}
-          onRemoverConexao={dadosDashboard.removerConexao}
-          onConcluirTopico={dadosDashboard.concluirTopico}
-          onCriarTopico={dadosDashboard.criarTopico}
-          onAtualizarTopico={dadosDashboard.atualizarTopico}
-          onRemoverTopico={dadosDashboard.removerTopico}
-          onSalvarConteudo={dadosDashboard.salvarConteudo}
-          onCarregarMapa={dadosDashboard.carregarMapa}
-          onCarregarIlha={dadosDashboard.carregarIlha}
-          carregando={dadosDashboard.carregando}
-          erro={dadosDashboard.erro}
+      <Routes>
+        <Route path="/" element={telaInicial} />
+        <Route path="/inicio" element={<Navigate to="/" replace />} />
+        <Route
+          path="/login"
+          element={<Autenticacao key="login" telaInicial="login" onLoginSuccess={concluirLogin} />}
         />
-      )}
+        <Route
+          path="/cadastro"
+          element={<Autenticacao key="cadastro" telaInicial="register" onLoginSuccess={concluirLogin} />}
+        />
+        <Route
+          path="/confirmar-email"
+          element={(
+            <Autenticacao
+              initialVerificationToken={parametrosUrl.get('verify') ?? parametrosUrl.get('token')}
+              onAuthLinkHandled={finalizarLinkAutenticacao}
+              onLoginSuccess={concluirLogin}
+            />
+          )}
+        />
+        <Route
+          path="/redefinir-senha"
+          element={(
+            <Autenticacao
+              initialResetToken={parametrosUrl.get('reset') ?? parametrosUrl.get('token')}
+              onAuthLinkHandled={finalizarLinkAutenticacao}
+              onLoginSuccess={concluirLogin}
+            />
+          )}
+        />
+        <Route path="/cadastro-mentor" element={<CadastroMentor />} />
+        <Route
+          path="/login-mentor"
+          element={<LoginMentor onLoginSucesso={() => navigate('/painel-mentor', { replace: true })} />}
+        />
+        <Route path="/confirmar-mentor" element={<ConfirmarMentor />} />
+        <Route path="/painelMentoria" element={<Navigate to="/painel-mentor" replace />} />
+        <Route path="/ilhas/*" element={<RedirecionarIlhasLegadas />} />
+        <Route path="/objetivos" element={<Navigate to="/evolucao" replace />} />
+        <Route
+          path="/planos"
+          element={tokenEstaValido(sessionStorage.getItem('token')) ? null : <Navigate to="/#planos" replace />}
+        />
 
-      {paginaAtiva === 'Calendário' && (
-        <CalendarioWorkspace
-          tarefas={dadosDashboard.tarefas}
-          onNavegar={navegar}
-          onLogout={sairPainel}
-          onAlternarTarefa={dadosDashboard.alternarTarefa}
-        />
-      )}
-
-      {paginaAtiva === 'Mentoria' && (
-        <MentoriaWorkspace
-          onNavegar={navegar}
-          onLogout={sairPainel}
-          objetivos={dadosDashboard.objetivos}
-          tarefas={dadosDashboard.tarefas}
-        />
-      )}
-
-      {paginaAtiva === 'Anotações' && (
-        <AnotacoesWorkspace
-          key={JSON.stringify(contextoNotas)}
-          objetivos={dadosDashboard.objetivos}
-          contexto={contextoNotas}
-          onNavegar={navegar}
-          onLogout={sairPainel}
-          onNotasRascunhoSujo={atualizarEstadoRascunhoNota}
-          onRegistrarDescarteNota={registrarDescarteNota}
-          onCarregarIlha={dadosDashboard.carregarIlha}
-          onSalvarConteudo={dadosDashboard.salvarConteudo}
-        />
-      )}
-
-      {paginaAtiva === 'Configurações' && (
-        <ConfiguracoesWorkspace
-          onNavegar={navegar}
-          onLogout={sairPainel}
-          objetivos={dadosDashboard.objetivos}
-        />
-      )}
-
-      {paginaAtiva === 'Objetivos' && (
-        <EvolucaoWorkspace
-          onNavegar={navegar}
-          onLogout={sairPainel}
-          objetivos={dadosDashboard.objetivos}
-          tarefas={dadosDashboard.tarefas}
-        />
-      )}
+        <Route element={<RotaAutenticada />}>
+          <Route path="/mapas/*" element={<Ilhas {...propriedadesIlhas} />} />
+          <Route path="/calendario" element={(
+            <CalendarioWorkspace
+              tarefas={dadosDashboard.tarefas}
+              onNavegar={navegar}
+              onLogout={sairPainel}
+              onAlternarTarefa={dadosDashboard.alternarTarefa}
+            />
+          )} />
+          <Route path="/mentoria" element={(
+            <MentoriaWorkspace
+              onNavegar={navegar}
+              onLogout={sairPainel}
+              objetivos={dadosDashboard.objetivos}
+              tarefas={dadosDashboard.tarefas}
+            />
+          )} />
+          <Route path="/anotacoes/*" element={(
+            <AnotacoesWorkspace
+              key={JSON.stringify(contextoNotas)}
+              objetivos={dadosDashboard.objetivos}
+              contexto={contextoNotas}
+              onNavegar={navegar}
+              onLogout={sairPainel}
+              onNotasRascunhoSujo={atualizarEstadoRascunhoNota}
+              onRegistrarDescarteNota={registrarDescarteNota}
+              onCarregarIlha={dadosDashboard.carregarIlha}
+              onSalvarConteudo={dadosDashboard.salvarConteudo}
+            />
+          )} />
+          <Route path="/configuracoes" element={(
+            <ConfiguracoesWorkspace
+              onNavegar={navegar}
+              onLogout={sairPainel}
+              objetivos={dadosDashboard.objetivos}
+            />
+          )} />
+          <Route path="/evolucao" element={(
+            <EvolucaoWorkspace
+              onNavegar={navegar}
+              onLogout={sairPainel}
+              objetivos={dadosDashboard.objetivos}
+              tarefas={dadosDashboard.tarefas}
+            />
+          )} />
+        </Route>
+        <Route path="/painel-mentor" element={<RotaMentor />} />
+        <Route path="*" element={<PaginaNaoEncontrada />} />
+      </Routes>
     </>
   );
 }

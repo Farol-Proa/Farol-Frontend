@@ -720,6 +720,7 @@ function TarefaEtapa({ tarefa, onUpdateDeadline, onToggle, onDelete, onEdit, onE
 function DetalhesEtapa({
   etapa,
   tarefaFocoId,
+  abaInicial,
   onAddTask,
   onUpdateTaskDeadline,
   onToggleTask,
@@ -734,7 +735,10 @@ function DetalhesEtapa({
   onOpenNotes,
   onClose,
 }) {
-  const [abaAtiva, setAbaAtiva] = useState('tarefas');
+  const abasDisponiveis = ['tarefas', 'conteudo', 'topicos', 'quiz'];
+  const [abaAtiva, setAbaAtiva] = useState(
+    abasDisponiveis.includes(abaInicial) ? abaInicial : 'tarefas',
+  );
   const [titulo, setTitulo] = useState('');
   const [prazo, setPrazo] = useState('');
   const [obrigatoria, setObrigatoria] = useState(true);
@@ -1269,6 +1273,7 @@ function Ilhas({
   objetivoSelecionado,
   etapaSelecionadaInicial,
   tarefaFocoId,
+  abaSelecionadaInicial,
   onLimparFocoTarefa,
   abrirModalObjetivo,
   abrirModalIa,
@@ -1465,8 +1470,10 @@ function Ilhas({
       </main>
       {etapaSelecionada && (
         <DetalhesEtapa
+          key={etapaSelecionada.id}
           etapa={etapaSelecionada}
           tarefaFocoId={tarefaDestacadaId}
+          abaInicial={abaSelecionadaInicial}
           onAddTask={onAdicionarTarefa}
           onUpdateTaskDeadline={onAtualizarPrazoTarefa}
           onToggleTask={onAlternarTarefa}

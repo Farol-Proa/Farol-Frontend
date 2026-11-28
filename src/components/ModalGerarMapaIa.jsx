@@ -1,4 +1,6 @@
-import { useState, useEffect, useRef } from 'react';
+import { createElement, useState, useEffect, useRef } from 'react';
+import { mensagemErroGeracaoMapa } from './erroGeracaoMapa.js';
+import { criarEstadoInicialFormularioIa } from './formularioMapaIa.js';
 import './ModalGerarMapaIa.css';
 
 const MENSAGENS_CARREGAMENTO = [
@@ -10,29 +12,30 @@ const MENSAGENS_CARREGAMENTO = [
 ];
 
 export default function ModalGerarMapaIa({ aberto, onFechar, onGerar }) {
-  const [titulo, setTitulo] = useState('');
-  const [nivelConhecimento, setNivelConhecimento] = useState('INICIANTE');
-  const [conhecimentosPrevios, setConhecimentosPrevios] = useState('');
-  const [disponibilidadeSemanalHoras, setDisponibilidadeSemanalHoras] = useState(10);
-  const [prazoSemanas, setPrazoSemanas] = useState(8);
-  const [preferencias, setPreferencias] = useState('');
+  if (!aberto) return null;
 
+  // O estado do formulário fica no filho montado ao abrir e descartado ao fechar.
+  return createElement(ConteudoModalGerarMapaIa, { onFechar, onGerar });
+}
+
+function ConteudoModalGerarMapaIa({ onFechar, onGerar }) {
+  const valoresIniciais = criarEstadoInicialFormularioIa();
+  const [titulo, setTitulo] = useState(valoresIniciais.titulo);
+  const [nivelConhecimento, setNivelConhecimento] = useState(valoresIniciais.nivelConhecimento);
+  const [conhecimentosPrevios, setConhecimentosPrevios] = useState(valoresIniciais.conhecimentosPrevios);
+  const [disponibilidadeSemanalHoras, setDisponibilidadeSemanalHoras] = useState(valoresIniciais.disponibilidadeSemanalHoras);
+  const [prazoSemanas, setPrazoSemanas] = useState(valoresIniciais.prazoSemanas);
+  const [preferencias, setPreferencias] = useState(valoresIniciais.preferencias);
+  const [gerarQuizzes, setGerarQuizzes] = useState(false);
   const [gerando, setGerando] = useState(false);
   const [indiceMensagem, setIndiceMensagem] = useState(0);
   const [erro, setErro] = useState('');
   const inputRef = useRef(null);
 
   useEffect(() => {
-    if (aberto) {
-      setTitulo('');
-      setConhecimentosPrevios('');
-      setPreferencias('');
-      setErro('');
-      setGerando(false);
-      setIndiceMensagem(0);
-      setTimeout(() => inputRef.current?.focus(), 50);
-    }
-  }, [aberto]);
+    const timeout = setTimeout(() => inputRef.current?.focus(), 50);
+    return () => clearTimeout(timeout);
+  }, []);
 
   useEffect(() => {
     if (!gerando) return;
@@ -41,8 +44,6 @@ export default function ModalGerarMapaIa({ aberto, onFechar, onGerar }) {
     }, 2800);
     return () => clearInterval(intervalo);
   }, [gerando]);
-
-  if (!aberto) return null;
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -62,10 +63,11 @@ export default function ModalGerarMapaIa({ aberto, onFechar, onGerar }) {
         disponibilidadeSemanalHoras: Number(disponibilidadeSemanalHoras) || 10,
         prazoSemanas: Number(prazoSemanas) || 8,
         preferencias: preferencias.trim() || null,
+        gerarQuizzes,
       });
       onFechar();
     } catch (err) {
-      setErro(err.message || 'Não foi possível gerar o mapa com inteligência artificial. Tente novamente.');
+      setErro(mensagemErroGeracaoMapa(err));
       setGerando(false);
     }
   }
@@ -213,6 +215,22 @@ export default function ModalGerarMapaIa({ aberto, onFechar, onGerar }) {
                 onChange={(e) => setPreferencias(e.target.value)}
                 maxLength={300}
               />
+            </div>
+
+            <div className="campo-form campo-form-opcao">
+              <label htmlFor="ia-gerar-quizzes">
+                <input
+                  id="ia-gerar-quizzes"
+                  type="checkbox"
+                  checked={gerarQuizzes}
+                  onChange={(e) => setGerarQuizzes(e.target.checked)}
+                  aria-describedby="ia-gerar-quizzes-ajuda"
+                />
+                Incluir quizzes para conferir o aprendizado
+              </label>
+              <p id="ia-gerar-quizzes-ajuda">
+                Quando ativada, a IA escolhe apenas as ilhas em que um quiz for pedagogicamente útil.
+              </p>
             </div>
 
             <footer className="modal-ia-acoes">

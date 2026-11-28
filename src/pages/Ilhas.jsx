@@ -4,6 +4,7 @@ import Sidebar from '../components/Sidebar';
 import RoadmapCanvas from './Ilhas/RoadmapCanvas';
 import EditorBlocosVisual from './Ilhas/EditorBlocosVisual';
 import ModalGerarMapaIa from '../components/ModalGerarMapaIa';
+import QuizDaEtapa from '../components/QuizDaEtapa';
 import { percentualProgressoObjetivo } from '../dashboard/objectiveTree';
 import { normalizarConteudoIlha } from '../dashboard/conteudoIlha';
 import {
@@ -1094,6 +1095,20 @@ function DetalhesEtapa({
               {topicosConcluidos}/{topicos.length}
             </span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => setAbaAtiva('quiz')}
+            aria-pressed={abaAtiva === 'quiz'}
+            className={`flex items-center gap-2 border-b-2 py-3 px-3 text-xs font-semibold transition ${
+              abaAtiva === 'quiz'
+                ? 'border-[#F5D547] text-[#F5D547]'
+                : 'border-transparent text-slate-400 hover:text-white'
+            }`}
+          >
+            <Icon name="check" size={14} />
+            <span>Quiz</span>
+          </button>
         </div>
 
         {/* Corpo Scrollável da Aba Ativa */}
@@ -1364,6 +1379,8 @@ function DetalhesEtapa({
               </form>
             </div>
           )}
+
+          <QuizDaEtapa etapaId={etapa.id} ativo={abaAtiva === 'quiz'} />
         </div>
       </aside>
     </>

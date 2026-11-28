@@ -31,6 +31,10 @@ export function criarServicoMapas(request = requisicaoAPI) {
     concluirTarefa: (id, concluida) => request(`/tarefas/${id}/conclusao`, json('PATCH', { concluida })),
     atualizarPrazo: (id, prazo) => request(`/tarefas/${id}/prazo`, json('PATCH', { prazo: prazo || null })),
     removerTarefa: (id) => request(`/tarefas/${id}`, { method: 'DELETE' }),
+    listarQuizzes: (etapaId) => request(`/etapas/${etapaId}/quizzes`),
+    quiz: (id) => request(`/quizzes/${id}`),
+    enviarTentativaQuiz: (id, respostas) => request(`/quizzes/${id}/tentativas`, json('POST', { respostas })),
+    listarTentativasQuiz: (id) => request(`/quizzes/${id}/tentativas`),
   };
 }
 

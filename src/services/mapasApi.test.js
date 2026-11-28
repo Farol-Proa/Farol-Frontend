@@ -20,7 +20,7 @@ test('consulta árvore e detalhes do mapa pelas rotas documentadas', async () =>
 
 test('gerarComIa envia POST para /objetivos/gerar com o payload fornecido', async () => {
   const { chamadas, service } = criarRequestFake();
-  const dados = { titulo: 'Aprender Java', nivelConhecimento: 'INICIANTE', prazoSemanas: 8 };
+  const dados = { titulo: 'Aprender Java', nivelConhecimento: 'INICIANTE', prazoSemanas: 8, gerarQuizzes: false };
   await service.gerarComIa(dados);
   assert.equal(chamadas.length, 1);
   assert.equal(chamadas[0].path, '/objetivos/gerar');
@@ -81,4 +81,21 @@ test('usa os verbos e rotas documentados para CRUD de mapas, ilhas, tópicos e t
     ['DELETE', '/etapas/21/topicos/5'], ['GET', '/etapas/21/tarefas'], ['POST', '/etapas/21/tarefas'],
     ['PUT', '/tarefas/9'], ['PATCH', '/tarefas/9/prazo'], ['DELETE', '/tarefas/9'],
   ]);
+});
+
+test('consulta quizzes e tentativas e envia respostas no contrato documentado', async () => {
+  const { chamadas, service } = criarRequestFake();
+  const respostas = [{ perguntaId: 4, alternativaId: 9 }];
+  await service.listarQuizzes(21);
+  await service.quiz(31);
+  await service.enviarTentativaQuiz(31, respostas);
+  await service.listarTentativasQuiz(31);
+
+  assert.deepEqual(chamadas.map(({ path, options }) => [options?.method ?? 'GET', path]), [
+    ['GET', '/etapas/21/quizzes'],
+    ['GET', '/quizzes/31'],
+    ['POST', '/quizzes/31/tentativas'],
+    ['GET', '/quizzes/31/tentativas'],
+  ]);
+  assert.deepEqual(JSON.parse(chamadas[2].options.body), { respostas });
 });

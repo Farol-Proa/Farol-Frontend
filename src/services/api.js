@@ -29,21 +29,37 @@ export async function requisicaoAPI(endpoint, opcoes = {}) {
   if (!resposta.ok) {
     const textoErro = await resposta.text();
     let mensagem = textoErro;
+    let codigo;
 
     try {
       const dadosErro = JSON.parse(textoErro);
-      mensagem = dadosErro.erro || dadosErro.detail || dadosErro.message || dadosErro.mensagem || textoErro;
+      if (dadosErro && typeof dadosErro === 'object' && !Array.isArray(dadosErro)) {
+        codigo = dadosErro.codigo ?? dadosErro.code;
+        const mensagemEstruturada = dadosErro.erro || dadosErro.detail || dadosErro.message || dadosErro.mensagem;
+        const campos = Object.keys(dadosErro);
+        const corpoSpringGenerico = campos.length > 0 && campos.every((campo) =>
+          ['timestamp', 'status', 'error', 'path'].includes(campo),
+        );
+
+        // O corpo padrão do Spring não traz orientação útil para a pessoa usuária.
+        mensagem = mensagemEstruturada || (corpoSpringGenerico ? '' : textoErro);
+      }
     } catch {
       // Algumas respostas de erro não usam JSON.
     }
 
-    if (resposta.status === 401 && token && !rotaPublica) {
+    const erroDeAutenticacao = resposta.status === 401 && token && !rotaPublica;
+    if (erroDeAutenticacao) {
       window.dispatchEvent(new CustomEvent('farol:auth-expired'));
-      throw new Error('Sua sessão expirou. Entre novamente para continuar.');
     }
 
-    const erro = new Error(mensagem || 'Erro ao comunicar com o servidor.');
+    const erro = new Error(
+      erroDeAutenticacao
+        ? 'Sua sessão expirou. Entre novamente para continuar.'
+        : mensagem || 'Erro ao comunicar com o servidor.',
+    );
     erro.status = resposta.status;
+    if (codigo !== undefined && codigo !== null) erro.code = codigo;
     throw erro;
   }
 

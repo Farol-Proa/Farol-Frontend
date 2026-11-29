@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import '@blocknote/core/fonts/inter.css';
 import { pt } from '@blocknote/core/locales';
 import { useCreateBlockNote, useEditorState } from '@blocknote/react';
@@ -8,12 +9,15 @@ function blocosSelecionados(editor) {
   return editor.getSelection()?.blocks ?? [editor.getTextCursorPosition().block];
 }
 
-export default function BlockNoteEditor({ initialContent, onDocumentChange, readOnly = false }) {
+export default function BlockNoteEditor({ initialContent, onDocumentChange, readOnly = false, autoFocus = false }) {
   // O documento inicial só é lido na montagem. O pai usa a identidade da nota como key.
   const editor = useCreateBlockNote({
-    dictionary: pt,
+    dictionary: { ...pt, placeholders: { ...pt.placeholders, default: '' } },
     initialContent: initialContent?.length ? initialContent : undefined,
   });
+  useEffect(() => {
+    if (autoFocus) editor.focus();
+  }, [autoFocus, editor]);
   const formato = useEditorState({
     editor,
     selector: ({ editor: atual }) => {
@@ -51,14 +55,17 @@ export default function BlockNoteEditor({ initialContent, onDocumentChange, read
           <option value="h3">Título 3</option>
         </select>
         {[['bulletListItem', 'Lista com marcadores'], ['numberedListItem', 'Lista numerada'], ['checkListItem', 'Lista de verificação']].map(([tipo, nome]) => (
-          <button key={tipo} type="button" aria-pressed={formato === tipo}
+          <button key={tipo} type="button" aria-label={nome} title={nome} aria-pressed={formato === tipo}
             onMouseDown={(evento) => evento.preventDefault()}
             onClick={() => aplicar(formato === tipo ? 'paragraph' : tipo)}>
-            {nome}
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M10 6h11M10 12h11M10 18h11" />
+              {tipo === 'bulletListItem' ? <><circle cx="4" cy="6" r="1" /><circle cx="4" cy="12" r="1" /><circle cx="4" cy="18" r="1" /></> : tipo === 'checkListItem' ? <><path d="m2 6 1 1 3-3M2 12l1 1 3-3M2 18l1 1 3-3" /></> : <><path d="M3 4h1v4M2.5 8h3M2.5 11c0-1 3-1 3 0s-3 2-3 3h3M2.5 17h3l-2 1 2 1h-3" /></>}
+            </svg>
           </button>
         ))}
       </fieldset>
-      <BlockNoteView editor={editor} editable={!readOnly} theme="dark"
+      <BlockNoteView editor={editor} editable={!readOnly} theme="dark" sideMenu={false}
         onChange={(atual) => onDocumentChange?.(atual.document)} />
     </div>
   );

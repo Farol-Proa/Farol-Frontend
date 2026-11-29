@@ -3,7 +3,6 @@ import Sidebar from '../components/Sidebar';
 import Icon from '../components/Icon';
 import DialogoMare from '../components/DialogoMare';
 import BlockNoteEditor from '../components/Editor/BlockNoteEditor';
-import PainelGuiaEstudo from './Anotacoes/PainelGuiaEstudo';
 import { notasAPI } from '../dashboard/notasApi';
 import {
   dadosAtualizacaoNota,
@@ -55,10 +54,11 @@ export default function AnotacoesWorkspace({
     if (contexto?.objetivoId != null) return `mapa:${contexto.objetivoId}`;
     return 'todas';
   });
-  const [guiaAberto, setGuiaAberto] = useState(() => window.matchMedia('(min-width: 1320px)').matches);
   const [visaoMobile, setVisaoMobile] = useState(contexto?.notaId || contexto?.etapaId ? 'editor' : 'lista'); // 'lista' | 'editor' | 'guia'
   const [notaParaExcluir, setNotaParaExcluir] = useState(null);
-  const seletorVinculoRef = useRef(null);
+  const [criandoNota, setCriandoNota] = useState(false);
+  const [tituloNovaNota, setTituloNovaNota] = useState('');
+  const [vinculoNovaNota, setVinculoNovaNota] = useState('independente');
   const botaoNovaRef = useRef(null);
   const notaRotaId = contexto?.notaId ?? null;
   const etapaRotaId = contexto?.etapaId ?? null;
@@ -135,17 +135,20 @@ export default function AnotacoesWorkspace({
 
   function handleCriarNota() {
     if (!confirmarDescarte()) return;
+    setTituloNovaNota('');
+    setVinculoNovaNota('independente');
+    setCriandoNota(true);
+  }
 
-    // Se estiver filtrando por ilha específica, vincula automaticamente
-    let etapaId = null;
-    let objetivoId = null;
-    if (filtroContexto.startsWith('ilha:')) {
-      etapaId = Number(filtroContexto.slice(5));
-    } else if (filtroContexto.startsWith('mapa:')) {
-      objetivoId = Number(filtroContexto.slice(5));
-    }
-
+  function confirmarCriacao(evento) {
+    evento.preventDefault();
+    const titulo = tituloNovaNota.trim();
+    if (!titulo) return;
+    const etapaId = vinculoNovaNota.startsWith('ilha:') ? Number(vinculoNovaNota.slice(5)) : null;
+    const objetivoId = vinculoNovaNota.startsWith('mapa:') ? Number(vinculoNovaNota.slice(5)) : null;
     dispatch({ tipo: 'criar-rascunho', etapaId, objetivoId });
+    dispatch({ tipo: 'editar-titulo', titulo });
+    setCriandoNota(false);
     setVisaoMobile('editor');
   }
 
@@ -232,11 +235,6 @@ export default function AnotacoesWorkspace({
     return lista;
   }, [estado.notas, filtroContexto, termoBusca]);
 
-  // Identificar Ilha e Mapa vinculados à nota em edição
-  const { ilha: ilhaVinculada, mapa: mapaVinculado } = useMemo(() => {
-    return encontrarIlhaEMapa(objetivos, estado.etapaId);
-  }, [objetivos, estado.etapaId]);
-
   const notaSelecionada = estado.notas.find((n) => n.id === estado.idSelecionado);
   const temNotaAtiva = estado.notaNova || notaSelecionada != null;
   const chaveEditor = estado.notaNova ? `nova-${estado.chaveEditorNovo}` : `nota-${estado.idSelecionado}`;
@@ -287,24 +285,7 @@ export default function AnotacoesWorkspace({
 
           {/* Estatísticas e Ações de Topo */}
           <div className="flex items-center gap-2">
-            {/* Alternador de painel do Guia no desktop */}
-            <button
-              type="button"
-              onClick={() => setGuiaAberto((prev) => !prev)}
-              aria-expanded={guiaAberto}
-              className={`anotacoes-toggle-guia hidden md:inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
-                guiaAberto
-                  ? 'border-sky-500/40 bg-sky-500/10 text-sky-300 hover:bg-sky-500/20'
-                  : 'border-[#26395C] bg-[#0A1128] text-slate-300 hover:bg-[#102040]'
-              }`}
-              title={guiaAberto ? 'Recolher Guia da Ilha' : 'Exibir Guia da Ilha'}
-            >
-              <Icon name="bookOpen" size={14} />
-              <span>{guiaAberto ? 'Ocultar Guia' : 'Ver Guia da Ilha'}</span>
-              {ilhaVinculada && <span className="anotacoes-ponto-ilha" />}
-            </button>
-
-            {/* Botão de Criação de Nota */}
+{/* Botão de Criação de Nota */}
             <button
               type="button"
               onClick={handleCriarNota}
@@ -312,9 +293,9 @@ export default function AnotacoesWorkspace({
               disabled={estado.salvando || estado.carregando}
               className="anotacoes-botao-nova"
               title="Criar nova anotação"
+              aria-label="Criar nova anotação"
             >
-              <Icon name="edit" size={14} />
-              <span>Nova anotação</span>
+              <Icon name="plus" size={24} />
             </button>
           </div>
         </header>
@@ -339,20 +320,10 @@ export default function AnotacoesWorkspace({
             <Icon name="edit" size={14} />
             <span>Editor</span>
           </button>
-          <button
-            type="button"
-            onClick={() => { setGuiaAberto(true); setVisaoMobile('guia'); }}
-            aria-pressed={visaoMobile === 'guia'}
-            className={`anotacoes-mobile-nav-btn ${visaoMobile === 'guia' ? 'ativo' : ''}`}
-          >
-            <Icon name="bookOpen" size={14} />
-            <span>Guia da Ilha</span>
-            {ilhaVinculada && <span className="anotacoes-ponto-ilha" />}
-          </button>
-        </div>
+</div>
 
         {/* Corpo do Workspace: Grid de 3 Colunas */}
-        <div className="anotacoes-grid-container" data-guia-aberto={guiaAberto}>
+        <div className="anotacoes-grid-container">
           {/* COLUNA 1: LISTA DE ANOTAÇÕES (SIDEBAR INTERNA)           */}
           <aside className={`anotacoes-coluna-lista ${visaoMobile !== 'lista' ? 'oculto-mobile' : ''}`}>
             {/* Campo de Busca em Tempo Real */}
@@ -592,7 +563,6 @@ export default function AnotacoesWorkspace({
 
                     <select id="anotacao-vinculo"
                       disabled={estado.salvando}
-                      ref={seletorVinculoRef}
                       value={valorVinculoAtual}
                       onChange={handleAlterarVinculo}
                       className="anotacoes-vinculo-select"
@@ -633,6 +603,7 @@ export default function AnotacoesWorkspace({
                   <BlockNoteEditor
                     key={chaveEditor}
                     initialContent={estado.conteudo}
+                    autoFocus={estado.notaNova}
                     onDocumentChange={(conteudo) => dispatch({ tipo: 'editar-conteudo', conteudo })}
                     readOnly={estado.salvando}
                   />
@@ -657,21 +628,32 @@ export default function AnotacoesWorkspace({
             )}
           </main>
 
-          {/* COLUNA 3: PAINEL CONTEXTUAL DO GUIA DE CONTEÚDO DA ILHA  */}
-          <div className={`anotacoes-coluna-guia ${visaoMobile !== 'guia' ? 'oculto-mobile' : ''}`}>
-            <PainelGuiaEstudo
-              ilha={ilhaVinculada}
-              mapaNome={mapaVinculado?.nome || mapaVinculado?.titulo || ''}
-              onNavegar={onNavegar}
-              onVincularIlha={temNotaAtiva ? () => {
-                setVisaoMobile('editor');
-                requestAnimationFrame(() => seletorVinculoRef.current?.focus());
-              } : undefined}
-
-            />
-          </div>
-        </div>
+</div>
       </div>
+
+      {criandoNota && (
+        <DialogoMare className="anotacoes-dialogo" aria-labelledby="titulo-nova-nota" onFechar={() => setCriandoNota(false)}>
+          <form onSubmit={confirmarCriacao} className="anotacoes-criar-form">
+            <h2 id="titulo-nova-nota">Nova anotação</h2>
+            <label htmlFor="nova-nota-titulo">Título</label>
+            <input id="nova-nota-titulo" value={tituloNovaNota} onChange={(evento) => setTituloNovaNota(evento.target.value)} required maxLength={200} autoFocus />
+            <label htmlFor="nova-nota-vinculo">Vínculo</label>
+            <select id="nova-nota-vinculo" value={vinculoNovaNota} onChange={(evento) => setVinculoNovaNota(evento.target.value)}>
+              <option value="independente">Sem vínculo</option>
+              {objetivos.map((mapa) => (
+                <optgroup key={mapa.id} label={mapa.nome}>
+                  <option value={`mapa:${mapa.id}`}>Mapa: {mapa.nome}</option>
+                  {(mapa.etapas ?? []).map((ilha) => <option key={ilha.id} value={`ilha:${ilha.id}`}>Ilha: {ilha.texto}</option>)}
+                </optgroup>
+              ))}
+            </select>
+            <div className="anotacoes-criar-acoes">
+              <button type="button" onClick={() => setCriandoNota(false)}>Cancelar</button>
+              <button type="submit" disabled={!tituloNovaNota.trim()}>Criar anotação</button>
+            </div>
+          </form>
+        </DialogoMare>
+      )}
 
       {/* Modal de Confirmação de Exclusão */}
       {notaParaExcluir && (

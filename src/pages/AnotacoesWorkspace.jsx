@@ -60,6 +60,9 @@ export default function AnotacoesWorkspace({
   const [notaParaExcluir, setNotaParaExcluir] = useState(null);
   const seletorVinculoRef = useRef(null);
   const botaoNovaRef = useRef(null);
+  const notaRotaId = contexto?.notaId ?? null;
+  const etapaRotaId = contexto?.etapaId ?? null;
+  const objetivoRotaId = contexto?.objetivoId ?? null;
   // Carregar notas da API
   useEffect(() => {
     let cancelado = false;
@@ -71,15 +74,14 @@ export default function AnotacoesWorkspace({
         if (!cancelado) {
           dispatch({ tipo: 'carregamento-concluido', notas });
 
-          const { notaId, etapaId, objetivoId } = contexto ?? {};
-          const notaInicial = notaId != null ? notas.find((nota) => nota.id === notaId)
-            : etapaId != null ? notas.find((nota) => nota.etapaId === etapaId)
-            : objetivoId != null ? notas.find((nota) => nota.objetivoId === objetivoId)
+          const notaInicial = notaRotaId != null ? notas.find((nota) => nota.id === notaRotaId)
+            : etapaRotaId != null ? notas.find((nota) => nota.etapaId === etapaRotaId)
+            : objetivoRotaId != null ? notas.find((nota) => nota.objetivoId === objetivoRotaId)
             : notas[0];
           if (notaInicial) {
             dispatch({ tipo: 'selecionar-nota', nota: notaInicial });
-          } else if (etapaId != null || objetivoId != null) {
-            dispatch({ tipo: 'criar-rascunho', etapaId, objetivoId });
+          } else if (etapaRotaId != null || objetivoRotaId != null) {
+            dispatch({ tipo: 'criar-rascunho', etapaId: etapaRotaId, objetivoId: objetivoRotaId });
           }
         }
       })
@@ -95,7 +97,7 @@ export default function AnotacoesWorkspace({
     return () => {
       cancelado = true;
     };
-  }, [contexto]);
+  }, [notaRotaId, etapaRotaId, objetivoRotaId]);
 
   // Se a nota selecionada tiver uma ilha vinculada, carrega os detalhes atualizados da ilha
   useEffect(() => {

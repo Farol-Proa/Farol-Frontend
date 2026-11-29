@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Icon from '../../components/Icon';
-import { formatarPrazo } from '../../dashboard/taskDates';
 
 function Tarefas({ objetivos, onNavegar, tarefas, onAlternarTarefa, onRemoverTarefa }) {
   const [erro, setErro] = useState('');
+  const [tarefasPendentes, setTarefasPendentes] = useState(() => new Set());
+  const tarefasEmCurso = useRef(new Set());
 
   const [escolhendoIlha, setEscolhendoIlha] = useState(false);
   const [ilhaId, setIlhaId] = useState('');
@@ -16,12 +17,25 @@ function Tarefas({ objetivos, onNavegar, tarefas, onAlternarTarefa, onRemoverTar
     onNavegar('Ilhas', { objetivoId: ilha.objetivoId, etapaId: ilha.id });
   }
 
-  async function executarAcao(acao) {
+  async function executarAcao(tarefaId, acao) {
+    const id = String(tarefaId);
+    // O ref bloqueia cliques repetidos antes de o estado disabled ser renderizado.
+    if (tarefasEmCurso.current.has(id)) return;
+
     setErro('');
+    tarefasEmCurso.current.add(id);
+    setTarefasPendentes((atuais) => new Set(atuais).add(id));
     try {
       await acao();
     } catch (requestError) {
       setErro(requestError.message || 'Não foi possível atualizar a tarefa.');
+    } finally {
+      tarefasEmCurso.current.delete(id);
+      setTarefasPendentes((atuais) => {
+        const proximas = new Set(atuais);
+        proximas.delete(id);
+        return proximas;
+      });
     }
   }
 
@@ -70,24 +84,22 @@ function Tarefas({ objetivos, onNavegar, tarefas, onAlternarTarefa, onRemoverTar
                 <input
                   type="checkbox"
                   checked={tarefa.concluida}
-                  onChange={() => executarAcao(() => onAlternarTarefa(tarefa.id, tarefa.concluida))}
+                  disabled={tarefasPendentes.has(String(tarefa.id))}
+                  onChange={() => executarAcao(tarefa.id, () => onAlternarTarefa(tarefa.id, tarefa.concluida))}
                 />
-                <span className={tarefa.concluida ? 'tarefa-concluida' : ''}>
+                <span className={tarefa.concluida ? 'tarefa-concluida' : ''} title={tarefa.texto}>
                   {tarefa.texto}
-                  <small className="mt-1 block text-xs text-farol-muted">
-                    {tarefa.objetivoNome} · {tarefa.etapaNome}
-                    {tarefa.prazo && ` · Prazo ${formatarPrazo(tarefa.prazo)}`}
-                  </small>
                 </span>
               </label>
 
               <button
                 type="button"
                 className="remover-tarefa"
-                onClick={() => executarAcao(() => onRemoverTarefa(tarefa.id))}
+                disabled={tarefasPendentes.has(String(tarefa.id))}
+                onClick={() => executarAcao(tarefa.id, () => onRemoverTarefa(tarefa.id))}
                 aria-label={`Remover tarefa ${tarefa.texto}`}
               >
-                <span aria-hidden="true">×</span>
+                <span aria-hidden="true"><Icon name="trash" size={16} /></span>
               </button>
             </div>
           ))}

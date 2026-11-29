@@ -2,12 +2,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { mapasAPI } from '../services/mapasApi';
 import { mapearArvoreObjetivos } from './objectiveTree';
 import { normalizarConteudoIlha } from './conteudoIlha.js';
+import { atualizarConclusaoTarefa } from './atualizarConclusaoTarefa.js';
 
 export function useDadosDashboard() {
   const [objetivos, setObjetivos] = useState([]);
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState('');
   const [versaoDados, setVersaoDados] = useState(0);
+  const carregouObjetivosRef = useRef(false);
   const filasPosicao = useRef(new Map());
   const posicoesConfirmadas = useRef(new Map());
 
@@ -16,6 +18,7 @@ export function useDadosDashboard() {
   }, []);
 
   const limparObjetivos = useCallback(() => {
+    carregouObjetivosRef.current = false;
     setObjetivos([]);
     setErro('');
     setCarregando(false);
@@ -30,14 +33,18 @@ export function useDadosDashboard() {
         return;
       }
 
-      setCarregando(true);
+      // Refresh em segundo plano preserva o painel; o indicador aparece na carga inicial.
+      if (!carregouObjetivosRef.current) setCarregando(true);
       setErro('');
 
       try {
         const resposta = await mapasAPI.arvore();
         const objetivosFormatados = mapearArvoreObjetivos(resposta ?? []);
 
-        if (!cancelado) setObjetivos(objetivosFormatados);
+        if (!cancelado) {
+          carregouObjetivosRef.current = true;
+          setObjetivos(objetivosFormatados);
+        }
       } catch (erroCarregamento) {
         if (!cancelado)
           setErro(erroCarregamento.message || 'Não foi possível carregar seus objetivos.');
@@ -89,7 +96,15 @@ export function useDadosDashboard() {
   }
 
   async function alternarTarefa(id, concluida) {
-    await mapasAPI.concluirTarefa(id, !concluida);
+    const proximaConclusao = !concluida;
+    // Mostra a mudança imediatamente e reverte o estado se a requisição falhar.
+    setObjetivos((atuais) => atualizarConclusaoTarefa(atuais, id, proximaConclusao));
+    try {
+      await mapasAPI.concluirTarefa(id, proximaConclusao);
+    } catch (erroConclusao) {
+      setObjetivos((atuais) => atualizarConclusaoTarefa(atuais, id, concluida));
+      throw erroConclusao;
+    }
     recarregarObjetivos();
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('farol:intensivo-atualizado'));

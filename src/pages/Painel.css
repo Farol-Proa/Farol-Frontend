@@ -50,11 +50,60 @@
 }
 
 .painel .item-tarefa label span {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
   overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .painel .item-tarefa input[type='checkbox'] {
-  accent-color: var(--color-farol-primary);
+  display: grid;
+  width: 1.1rem;
+  height: 1.1rem;
+  flex: 0 0 1.1rem;
+  place-content: center;
+  margin: 0;
+  appearance: none;
+  border: 1px solid var(--farol-border-light);
+  border-radius: .35rem;
+  background: var(--farol-input-bg);
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.painel .item-tarefa input[type='checkbox']:hover:not(:checked) {
+  border-color: #92b6ff;
+}
+
+.painel .item-tarefa input[type='checkbox']:checked {
+  border-color: var(--farol-beacon);
+  background: var(--farol-beacon);
+}
+
+.painel .item-tarefa input[type='checkbox']::before {
+  width: .3rem;
+  height: .55rem;
+  transform: translateY(-.05rem) rotate(45deg);
+  border-right: 2px solid #14233c;
+  border-bottom: 2px solid #14233c;
+  content: '';
+  opacity: 0;
+}
+
+.painel .item-tarefa input[type='checkbox']:checked::before {
+  opacity: 1;
+}
+
+.painel .item-tarefa input[type='checkbox']:focus-visible {
+  outline: 2px solid var(--farol-focus);
+  outline-offset: 2px;
+}
+
+.painel .item-tarefa input[type='checkbox']:disabled {
+  cursor: wait;
+  opacity: .7;
 }
 
 .painel .tarefa-concluida {
@@ -63,12 +112,28 @@
 }
 
 .painel .remover-tarefa {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
   flex-shrink: 0;
-  border: none;
-  background: transparent;
-  color: var(--color-farol-danger-soft);
-  font-size: 20px;
+  place-items: center;
+  border: 1px solid var(--farol-border);
+  border-radius: .55rem;
+  background: var(--farol-surface-muted);
+  color: var(--farol-text-secondary);
   cursor: pointer;
+  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
+}
+
+.painel .remover-tarefa:hover:not(:disabled) {
+  border-color: var(--farol-danger-soft);
+  background: var(--farol-danger-subtle);
+  color: var(--farol-danger-soft);
+}
+
+.painel .remover-tarefa:disabled {
+  cursor: wait;
+  opacity: .6;
 }
 
 .painel .dia {
@@ -368,7 +433,6 @@
 .painel-tarefas-lista::-webkit-scrollbar-track { border-radius: 12px; background: var(--farol-input-bg); }
 .painel-tarefas-lista::-webkit-scrollbar-thumb { border-radius: 12px; background: #547be3; }
 .painel-tarefas-lista:focus-visible { outline: 2px solid var(--farol-focus); outline-offset: 2px; }
-.painel .remover-tarefa { width: 2rem; height: 2rem; }
 .painel-mapa, .painel-mapa-criar {
   display: flex;
   flex-direction: column;

@@ -1,10 +1,13 @@
-.painel-resumo-notas { min-width: 0; }
-.painel-resumo-notas ul { display: grid; gap: .5rem; padding: 0; list-style: none; }
+.painel-resumo-notas { min-width: 0; max-width: 100%; }
+.painel-resumo-notas ul { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: .5rem; padding: 0; list-style: none; }
+.painel-resumo-notas li { min-width: 0; max-width: 100%; }
 .painel-resumo-notas li button {
   display: flex;
   align-items: center;
   gap: .75rem;
   width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   padding: .75rem;
   border-radius: .7rem;
   background: var(--farol-surface-raised, #1b2e50);
@@ -13,7 +16,7 @@
 }
 .painel-resumo-notas li button:hover { background: var(--farol-surface-hover); }
 .painel-resumo-notas svg { flex-shrink: 0; color: #92b6ff; }
-.painel-resumo-notas li span { min-width: 0; }
+.painel-resumo-notas li span { flex: 1; min-width: 0; overflow: hidden; }
 .painel-resumo-notas strong, .painel-resumo-notas small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .painel-resumo-notas strong { font-size: .875rem; }
 .painel-resumo-notas p, .painel-resumo-notas small { color: var(--farol-text-secondary); font-size: .8rem; }

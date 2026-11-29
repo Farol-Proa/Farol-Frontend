@@ -23,13 +23,14 @@ export function criarServicoNotas(requisicao = requisicaoAPI) {
     buscar(id) {
       return requisicao(`/notas/${id}`);
     },
-    criar(dados) {
+    criar(dados, opcoes = {}) {
       return requisicao('/notas', {
         method: 'POST',
         body: JSON.stringify(corpoDaNota(dados)),
+        ...opcoes,
       });
     },
-    atualizar(id, dados) {
+    atualizar(id, dados, opcoes = {}) {
       if (!Object.hasOwn(dados, 'objetivoId') || !Object.hasOwn(dados, 'etapaId')) {
         throw new TypeError('Informe objetivoId e etapaId explicitamente ao atualizar uma nota.');
       }
@@ -39,6 +40,7 @@ export function criarServicoNotas(requisicao = requisicaoAPI) {
       return requisicao(`/notas/${id}`, {
         method: 'PUT',
         body: JSON.stringify({ ...corpo, revisao }),
+        ...opcoes,
       });
     },
     remover(id) {

@@ -104,6 +104,18 @@ export function notasReducer(estado, acao) {
       return { ...estado, carregando: false, erro: acao.mensagem };
     case 'selecionar-nota':
       return estadoDaNota(estado, acao.nota);
+    case 'restaurar-rascunho':
+      return {
+        ...estado,
+        titulo: acao.rascunho.titulo,
+        conteudo: copiarConteudo(acao.rascunho.conteudo),
+        objetivoId: acao.rascunho.objetivoId ?? null,
+        etapaId: acao.rascunho.etapaId ?? null,
+        // Preserva a revisão original para não apagar o conflito após recarregar.
+        revisao: acao.conflito ? (acao.rascunho.revisao ?? estado.revisao) : estado.revisao,
+        conflito: Boolean(acao.conflito),
+        erro: acao.conflito ? 'A nota foi alterada em outra sessão. Confira seu rascunho antes de continuar.' : '',
+      };
     case 'criar-rascunho':
       return {
         ...estado,

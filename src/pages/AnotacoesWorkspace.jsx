@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import Sidebar from '../components/Sidebar';
 import Icon from '../components/Icon';
 import DialogoMare from '../components/DialogoMare';
 import BlockNoteEditor from '../components/Editor/BlockNoteEditor';
 import { notasAPI } from '../dashboard/notasApi';
+import { lerRascunho, removerRascunho, salvarRascunho } from '../dashboard/rascunhoLocal';
 import {
   dadosAtualizacaoNota,
   estadoInicialNotas,
@@ -45,6 +46,7 @@ export default function AnotacoesWorkspace({
   onLogout = () => {},
   onNotasRascunhoSujo = () => {},
   onRegistrarDescarteNota = () => {},
+  onRegistrarSalvamentoNota = () => {},
   onCarregarIlha = async () => {},
 }) {
   const [estado, dispatch] = useReducer(notasReducer, estadoInicialNotas);
@@ -60,6 +62,18 @@ export default function AnotacoesWorkspace({
   const [tituloNovaNota, setTituloNovaNota] = useState('');
   const [vinculoNovaNota, setVinculoNovaNota] = useState('independente');
   const botaoNovaRef = useRef(null);
+  const salvamentoEmCurso = useRef(false);
+  const usuarioRascunho = useMemo(() => {
+    try {
+      const usuario = JSON.parse(sessionStorage.getItem('usuario'));
+      return usuario?.id ?? usuario?.email ?? null;
+    } catch { return null; }
+  }, []);
+  const selecionarNota = useCallback((nota) => {
+    dispatch({ tipo: 'selecionar-nota', nota });
+    const rascunho = lerRascunho(localStorage, usuarioRascunho, nota.id);
+    if (rascunho) dispatch({ tipo: 'restaurar-rascunho', rascunho, conflito: rascunho.revisao !== nota.revisao });
+  }, [usuarioRascunho]);
   const notaRotaId = contexto?.notaId ?? null;
   const etapaRotaId = contexto?.etapaId ?? null;
   const objetivoRotaId = contexto?.objetivoId ?? null;
@@ -74,12 +88,18 @@ export default function AnotacoesWorkspace({
         if (!cancelado) {
           dispatch({ tipo: 'carregamento-concluido', notas });
 
+          const rascunhoNovo = notaRotaId == null && etapaRotaId == null && objetivoRotaId == null
+            ? lerRascunho(localStorage, usuarioRascunho, 'nova') : null;
           const notaInicial = notaRotaId != null ? notas.find((nota) => nota.id === notaRotaId)
             : etapaRotaId != null ? notas.find((nota) => nota.etapaId === etapaRotaId)
             : objetivoRotaId != null ? notas.find((nota) => nota.objetivoId === objetivoRotaId)
             : notas[0];
-          if (notaInicial) {
-            dispatch({ tipo: 'selecionar-nota', nota: notaInicial });
+          if (rascunhoNovo) {
+            dispatch({ tipo: 'criar-rascunho', etapaId: rascunhoNovo.etapaId, objetivoId: rascunhoNovo.objetivoId });
+            dispatch({ tipo: 'restaurar-rascunho', rascunho: rascunhoNovo });
+            setVisaoMobile('editor');
+          } else if (notaInicial) {
+            selecionarNota(notaInicial);
           } else if (etapaRotaId != null || objetivoRotaId != null) {
             dispatch({ tipo: 'criar-rascunho', etapaId: etapaRotaId, objetivoId: objetivoRotaId });
           }
@@ -97,7 +117,7 @@ export default function AnotacoesWorkspace({
     return () => {
       cancelado = true;
     };
-  }, [notaRotaId, etapaRotaId, objetivoRotaId]);
+  }, [notaRotaId, etapaRotaId, objetivoRotaId, selecionarNota, usuarioRascunho]);
 
   // Se a nota selecionada tiver uma ilha vinculada, carrega os detalhes atualizados da ilha
   useEffect(() => {
@@ -108,15 +128,27 @@ export default function AnotacoesWorkspace({
 
   const rascunhoSujo = rascunhoNotasSujo(estado);
 
+  useEffect(() => {
+    if (!estado.notaNova && estado.idSelecionado == null) return;
+    if (!rascunhoSujo) {
+      removerRascunho(localStorage, usuarioRascunho, estado.notaNova ? 'nova' : estado.idSelecionado);
+      return;
+    }
+    salvarRascunho(localStorage, usuarioRascunho, estado.notaNova ? 'nova' : estado.idSelecionado, dadosAtualizacaoNota(estado));
+  }, [estado, rascunhoSujo, usuarioRascunho]);
+
   // Sincroniza estado de rascunho sujo com o App pai
   useEffect(() => {
     onNotasRascunhoSujo?.(rascunhoSujo);
   }, [onNotasRascunhoSujo, rascunhoSujo]);
 
   useEffect(() => {
-    onRegistrarDescarteNota?.(() => dispatch({ tipo: 'descartar-rascunho' }));
+    onRegistrarDescarteNota?.(() => {
+      removerRascunho(localStorage, usuarioRascunho, estado.notaNova ? 'nova' : estado.idSelecionado);
+      dispatch({ tipo: 'descartar-rascunho' });
+    });
     return () => onRegistrarDescarteNota?.(null);
-  }, [onRegistrarDescarteNota]);
+  }, [onRegistrarDescarteNota, estado.idSelecionado, estado.notaNova, usuarioRascunho]);
 
   // Alerta antes de fechar a janela com alterações pendentes
   useEffect(() => {
@@ -129,12 +161,8 @@ export default function AnotacoesWorkspace({
     return () => window.removeEventListener('beforeunload', avisarAntesDeSair);
   }, [rascunhoSujo]);
 
-  function confirmarDescarte() {
-    return !rascunhoSujo || window.confirm('Há alterações não salvas nesta nota. Deseja descartá-las?');
-  }
-
-  function handleCriarNota() {
-    if (!confirmarDescarte()) return;
+  async function handleCriarNota() {
+    if (!(await handleSalvarNota())) return;
     setTituloNovaNota('');
     setVinculoNovaNota('independente');
     setCriandoNota(true);
@@ -152,20 +180,25 @@ export default function AnotacoesWorkspace({
     setVisaoMobile('editor');
   }
 
-  function handleSelecionarNota(nota) {
+  async function handleSelecionarNota(nota) {
     if (nota.id === estado.idSelecionado && !estado.notaNova) {
       setVisaoMobile('editor');
       return;
     }
-    if (!confirmarDescarte()) return;
-    dispatch({ tipo: 'selecionar-nota', nota });
+    if (!(await handleSalvarNota())) return;
+    selecionarNota(nota);
     setVisaoMobile('editor');
   }
 
-  async function handleSalvarNota(e) {
-    e?.preventDefault?.();
-    if (!estado.titulo.trim() || !rascunhoSujo || estado.conflito || estado.salvando) return;
+  const handleSalvarNota = useCallback(async (opcoes = {}) => {
+    if (!rascunhoSujo) return true;
+    if (!estado.titulo.trim()) {
+      dispatch({ tipo: 'salvamento-falhou', mensagem: 'Informe um título para salvar a anotação.' });
+      return false;
+    }
+    if (estado.conflito || estado.salvando || salvamentoEmCurso.current) return false;
 
+    salvamentoEmCurso.current = true;
     dispatch({ tipo: 'salvamento-iniciado' });
     try {
       const nota = estado.notaNova
@@ -174,26 +207,44 @@ export default function AnotacoesWorkspace({
             conteudo: estado.conteudo,
             objetivoId: estado.objetivoId,
             etapaId: estado.etapaId,
-          })
+          }, opcoes)
         : await notasAPI.atualizar(
             estado.idSelecionado,
-            dadosAtualizacaoNota({ ...estado, titulo: estado.titulo.trim() }),
+            dadosAtualizacaoNota({ ...estado, titulo: estado.titulo.trim() }), opcoes,
           );
+      removerRascunho(localStorage, usuarioRascunho, estado.notaNova ? 'nova' : estado.idSelecionado);
       dispatch({ tipo: estado.notaNova ? 'nota-criada' : 'nota-atualizada', nota });
+      return true;
     } catch (erro) {
       dispatch({
         tipo: 'salvamento-falhou',
         conflito: erro.status === 409,
         mensagem: erro.message || 'Não foi possível salvar a anotação.',
       });
+      return false;
+    } finally {
+      salvamentoEmCurso.current = false;
     }
-  }
+  }, [estado, rascunhoSujo, usuarioRascunho]);
+
+  useEffect(() => {
+    onRegistrarSalvamentoNota(handleSalvarNota);
+    return () => onRegistrarSalvamentoNota(null);
+  }, [handleSalvarNota, onRegistrarSalvamentoNota]);
+
+  useEffect(() => {
+    if (!rascunhoSujo) return undefined;
+    const aoSair = () => { void handleSalvarNota({ keepalive: true }); };
+    window.addEventListener('pagehide', aoSair);
+    return () => window.removeEventListener('pagehide', aoSair);
+  }, [handleSalvarNota, rascunhoSujo]);
 
   async function handleConfirmarExclusao() {
     if (!notaParaExcluir) return;
     dispatch({ tipo: 'exclusao-iniciada' });
     try {
       await notasAPI.remover(notaParaExcluir.id);
+      removerRascunho(localStorage, usuarioRascunho, notaParaExcluir.id);
       dispatch({ tipo: 'nota-excluida', id: notaParaExcluir.id });
       setNotaParaExcluir(null);
       requestAnimationFrame(() => botaoNovaRef.current?.focus());
@@ -514,29 +565,23 @@ export default function AnotacoesWorkspace({
                             <Icon name="flame" size={12} />
                             <span>Erro ao salvar</span>
                           </span>
-                        ) : rascunhoSujo ? (
-                          <span className="anotacoes-status-badge pendente">
-                            <span className="anotacoes-ponto-pendente" />
-                            <span>Alterações pendentes</span>
-                          </span>
-                        ) : (
+                        ) : !rascunhoSujo ? (
                           <span className="anotacoes-status-badge salvo">
                             <Icon name="check" size={12} />
                             <span>{estado.notaNova ? 'Rascunho' : 'Salvo'}</span>
                           </span>
-                        )}
+                        ) : null}
                       </div>
 
-                      {/* Botão de Salvar Manual */}
-                      <button
+                      {estado.erro && !estado.conflito && <button
                         type="button"
-                        onClick={handleSalvarNota}
+                        onClick={() => handleSalvarNota()}
                         disabled={estado.salvando || !rascunhoSujo || !estado.titulo.trim() || estado.conflito}
                         className="anotacoes-btn-salvar"
-                        title="Salvar alterações"
+                        title="Tentar salvar novamente"
                       >
-                        {estado.salvando ? 'Salvando…' : 'Salvar'}
-                      </button>
+                        Tentar novamente
+                      </button>}
 
                       {/* Botão de Excluir Nota */}
                       {notaSelecionada && (

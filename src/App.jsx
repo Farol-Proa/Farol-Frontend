@@ -89,6 +89,8 @@ function App() {
   );
   const [notasSujo, setNotasSujo] = useState(false);
   const descarteNotaRef = useRef(() => {});
+  const salvarNotaRef = useRef(async () => false);
+  const navegacaoSalvandoRef = useRef(false);
   const [authLink, setAuthLink] = useState(() => {
     const parametros = new URLSearchParams(window.location.search);
     const verificationToken = parametros.get('verify');
@@ -112,10 +114,13 @@ function App() {
     descarteNotaRef.current = descarte ?? (() => {});
   }, []);
 
+  const registrarSalvamentoNota = useCallback((salvar) => {
+    salvarNotaRef.current = salvar ?? (async () => false);
+  }, []);
+
   const fazerLogout = useCallback(() => {
     sessionStorage.removeItem('token');
     sessionStorage.removeItem('usuario');
-    descarteNotaRef.current();
     setNotasSujo(false);
     limparObjetivos();
     setMostrarPainel(false);
@@ -185,14 +190,12 @@ function App() {
   const bloqueador = useBlocker(podeBloquearNavegacao);
 
   useEffect(() => {
-    if (bloqueador.state !== 'blocked') return;
-
-    if (window.confirm('Há alterações não salvas na nota. Deseja descartá-las?')) {
-      descarteNotaRef.current();
-      bloqueador.proceed();
-    } else {
-      bloqueador.reset();
-    }
+    if (bloqueador.state !== 'blocked' || navegacaoSalvandoRef.current) return;
+    navegacaoSalvandoRef.current = true;
+    salvarNotaRef.current().then((salvo) => {
+      if (salvo) bloqueador.proceed();
+      else bloqueador.reset();
+    }).catch(() => bloqueador.reset()).finally(() => { navegacaoSalvandoRef.current = false; });
   }, [bloqueador]);
 
   useEffect(() => {
@@ -253,12 +256,8 @@ function App() {
     erro: dadosDashboard.erro,
   };
 
-  function sairPainel() {
-    if (notasSujo) {
-      if (!window.confirm('Há alterações não salvas na nota. Deseja descartá-las e sair?')) return;
-      descarteNotaRef.current();
-      setNotasSujo(false);
-    }
+  async function sairPainel() {
+    if (notasSujo && !(await salvarNotaRef.current())) return;
     fazerLogout();
   }
 
@@ -366,6 +365,7 @@ function App() {
               onLogout={sairPainel}
               onNotasRascunhoSujo={atualizarEstadoRascunhoNota}
               onRegistrarDescarteNota={registrarDescarteNota}
+              onRegistrarSalvamentoNota={registrarSalvamentoNota}
               onCarregarIlha={dadosDashboard.carregarIlha}
               onSalvarConteudo={dadosDashboard.salvarConteudo}
             />

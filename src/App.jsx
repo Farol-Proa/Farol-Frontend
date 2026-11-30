@@ -273,7 +273,10 @@ function App() {
       />
     )
     : !mostrarPainel
-      ? <LandingPage onEntrar={() => setMostrarAutenticacao(true)} />
+      ? <LandingPage
+          onEntrar={() => navigate('/login')}
+          onComecar={() => navigate('/cadastro')}
+        />
       : null;
 
   return (

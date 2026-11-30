@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import Logo from './Logo';
 
-function Header({ onEntrar }) {
+function Header({ onEntrar, onComecar }) {
   const [scrollPosition, setScrollPosition] = useState(0);
 
   useEffect(() => {
@@ -45,7 +45,7 @@ function Header({ onEntrar }) {
         >
           Entrar
         </button>
-        <button className="header-cta button-primary" type="button" onClick={onEntrar}>
+        <button className="header-cta button-primary" type="button" onClick={onComecar}>
           Começar agora <span aria-hidden="true">→</span>
         </button>
       </div>

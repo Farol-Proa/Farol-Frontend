@@ -9,7 +9,7 @@ import ConviteMentores from '../components/ConviteMentores';
 
 import './LandingPage.css';
 
-function LandingPage({ onEntrar }) {
+function LandingPage({ onEntrar, onComecar }) {
   const [modalHomologacao, setModalHomologacao] = useState(false);
   const [planoSelecionadoModal, setPlanoSelecionadoModal] = useState('');
   const [mostrarComparativo, setMostrarComparativo] = useState(false);
@@ -29,7 +29,7 @@ function LandingPage({ onEntrar }) {
   };
   return (
     <div className="landing-page min-h-screen bg-farol-background text-farol-text">
-      <Header onEntrar={onEntrar} />
+      <Header onEntrar={onEntrar} onComecar={onComecar} />
 
       <main
         id="farol"
@@ -56,7 +56,7 @@ function LandingPage({ onEntrar }) {
           </p>
 
           <div className="hero-actions flex flex-wrap gap-3.5">
-            <button className="button-primary" type="button" onClick={onEntrar}>
+            <button className="button-primary" type="button" onClick={onComecar}>
               Começar minha jornada <span>→</span>
             </button>
             <a className="button-secondary" href="#como-funciona">
@@ -291,7 +291,7 @@ function LandingPage({ onEntrar }) {
               <button
                 type="button"
                 className="button-primary mt-6 w-full text-center cursor-pointer justify-center"
-                onClick={onEntrar}
+                onClick={onComecar}
               >
                 Começar gratuitamente <span aria-hidden="true">→</span>
               </button>
@@ -539,7 +539,7 @@ function LandingPage({ onEntrar }) {
                 type="button"
                 onClick={() => {
                   setModalHomologacao(false);
-                  onEntrar();
+                  onComecar();
                 }}
                 className="flex-1 rounded-full bg-gradient-to-r from-[#FFB52E] to-[#FF8A22] px-5 py-3 text-sm font-extrabold text-[#10234A] shadow-lg transition hover:scale-[1.02] text-center cursor-pointer"
               >

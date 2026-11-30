@@ -4,6 +4,10 @@ import { mapearArvoreObjetivos } from './objectiveTree';
 import { normalizarConteudoIlha } from './conteudoIlha.js';
 import { atualizarConclusaoTarefa } from './atualizarConclusaoTarefa.js';
 
+function atualizarIntensivo() {
+  window.dispatchEvent(new Event('farol:intensivo-atualizado'));
+}
+
 export function useDadosDashboard() {
   const [objetivos, setObjetivos] = useState([]);
   const [carregando, setCarregando] = useState(false);
@@ -74,6 +78,7 @@ export function useDadosDashboard() {
   async function removerObjetivo(id) {
     await mapasAPI.removerMapa(id);
     recarregarObjetivos();
+    atualizarIntensivo();
   }
 
   async function adicionarEtapa(objetivoId, { titulo, descricao }) {
@@ -85,9 +90,6 @@ export function useDadosDashboard() {
   async function adicionarTarefa(etapaId, { titulo, prazo, obrigatoria = true }) {
     await mapasAPI.criarTarefa(etapaId, { titulo, prazo: prazo || null, obrigatoria });
     recarregarObjetivos();
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('farol:intensivo-atualizado'));
-    }
   }
 
   async function atualizarPrazoTarefa(id, prazo) {
@@ -106,17 +108,13 @@ export function useDadosDashboard() {
       throw erroConclusao;
     }
     recarregarObjetivos();
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('farol:intensivo-atualizado'));
-    }
+    atualizarIntensivo();
   }
 
   async function removerTarefa(id) {
     await mapasAPI.removerTarefa(id);
     recarregarObjetivos();
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('farol:intensivo-atualizado'));
-    }
+    atualizarIntensivo();
   }
 
   async function atualizarIlha(id, dados) {
@@ -158,6 +156,7 @@ export function useDadosDashboard() {
   async function removerIlha(id) {
     await mapasAPI.removerIlha(id);
     recarregarObjetivos();
+    atualizarIntensivo();
   }
 
   const atualizarPosicaoIlha = useCallback((id, posicao) => new Promise((resolve, reject) => {

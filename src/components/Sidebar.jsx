@@ -4,6 +4,7 @@ import Logo from './Logo';
 import Icon from './Icon';
 import FarolLuz from './FarolLuz';
 import { obterDadosIntensivo, obterCacheIntensivo } from '../services/intensivoApi';
+import { simularIntensivo, useDemonstracaoIntensivo } from '../services/intensivoDemonstracao';
 
 const itensNavegacao = [
   { nome: 'Início', id: 'inicio', icone: 'home' },
@@ -19,14 +20,17 @@ function Sidebar({ activeItem = 'Início', onNavegar = () => {}, onLogout = () =
   const controleMenu = useRef(null);
   const idNavegacao = useId();
   const [menuAberto, setMenuAberto] = useState(false);
-  const [intensivo, setIntensivo] = useState(() => obterCacheIntensivo());
+  const [intensivoReal, setIntensivo] = useState(() => obterCacheIntensivo());
+  const nivelDemo = useDemonstracaoIntensivo();
+  const intensivo = nivelDemo === null ? intensivoReal : simularIntensivo(nivelDemo);
 
   useEffect(() => {
-    let ativo = true;
+    let pedidoAtual = 0;
 
     async function carregar() {
+      const pedido = ++pedidoAtual;
       const dados = await obterDadosIntensivo();
-      if (ativo && dados) {
+      if (pedido === pedidoAtual) {
         setIntensivo(dados);
       }
     }
@@ -38,9 +42,11 @@ function Sidebar({ activeItem = 'Início', onNavegar = () => {}, onLogout = () =
     }
 
     window.addEventListener('farol:intensivo-atualizado', onAtualizacao);
+    window.addEventListener('focus', onAtualizacao);
     return () => {
-      ativo = false;
+      pedidoAtual++;
       window.removeEventListener('farol:intensivo-atualizado', onAtualizacao);
+      window.removeEventListener('focus', onAtualizacao);
     };
   }, []);
 
@@ -103,7 +109,8 @@ function Sidebar({ activeItem = 'Início', onNavegar = () => {}, onLogout = () =
               </span>
             </p>
             <p className="farol-streak-copy">
-              {!intensivo ? 'Ofensiva indisponível no momento.' : intensivo.concluiuHoje
+              {nivelDemo !== null ? 'Demonstração da sequência.' :
+                !intensivo ? 'Ofensiva indisponível no momento.' : intensivo.concluiuHoje
                 ? 'Sua constância ilumina sua jornada.'
                 : (intensivo?.diasConsecutivos ?? 0) > 0
                   ? 'Mantenha sua luz acesa hoje.'

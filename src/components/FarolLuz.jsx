@@ -129,7 +129,7 @@ export default function FarolLuz({ nivelLuz = 0, className = '' }) {
             <path
               key={luz.nome}
               className="farol-luz-transicao"
-              opacity={indice === i + 1 ? 1 : 0}
+              opacity={indice === i + 1 ? (nivelLuz === 3 ? 0.7 : 1) : 0}
               d={`M110 89L${luz.alcance} ${luz.topo}V${luz.base}L110 101Z`}
               fill={tinta(`feixe-${i}`)}
             />
@@ -159,7 +159,8 @@ export default function FarolLuz({ nivelLuz = 0, className = '' }) {
             d="M86 89H113V102H86Z"
             fill="#ffe926"
           />
-          <circle cx="100" cy="95.5" r="6" fill={tinta('halo')} />
+          <circle className="farol-luz-transicao" cx="100" cy="95.5" r="6"
+            opacity={indice > 0 ? 1 : 0} fill={tinta('halo')} />
           <g fill="#346be6" stroke="#0b1731" strokeWidth="1.5">
             <path d="M96 57H104V65H96Z" />
             <path d="M80 83C82 59 117 59 120 83Z" />

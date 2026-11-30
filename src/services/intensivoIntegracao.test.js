@@ -116,3 +116,34 @@ test('intensivoIntegracao: intensivoApi implementa cache em memoria e sessionSto
   assert.equal(typeof obterCacheIntensivo, 'function', 'obterCacheIntensivo deve ser uma função');
   assert.equal(typeof obterDadosIntensivo, 'function', 'obterDadosIntensivo deve ser uma função');
 });
+
+test('adapta o contador e o histórico do contrato de /intensivo', async () => {
+  const { normalizarDadosIntensivo } = await import('./intensivoApi.js');
+  const historico = [{ data: '2026-11-30', diaSemana: 'SEG', status: 'concluido' }];
+  const dados = normalizarDadosIntensivo({ intensivoAtual: 3, ultimos7Dias: historico, nivelLuz: 2 });
+
+  assert.equal(dados.diasConsecutivos, 3);
+  assert.deepEqual(dados.historico7Dias, historico);
+  assert.equal(dados.nivelLuz, 2);
+});
+
+test('a demonstração usa o primeiro dia de cada nível, sem incluir conquistas no resultado', async () => {
+  const { createServer } = await import('vite');
+  const servidor = await createServer({
+    configFile: false,
+    server: { middlewareMode: true, hmr: false, watch: null },
+    appType: 'custom',
+  });
+  try {
+    const { simularIntensivo } = await servidor.ssrLoadModule('/src/services/intensivoDemonstracao.js');
+    [0, 1, 3, 7, 14, 30].forEach((dias, nivel) => {
+      assert.deepEqual(simularIntensivo(nivel), {
+        diasConsecutivos: dias,
+        nivelLuz: nivel,
+        concluiuHoje: nivel > 0,
+      });
+    });
+  } finally {
+    await servidor.close();
+  }
+});

@@ -58,6 +58,39 @@
   padding-block-start: 0.85rem;
   border-top: 1px solid var(--farol-border);
 }
+.intensivo-demo,
+.intensivo-demo-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.intensivo-demo {
+  padding-block-start: 0.85rem;
+  border-top: 1px solid var(--farol-border);
+  color: var(--farol-text-secondary);
+  font-size: 0.85rem;
+}
+.intensivo-demo button {
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 0.75rem;
+  border: 1px solid var(--farol-border);
+  border-radius: 8px;
+  color: var(--farol-text);
+  cursor: pointer;
+}
+.intensivo-demo button:hover:not(:disabled) {
+  border-color: var(--farol-accent);
+}
+.intensivo-demo button:focus-visible {
+  outline: 2px solid var(--farol-accent);
+  outline-offset: 2px;
+}
+.intensivo-demo button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
 .intensivo-status-texto,
 .proximo-marco-titulo {
   font-size: 0.88rem;

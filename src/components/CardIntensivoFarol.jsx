@@ -3,6 +3,12 @@ import Icon from './Icon';
 import FarolLuz from './FarolLuz';
 import { obterDadosIntensivo } from '../services/intensivoApi';
 import {
+  definirNivelDemonstracao,
+  podeDemonstrarIntensivo,
+  simularIntensivo,
+  useDemonstracaoIntensivo,
+} from '../services/intensivoDemonstracao';
+import {
   obterProximoMarcoParaCelebrar,
   marcarMarcoVisualizado,
 } from '../services/intensivoMilestones';
@@ -15,6 +21,8 @@ function CardIntensivoFarol() {
   const [dados, setDados] = useState(null);
   const [carregado, setCarregado] = useState(false);
   const [marcoCelebracao, setMarcoCelebracao] = useState(null);
+  const nivelDemo = useDemonstracaoIntensivo();
+  const emDemonstracao = nivelDemo !== null;
   const dialogo = useRef(null);
 
   useEffect(() => {
@@ -33,18 +41,20 @@ function CardIntensivoFarol() {
     }
     carregarIntensivo();
     window.addEventListener('farol:intensivo-atualizado', carregarIntensivo);
+    window.addEventListener('focus', carregarIntensivo);
     return () => {
       pedidoAtual++;
       window.removeEventListener('farol:intensivo-atualizado', carregarIntensivo);
+      window.removeEventListener('focus', carregarIntensivo);
     };
   }, [usuarioId]);
 
   useEffect(() => {
     const modal = dialogo.current;
-    if (!marcoCelebracao || !modal) return;
+    if (emDemonstracao || !marcoCelebracao || !modal) return;
     modal.showModal();
     return () => modal.close();
-  }, [marcoCelebracao]);
+  }, [emDemonstracao, marcoCelebracao]);
 
   function fecharCelebracao() {
     if (marcoCelebracao) {
@@ -54,13 +64,36 @@ function CardIntensivoFarol() {
     }
   }
 
-  if (!dados) {
+  const controlesDemo = podeDemonstrarIntensivo() && (
+    <div className="intensivo-demo" aria-label="Demonstração da sequência" role="group">
+      {emDemonstracao ? (
+        <>
+          <span role="status">Demonstração · nível {nivelDemo} de 5</span>
+          <div className="intensivo-demo-acoes">
+            <button type="button" aria-label="Diminuir nível" disabled={nivelDemo === 0}
+              onClick={() => definirNivelDemonstracao(nivelDemo - 1)}>−</button>
+            <button type="button" aria-label="Aumentar nível" disabled={nivelDemo === 5}
+              onClick={() => definirNivelDemonstracao(nivelDemo + 1)}>+</button>
+            <button type="button" onClick={() => definirNivelDemonstracao(null)}>Voltar ao real</button>
+          </div>
+        </>
+      ) : (
+        <button type="button" onClick={() => definirNivelDemonstracao(dados?.nivelLuz ?? 0)}>
+          Demonstrar níveis
+        </button>
+      )}
+    </div>
+  );
+
+  const intensivo = emDemonstracao ? simularIntensivo(nivelDemo) : dados;
+  if (!intensivo) {
     return (
       <article className="painel-card card-intensivo-farol" id="intensivo-farol">
         <h3>Intensivo do Farol</h3>
         <p role="status">
           {carregado ? 'Sequência indisponível no momento.' : 'Carregando sua sequência…'}
         </p>
+        {controlesDemo}
       </article>
     );
   }
@@ -73,7 +106,7 @@ function CardIntensivoFarol() {
     historico7Dias = [],
     proximoMarco,
     mensagem,
-  } = dados;
+  } = intensivo;
 
   // Cálculo da barra de progresso para o próximo marco
   const percentualProximoMarco = proximoMarco
@@ -113,24 +146,27 @@ function CardIntensivoFarol() {
       <div className="intensivo-farol-visual">
         <FarolLuz nivelLuz={nivelLuz} />
       </div>
+      {controlesDemo}
 
       {/* Status da Luz de Hoje & Mensagem Motivacional */}
-      <div
-        className={`intensivo-status-banner ${concluiuHoje ? 'status-concluido' : 'status-pendente'}`}
-      >
-        <div className="intensivo-status-badge">
-          <span className="intensivo-status-dot" aria-hidden="true" />
-          <span className="intensivo-status-texto">
-            {concluiuHoje ? 'Luz do Farol ativa hoje' : 'Aguardando tarefa de hoje'}
-          </span>
+      {!emDemonstracao && (
+        <div
+          className={`intensivo-status-banner ${concluiuHoje ? 'status-concluido' : 'status-pendente'}`}
+        >
+          <div className="intensivo-status-badge">
+            <span className="intensivo-status-dot" aria-hidden="true" />
+            <span className="intensivo-status-texto">
+              {concluiuHoje ? 'Luz do Farol ativa hoje' : 'Aguardando tarefa de hoje'}
+            </span>
+          </div>
+          <p className="intensivo-status-mensagem">
+            {mensagem?.subtitulo ||
+              (concluiuHoje
+                ? 'Você concluiu sua tarefa de hoje! Seu farol continua iluminando seu caminho.'
+                : 'Conclua uma tarefa hoje para acender seu farol e manter sua sequência viva.')}
+          </p>
         </div>
-        <p className="intensivo-status-mensagem">
-          {mensagem?.subtitulo ||
-            (concluiuHoje
-              ? 'Você concluiu sua tarefa de hoje! Seu farol continua iluminando seu caminho.'
-              : 'Conclua uma tarefa hoje para acender seu farol e manter sua sequência viva.')}
-        </p>
-      </div>
+      )}
 
       {/* Histórico dos Últimos 7 Dias */}
       {historico7Dias.length > 0 && (
@@ -142,7 +178,8 @@ function CardIntensivoFarol() {
             aria-label="Histórico dos últimos 7 dias"
           >
             {historico7Dias.map((dia) => {
-              const statusClasse = dia.status.toLowerCase();
+              const status = dia.status.toLowerCase();
+              const statusClasse = status === 'pendente_hoje' ? 'pendente' : status;
               return (
                 <div
                   key={dia.data}
@@ -153,7 +190,7 @@ function CardIntensivoFarol() {
                       ? 'Tarefa concluída'
                       : dia.hoje
                         ? 'Hoje: aguardando conclusão'
-                        : dia.status === 'PERDIDO'
+                        : status === 'perdido'
                           ? 'Sem tarefa concluída'
                           : 'Futuro'
                   }`}
@@ -207,7 +244,7 @@ function CardIntensivoFarol() {
       )}
 
       {/* Modal / Alerta de Celebração de Marco */}
-      {marcoCelebracao && (
+      {!emDemonstracao && marcoCelebracao && (
         <dialog
           ref={dialogo}
           className="intensivo-celebracao-overlay"

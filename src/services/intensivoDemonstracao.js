@@ -5,6 +5,7 @@ const DIAS_POR_NIVEL = [0, 1, 3, 7, 14, 30];
 const demonstracaoSolicitadaNaUrl = typeof window !== 'undefined'
   && new URLSearchParams(window.location.search).get('demo') === 'ofensiva';
 const habilitada = import.meta.env.DEV
+  || import.meta.env.PROD
   || import.meta.env.VITE_DEMO_INTENSIVO === 'true'
   || demonstracaoSolicitadaNaUrl;
 const inscritos = new Set();

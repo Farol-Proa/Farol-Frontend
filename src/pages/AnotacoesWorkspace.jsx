@@ -342,7 +342,7 @@ export default function AnotacoesWorkspace({
               onClick={handleCriarNota}
               ref={botaoNovaRef}
               disabled={estado.salvando || estado.carregando}
-              className="anotacoes-botao-nova"
+              className="mare-botao mare-botao-primario anotacoes-botao-nova"
               title="Criar nova anotação"
               aria-label="Criar nova anotação"
             >
@@ -380,14 +380,14 @@ export default function AnotacoesWorkspace({
             {/* Campo de Busca em Tempo Real */}
             <div className="anotacoes-busca-wrapper">
               <span className="anotacoes-busca-icone">
-                <Icon name="target" size={14} />
+                <Icon name="search" size={16} />
               </span>
               <input
                 type="text"
                 value={termoBusca}
                 onChange={(e) => setTermoBusca(e.target.value)}
                 placeholder="Buscar por título ou conteúdo..."
-                className="anotacoes-busca-input"
+                className="mare-campo anotacoes-busca-input"
                 aria-label="Buscar anotações"
               />
               {termoBusca && (
@@ -396,23 +396,23 @@ export default function AnotacoesWorkspace({
                   onClick={() => setTermoBusca('')}
                   className="anotacoes-busca-limpar"
                   title="Limpar busca"
+                  aria-label="Limpar busca"
                 >
-                  <Icon name="x" size={12} />
+                  <Icon name="close" size={14} />
                 </button>
               )}
             </div>
 
             {/* Filtro Contextual */}
             <div className="anotacoes-filtro-wrapper">
-              <label className="text-[11px] text-slate-400 flex items-center justify-between">
-                <span>Filtrar:</span>
-                <span className="text-slate-500">{notasFiltradas.length} encontradas</span>
+              <label htmlFor="anotacoes-filtro" className="text-xs text-farol-muted flex items-center justify-between">
+                <span>Filtrar por vínculo</span>
               </label>
               <select
+                id="anotacoes-filtro"
                 value={filtroContexto}
                 onChange={(e) => setFiltroContexto(e.target.value)}
-                className="anotacoes-filtro-select"
-                aria-label="Filtrar por contexto"
+                className="mare-campo anotacoes-filtro-select"
               >
                 <option value="todas">Todas as anotações</option>
                 <option value="vinculadas">Vinculadas a mapas ou ilhas</option>
@@ -440,8 +440,8 @@ export default function AnotacoesWorkspace({
               )}
 
               {!estado.carregando && estado.erro && (
-                <div className="anotacoes-card-erro">
-                  <p>{estado.erro}</p>
+                <div className="mare-aviso-erro anotacoes-card-erro" role="alert">
+                  <p><Icon name="alertCircle" size={16} /> {estado.erro}</p>
                   <button
                     type="button"
                     onClick={() => {
@@ -451,7 +451,7 @@ export default function AnotacoesWorkspace({
                         (erro) => dispatch({ tipo: 'carregamento-falhou', mensagem: erro.message })
                       );
                     }}
-                    className="anotacoes-btn-tentar"
+                    className="mare-botao"
                   >
                     Tentar novamente
                   </button>
@@ -557,12 +557,12 @@ export default function AnotacoesWorkspace({
                           </span>
                         ) : estado.conflito ? (
                           <span className="anotacoes-status-badge conflito" title="Versão alterada em outra sessão">
-                            <Icon name="flame" size={12} />
+                            <Icon name="alertCircle" size={14} />
                             <span>Conflito de versão</span>
                           </span>
                         ) : estado.erro ? (
                           <span className="anotacoes-status-badge erro" title={estado.erro}>
-                            <Icon name="flame" size={12} />
+                            <Icon name="alertCircle" size={14} />
                             <span>Erro ao salvar</span>
                           </span>
                         ) : !rascunhoSujo ? (
@@ -577,7 +577,7 @@ export default function AnotacoesWorkspace({
                         type="button"
                         onClick={() => handleSalvarNota()}
                         disabled={estado.salvando || !rascunhoSujo || !estado.titulo.trim() || estado.conflito}
-                        className="anotacoes-btn-salvar"
+                        className="mare-botao"
                         title="Tentar salvar novamente"
                       >
                         Tentar novamente
@@ -610,7 +610,7 @@ export default function AnotacoesWorkspace({
                       disabled={estado.salvando}
                       value={valorVinculoAtual}
                       onChange={handleAlterarVinculo}
-                      className="anotacoes-vinculo-select"
+                      className="mare-campo anotacoes-vinculo-select"
                       aria-label="Vincular anotação a um mapa ou ilha"
                     >
                       <option value="independente">Independente</option>
@@ -633,7 +633,7 @@ export default function AnotacoesWorkspace({
                 {/* Aviso de Conflito Concorrente */}
                 {estado.conflito && (
                   <div className="anotacoes-alerta-conflito" role="alert">
-                    <Icon name="flame" size={16} className="text-amber-400 shrink-0 mt-0.5" />
+                    <Icon name="alertCircle" size={16} className="text-amber-400 shrink-0 mt-0.5" />
                     <div>
                       <p className="font-semibold text-amber-200 text-xs">Alteração em outra sessão</p>
                       <p className="text-[11px] text-amber-100/90 mt-0.5">
@@ -658,15 +658,19 @@ export default function AnotacoesWorkspace({
               /* Estado Vazio Quando Nenhuma Nota Está Selecionada */
               <div className="anotacoes-editor-vazio-container">
                 <div className="anotacoes-editor-vazio-box">
-                  <span className="anotacoes-editor-vazio-estrela">✦</span>
-                  <h2 className="text-base font-bold text-white mt-2">
-{estado.notas.length ? 'Selecione uma anotação' : 'Seu caderno de estudos'}
-                  </h2>
-                  <p className="text-xs text-slate-400 max-w-sm mt-1 leading-relaxed">
-                    {estado.notas.length
-                      ? 'Escolha uma anotação na lista para abrir, editar e estudar junto ao Guia da Ilha.'
-                      : 'Crie sua primeira anotação para registrar insights, resumos e associá-la às Ilhas do seu roadmap.'}
-                  </p>
+                  <span className="anotacoes-editor-vazio-icone"><Icon name="notebook" size={32} /></span>
+                  <h2>{estado.carregando ? 'Carregando anotações…' : estado.erro ? 'Não foi possível abrir o caderno'
+                    : estado.notas.length ? 'Selecione uma anotação' : 'Crie sua primeira anotação'}</h2>
+                  {!estado.carregando && !estado.erro && (
+                    <p>{estado.notas.length
+                      ? 'Escolha uma nota na lista para abrir o editor.'
+                      : 'Registre ideias e resumos e, se quiser, vincule a nota a um mapa ou ilha.'}</p>
+                  )}
+                  {!estado.carregando && !estado.erro && !estado.notas.length && (
+                    <button type="button" className="mare-botao mare-botao-primario" onClick={handleCriarNota}>
+                      Criar anotação <Icon name="arrowRight" size={16} />
+                    </button>
+                  )}
 
                 </div>
               </div>
@@ -681,9 +685,9 @@ export default function AnotacoesWorkspace({
           <form onSubmit={confirmarCriacao} className="anotacoes-criar-form">
             <h2 id="titulo-nova-nota">Nova anotação</h2>
             <label htmlFor="nova-nota-titulo">Título</label>
-            <input id="nova-nota-titulo" value={tituloNovaNota} onChange={(evento) => setTituloNovaNota(evento.target.value)} required maxLength={200} autoFocus />
+            <input className="mare-campo" id="nova-nota-titulo" value={tituloNovaNota} onChange={(evento) => setTituloNovaNota(evento.target.value)} required maxLength={200} autoFocus />
             <label htmlFor="nova-nota-vinculo">Vínculo</label>
-            <select id="nova-nota-vinculo" value={vinculoNovaNota} onChange={(evento) => setVinculoNovaNota(evento.target.value)}>
+            <select className="mare-campo" id="nova-nota-vinculo" value={vinculoNovaNota} onChange={(evento) => setVinculoNovaNota(evento.target.value)}>
               <option value="independente">Sem vínculo</option>
               {objetivos.map((mapa) => (
                 <optgroup key={mapa.id} label={mapa.nome}>
@@ -693,8 +697,8 @@ export default function AnotacoesWorkspace({
               ))}
             </select>
             <div className="anotacoes-criar-acoes">
-              <button type="button" onClick={() => setCriandoNota(false)}>Cancelar</button>
-              <button type="submit" disabled={!tituloNovaNota.trim()}>Criar anotação</button>
+              <button className="mare-botao" type="button" onClick={() => setCriandoNota(false)}>Cancelar</button>
+              <button className="mare-botao mare-botao-primario" type="submit" disabled={!tituloNovaNota.trim()}>Criar anotação</button>
             </div>
           </form>
         </DialogoMare>
@@ -713,13 +717,13 @@ export default function AnotacoesWorkspace({
             <p className="mt-2 text-xs text-slate-300 leading-relaxed">
               Tem certeza que deseja excluir <strong>“{notaParaExcluir.titulo || 'Sem título'}”</strong>? Esta ação não pode ser desfeita.
             </p>
-            {estado.erro && <p role="alert" className="mt-2 text-red-300">{estado.erro}</p>}
-            <div className="mt-5 flex items-center justify-end gap-2">
+            {estado.erro && <p role="alert" className="mare-aviso-erro mt-2">{estado.erro}</p>}
+            <div className="anotacoes-criar-acoes mt-5">
               <button
                 type="button"
                 disabled={estado.salvando}
                 onClick={() => setNotaParaExcluir(null)}
-                className="rounded-lg border border-[#26395C] bg-[#102040] px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-[#1E3156] transition"
+                className="mare-botao"
               >
                 Cancelar
               </button>
@@ -727,7 +731,7 @@ export default function AnotacoesWorkspace({
                 type="button"
                 disabled={estado.salvando}
                 onClick={handleConfirmarExclusao}
-                className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-red-500 shadow transition"
+                className="mare-botao mare-botao-perigo"
               >
                 Excluir permanentemente
               </button>

@@ -159,8 +159,22 @@ export function useDadosDashboard() {
     atualizarIntensivo();
   }
 
-  const atualizarPosicaoIlha = useCallback((id, posicao) => new Promise((resolve, reject) => {
-    const chave = String(id);
+  const atualizarPosicao = useCallback((id, posicao, destinoFinal) => new Promise((resolve, reject) => {
+    const chave = destinoFinal ? `destino-final:${id}` : String(id);
+    const salvar = destinoFinal ? mapasAPI.posicionarDestinoFinal : mapasAPI.atualizarPosicao;
+    function aplicarPosicao(confirmada) {
+      setObjetivos((atuais) => atuais.map((objetivo) => {
+        if (destinoFinal) {
+          return String(objetivo.id) === String(id)
+            ? { ...objetivo, destinoFinal: { ...objetivo.destinoFinal, ...confirmada } }
+            : objetivo;
+        }
+        return {
+          ...objetivo,
+          etapas: objetivo.etapas.map((etapa) => String(etapa.id) === chave ? { ...etapa, posicao: confirmada } : etapa),
+        };
+      }));
+    }
     let fila = filasPosicao.current.get(chave);
     if (!fila) {
       fila = { emAndamento: false, pendente: null, promessas: [] };
@@ -176,24 +190,16 @@ export function useDadosDashboard() {
         const proxima = fila.pendente;
         fila.pendente = null;
         try {
-          await mapasAPI.atualizarPosicao(id, proxima);
+          await salvar(id, proxima);
           posicoesConfirmadas.current.set(chave, proxima);
           if (!fila.pendente) {
-            setObjetivos((atuais) => atuais.map((objetivo) => ({
-              ...objetivo,
-              etapas: objetivo.etapas.map((etapa) => String(etapa.id) === chave ? { ...etapa, posicao: proxima } : etapa),
-            })));
+            aplicarPosicao(proxima);
             fila.promessas.splice(0).forEach(({ resolve: concluir }) => concluir());
           }
         } catch (error) {
           if (fila.pendente) continue;
           const confirmada = posicoesConfirmadas.current.get(chave);
-          if (confirmada) {
-            setObjetivos((atuais) => atuais.map((objetivo) => ({
-              ...objetivo,
-              etapas: objetivo.etapas.map((etapa) => String(etapa.id) === chave ? { ...etapa, posicao: confirmada } : etapa),
-            })));
-          }
+          if (confirmada) aplicarPosicao(confirmada);
           fila.promessas.splice(0).forEach(({ reject: falhar }) => falhar(error));
         }
       }
@@ -202,6 +208,16 @@ export function useDadosDashboard() {
     }
     persistirUltimaPosicao();
   }), []);
+
+  const atualizarPosicaoIlha = useCallback((id, posicao) => atualizarPosicao(id, posicao, false), [atualizarPosicao]);
+  const atualizarPosicaoDestinoFinal = useCallback((id, posicao) => atualizarPosicao(id, posicao, true), [atualizarPosicao]);
+
+  async function conectarDestinoFinal(mapaId, etapaId) {
+    await mapasAPI.conectarDestinoFinal(mapaId, etapaId);
+    setObjetivos((atuais) => atuais.map((mapa) => String(mapa.id) === String(mapaId)
+      ? { ...mapa, destinoFinal: { ...mapa.destinoFinal, etapaId } }
+      : mapa));
+  }
 
   async function criarConexao(mapaId, origemId, destinoId) {
     await mapasAPI.criarConexao(mapaId, origemId, destinoId);
@@ -283,6 +299,8 @@ export function useDadosDashboard() {
     carregarMapa,
     removerIlha,
     atualizarPosicaoIlha,
+    atualizarPosicaoDestinoFinal,
+    conectarDestinoFinal,
     criarConexao,
     removerConexao,
     salvarConteudo,

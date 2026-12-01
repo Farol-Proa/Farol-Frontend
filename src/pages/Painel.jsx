@@ -6,7 +6,6 @@ import Calendario from './Painel/Calendario';
 import Notas from './Painel/Notas';
 import Objetivos from './Painel/Objetivos';
 import Tarefas from './Painel/Tarefas';
-import MentoriaMentorado from '../components/MentoriaMentorado';
 import Planos from './Planos';
 import CardIntensivoFarol from '../components/CardIntensivoFarol';
 import { obterPreferencias } from '../services/preferenciasUsuario';
@@ -71,7 +70,7 @@ function Painel({
     <div className="farol-workspace painel painel-farol bg-farol-dashboard text-farol-text">
       <Sidebar activeItem={activeItem} onNavegar={onNavegar} onLogout={onLogout} />
 
-      <main className="painel-main min-w-0 flex-1" id="inicio">
+      <main className={`painel-main min-w-0 flex-1${activeItem === 'Início' ? ' painel-mare' : ''}`} id="inicio">
         <header className="painel-topbar">
           <div>
             <h1>{activeItem || 'Início'}</h1>
@@ -101,7 +100,7 @@ function Painel({
             )}
 
             {erro && (
-              <p role="alert" className="painel-card">
+              <p role="alert" className="mare-aviso-erro">
                 {erro}
               </p>
             )}
@@ -122,7 +121,7 @@ function Painel({
                 <button
                   type="button"
                   onClick={() => onNavegar('Configurações')}
-                  className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#315CF5] px-4 py-2 text-xs font-semibold text-white transition hover:bg-blue-600"
+                  className="mare-botao mare-botao-primario mt-4"
                 >
                   Personalizar Painel
                 </button>
@@ -131,7 +130,7 @@ function Painel({
 
             <div className="painel-area-estudos">
               {(exibirNotas || exibirCalendario || exibirIlhas) && (
-                <div className="painel-coluna-estudos">
+                <div className="painel-coluna">
                   {(exibirNotas || exibirCalendario) && (
                     <div className="painel-grid">
                       {exibirNotas && activeItem === 'Início' && (
@@ -153,7 +152,7 @@ function Painel({
                 </div>
               )}
               {(exibirTarefas || exibirJornada) && (
-                <section className="painel-coluna-tarefas" aria-label="Tarefas e ofensiva">
+                <div className="painel-coluna">
                   {exibirTarefas && (
                     <Tarefas
                       objetivos={objetivos}
@@ -164,13 +163,10 @@ function Painel({
                     />
                   )}
                   {exibirJornada && <CardIntensivoFarol />}
-                </section>
+                </div>
               )}
             </div>
 
-            <section className="mt-6">
-              <MentoriaMentorado />
-            </section>
           </>
         )}
       </main>

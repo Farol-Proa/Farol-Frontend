@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Icon from '../../components/Icon.jsx';
+import DialogoMare from '../../components/DialogoMare.jsx';
 import ChatMentoria from './ChatMentoria.jsx';
 import ReunioesMentoria from './ReunioesMentoria.jsx';
 import OrientacoesMentoria from './OrientacoesMentoria.jsx';
@@ -22,17 +23,20 @@ export default function MentoradoWorkspace({
   const [mentorModal, setMentorModal] = useState(null);
   const [objetivoSolicitacao, setObjetivoSolicitacao] = useState('');
   const [enviando, setEnviando] = useState(false);
+  const [erroSolicitacao, setErroSolicitacao] = useState('');
   const [buscaMentor, setBuscaMentor] = useState('');
   const [mensagemStatus, setMensagemStatus] = useState('');
 
   async function handleSolicitar(e) {
     e.preventDefault();
+    if (enviando) return;
     if (!mentorModal || !objetivoSolicitacao.trim()) {
-      alert('Por favor, descreva seus objetivos e o que espera da mentoria.');
+      setErroSolicitacao('Descreva o que você quer alcançar com a mentoria.');
       return;
     }
 
     setEnviando(true);
+    setErroSolicitacao('');
     try {
       await enviarSolicitacaoMentoria({
         mentorId: mentorModal.id,
@@ -44,7 +48,7 @@ export default function MentoradoWorkspace({
       setTimeout(() => setMensagemStatus(''), 5000);
       onRecarregar();
     } catch (err) {
-      alert(err.message || 'Erro ao enviar solicitação.');
+      setErroSolicitacao(err.message || 'Não foi possível enviar a solicitação. Tente novamente.');
     } finally {
       setEnviando(false);
     }
@@ -84,7 +88,7 @@ export default function MentoradoWorkspace({
   if (!vinculoAtivo && solicitacaoPendente) {
     return (
       <div className="max-w-4xl mx-auto space-y-6 py-6">
-        <div className="p-8 rounded-3xl bg-gradient-to-br from-[#0D1930] to-[#12203E] border border-amber-500/30 shadow-2xl text-slate-100 space-y-4">
+        <div className="p-8 rounded-3xl bg-(--mare-painel) border border-amber-500/30 shadow-2xl text-slate-100 space-y-4">
           <div className="flex items-center gap-3 text-amber-400">
             <span className="p-3 rounded-2xl bg-amber-950/70 border border-amber-800">
               <Icon name="clock" size={26} />
@@ -97,7 +101,7 @@ export default function MentoradoWorkspace({
             </div>
           </div>
 
-          <div className="p-5 rounded-2xl bg-[#070C1E] border border-[#26395C] space-y-3">
+          <div className="p-5 rounded-2xl bg-(--mare-noite) border border-(--mare-contorno) space-y-3">
             <div className="flex items-center justify-between">
               <div>
                 <span className="text-xs text-slate-400">Mentor Escolhido:</span>
@@ -122,7 +126,7 @@ export default function MentoradoWorkspace({
             <button
               type="button"
               onClick={() => handleCancelarSolicitacao(solicitacaoPendente.id)}
-              className="px-4 py-2 rounded-xl border border-rose-800/80 bg-rose-950/40 hover:bg-rose-900/60 text-rose-300 text-sm font-medium transition-colors"
+              className="mare-botao mare-botao-perigo"
             >
               Cancelar Solicitação
             </button>
@@ -153,45 +157,43 @@ export default function MentoradoWorkspace({
           </div>
         )}
 
-        {/* Hero Banner */}
-        <div className="p-8 rounded-3xl bg-gradient-to-r from-[#0D1930] via-[#12203E] to-[#1A2C50] border border-[#26395C] shadow-2xl space-y-3">
-          <span className="px-3 py-1 rounded-full text-xs font-semibold bg-sky-950/80 border border-sky-800 text-sky-300 uppercase tracking-wider">
-            Programa de Mentorias Farol
-          </span>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white">
-            Conecte-se com Mentores Experientes
-          </h1>
-          <p className="text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed">
-            Profissionais voluntários prontos para orientar sua jornada, analisar seus objetivos e
-            ajudar você a acelerar sua carreira e aprendizado.
-          </p>
-
-          <div className="pt-2">
-            <input
-              type="text"
-              value={buscaMentor}
-              onChange={(e) => setBuscaMentor(e.target.value)}
-              placeholder="Buscar mentor por nome, cargo, área ou tecnologia..."
-              className="w-full max-w-md rounded-2xl bg-[#070C1E] border border-[#26395C] px-4 py-3 text-sm text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-500 shadow-inner"
-            />
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 className="text-xl font-bold text-white">Encontre um mentor</h2>
+            <p className="mt-1 text-sm text-farol-muted">Peça orientação a um profissional voluntário.</p>
           </div>
+          {mentoresDisponiveis.length > 0 && (
+            <div className="relative w-full max-w-md">
+              <Icon name="search" size={17} className="mentoria-icone-busca" />
+              <input
+                type="search"
+                aria-label="Buscar mentores"
+                value={buscaMentor}
+                onChange={(e) => setBuscaMentor(e.target.value)}
+                placeholder="Nome, cargo, área ou habilidade"
+                className="mare-campo mentoria-busca"
+              />
+            </div>
+          )}
         </div>
 
         {/* Grid de Mentores */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {mentoresFiltrados.length === 0 ? (
-            <div className="col-span-full p-12 text-center rounded-3xl bg-[#0D1930] border border-[#26395C] text-slate-400">
-              Nenhum mentor encontrado para os critérios pesquisados.
-            </div>
+            <p role="status" className="col-span-full rounded-2xl border border-(--mare-contorno) bg-(--mare-painel) p-6 text-sm text-farol-muted">
+              {mentoresDisponiveis.length === 0
+                ? 'Ainda não há mentores disponíveis. Volte mais tarde para ver novos perfis.'
+                : 'Nenhum mentor corresponde à busca. Tente outro nome, área ou habilidade.'}
+            </p>
           ) : (
             mentoresFiltrados.map((m) => (
               <div
                 key={m.id}
-                className="flex flex-col justify-between p-6 rounded-2xl bg-[#0D1930] border border-[#26395C] hover:border-sky-500/60 transition-all shadow-lg space-y-4"
+                className="flex flex-col justify-between p-6 rounded-2xl bg-(--mare-painel) border border-(--mare-contorno) hover:border-sky-500/60 transition-all space-y-4"
               >
                 <div className="space-y-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white font-bold text-lg shadow-md">
+                    <div className="w-12 h-12 rounded-full mentoria-avatar flex items-center justify-center text-white font-bold text-lg">
                       {(m.nome || 'M').charAt(0).toUpperCase()}
                     </div>
                     <div>
@@ -212,7 +214,7 @@ export default function MentoradoWorkspace({
                       {m.habilidades.slice(0, 4).map((h, i) => (
                         <span
                           key={i}
-                          className="px-2 py-0.5 rounded-md bg-[#12203E] border border-[#1E3156] text-[11px] text-slate-300"
+                          className="px-2 py-0.5 rounded-md bg-[#12203E] border border-(--mare-contorno) text-[11px] text-slate-300"
                         >
                           {h}
                         </span>
@@ -226,7 +228,7 @@ export default function MentoradoWorkspace({
                   )}
                 </div>
 
-                <div className="pt-3 border-t border-[#1E3156] flex items-center justify-between gap-2">
+                <div className="pt-3 border-t border-(--mare-contorno) flex items-center justify-between gap-2">
                   {m.linkedin ? (
                     <a
                       href={m.linkedin}
@@ -241,8 +243,8 @@ export default function MentoradoWorkspace({
 
                   <button
                     type="button"
-                    onClick={() => setMentorModal(m)}
-                    className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-medium text-xs shadow-md transition-all flex items-center gap-1.5"
+                    onClick={() => { setErroSolicitacao(''); setMentorModal(m); }}
+                    className="mare-botao mare-botao-primario"
                   >
                     <span>Solicitar Mentoria</span>
                     <Icon name="arrow-right" size={14} />
@@ -255,65 +257,73 @@ export default function MentoradoWorkspace({
 
         {/* Modal de Solicitação */}
         {mentorModal && (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
-            role="dialog"
-            aria-modal="true"
+          <DialogoMare
+            className="mentoria-modal"
+            aria-labelledby="solicitar-mentoria-titulo"
+            bloqueado={enviando}
+            onFechar={() => setMentorModal(null)}
           >
-            <div className="w-full max-w-lg rounded-2xl border border-[#26395C] bg-[#0D1930] p-6 text-slate-100 shadow-2xl space-y-4">
-              <div className="flex items-center justify-between border-b border-[#1E3156] pb-3">
-                <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                  <Icon name="users" size={20} className="text-sky-400" />
+            <div className="space-y-4">
+              <div className="flex items-center justify-between gap-3 border-b border-(--mare-contorno) pb-3">
+                <h3 id="solicitar-mentoria-titulo" className="flex min-w-0 items-center gap-2 text-lg font-bold text-white">
+                  <Icon name="users" size={20} className="shrink-0 text-sky-400" />
                   Solicitar Mentoria com {mentorModal.nome}
                 </h3>
                 <button
                   type="button"
                   onClick={() => setMentorModal(null)}
-                  className="text-slate-400 hover:text-white"
+                  className="mare-botao mentoria-fechar"
+                  aria-label="Fechar solicitação"
+                  disabled={enviando}
                 >
-                  ✕
+                  <Icon name="close" size={16} />
                 </button>
               </div>
 
               <form onSubmit={handleSolicitar} className="space-y-4">
-                <div className="p-3.5 rounded-xl bg-[#070C1E] border border-[#26395C] text-xs text-slate-300">
+                <div className="p-3.5 rounded-xl bg-(--mare-noite) border border-(--mare-contorno) text-xs text-slate-300">
                   <strong className="block text-slate-100 mb-1">{mentorModal.cargo} • {mentorModal.area}</strong>
                   {mentorModal.bio}
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                  <label htmlFor="objetivo-mentoria" className="block text-xs font-semibold text-slate-300 mb-1">
                     Qual o seu objetivo principal com esta mentoria? *
                   </label>
                   <textarea
+                    id="objetivo-mentoria"
                     rows={4}
                     required
+                    maxLength={1000}
                     value={objetivoSolicitacao}
                     onChange={(e) => setObjetivoSolicitacao(e.target.value)}
                     placeholder="Descreva suas metas, desafios atuais e em quais áreas você mais precisa de orientação..."
-                    className="w-full resize-none rounded-xl bg-[#070C1E] border border-[#26395C] px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-sky-500"
+                    className="mare-campo resize-none"
                   />
                 </div>
 
-                <div className="flex justify-end gap-3 pt-3 border-t border-[#1E3156]">
+                {erroSolicitacao && <p role="alert" className="mare-aviso-erro"><Icon name="alertCircle" size={18} />{erroSolicitacao}</p>}
+
+                <div className="mentoria-acoes-modal">
                   <button
                     type="button"
                     onClick={() => setMentorModal(null)}
-                    className="px-4 py-2 rounded-xl border border-[#26395C] bg-[#1A2C50] text-slate-300 hover:text-white text-sm"
+                    className="mare-botao"
+                    disabled={enviando}
                   >
                     Cancelar
                   </button>
                   <button
                     type="submit"
                     disabled={enviando}
-                    className="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white font-medium text-sm shadow-md"
+                    className="mare-botao mare-botao-primario"
                   >
                     {enviando ? 'Enviando...' : 'Confirmar Envio'}
                   </button>
                 </div>
               </form>
             </div>
-          </div>
+          </DialogoMare>
         )}
       </div>
     );
@@ -329,7 +339,7 @@ export default function MentoradoWorkspace({
   ];
 
   return (
-    <div className="space-y-6">
+    <div className={abaAtiva === 'chat' ? 'mentoria-modo-chat' : 'space-y-6'}>
       {mensagemStatus && (
         <div className="p-4 rounded-xl bg-emerald-950/70 border border-emerald-800 text-emerald-200 text-sm flex items-center gap-2">
           <Icon name="check" size={18} />
@@ -338,34 +348,31 @@ export default function MentoradoWorkspace({
       )}
 
       {/* Menu de Abas do Mentorado */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 border-b border-[#1E3156]">
+      <nav className="mentoria-navegacao" aria-label="Acompanhamento da mentoria">
         {abas.map((aba) => {
           const ativa = abaAtiva === aba.id;
           return (
             <button
               key={aba.id}
               type="button"
+              aria-pressed={ativa}
               onClick={() => setAbaAtiva(aba.id)}
-              className={`px-4 py-2.5 rounded-xl font-medium text-sm flex items-center gap-2 transition-all whitespace-nowrap ${
-                ativa
-                  ? 'bg-sky-600 text-white shadow-md'
-                  : 'text-slate-400 hover:text-slate-200 hover:bg-[#12203E]'
-              }`}
+              className="mentoria-aba"
             >
               <Icon name={aba.icone} size={16} />
               <span>{aba.label}</span>
             </button>
           );
         })}
-      </div>
+      </nav>
 
       {/* Conteúdo das Abas */}
       {abaAtiva === 'visao-geral' && (
         <div className="space-y-6">
           {/* Card do Mentor */}
-          <div className="p-6 rounded-3xl bg-gradient-to-r from-[#0D1930] to-[#15233E] border border-[#26395C] shadow-xl flex flex-wrap items-center justify-between gap-6">
+          <div className="p-6 rounded-3xl bg-(--mare-painel) border border-(--mare-contorno) flex flex-wrap items-center justify-between gap-6">
             <div className="flex items-center gap-4">
-              <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center font-extrabold text-2xl text-white shadow-lg">
+              <div className="w-16 h-16 rounded-full mentoria-avatar flex items-center justify-center font-extrabold text-2xl text-white">
                 {(vinculoAtivo.mentorNome || 'M').charAt(0).toUpperCase()}
               </div>
               <div>
@@ -385,7 +392,7 @@ export default function MentoradoWorkspace({
                   href={vinculoAtivo.linkReuniao}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold text-sm flex items-center gap-2 shadow-md transition-all"
+                  className="mare-botao"
                 >
                   <Icon name="video" size={16} />
                   <span>Entrar na Sala Virtual</span>
@@ -394,7 +401,7 @@ export default function MentoradoWorkspace({
               <button
                 type="button"
                 onClick={() => setAbaAtiva('chat')}
-                className="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold text-sm flex items-center gap-2 shadow-md transition-all"
+                className="mare-botao mare-botao-primario"
               >
                 <Icon name="message-square" size={16} />
                 <span>Abrir Chat</span>
@@ -404,7 +411,7 @@ export default function MentoradoWorkspace({
 
           {/* Cards Rápidos de Status da Mentoria */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="p-5 rounded-2xl bg-[#0D1930] border border-[#26395C] space-y-2 shadow-md">
+            <div className="p-5 rounded-2xl bg-(--mare-painel) border border-(--mare-contorno) space-y-2">
               <span className="text-xs text-slate-400 font-medium">Reuniões e Alinhamentos</span>
               <p className="text-xl font-bold text-white mt-1">Agenda de Mentoria</p>
               <p className="text-xs text-slate-400">
@@ -420,7 +427,7 @@ export default function MentoradoWorkspace({
               </button>
             </div>
 
-            <div className="p-5 rounded-2xl bg-[#0D1930] border border-[#26395C] space-y-2 shadow-md">
+            <div className="p-5 rounded-2xl bg-(--mare-painel) border border-(--mare-contorno) space-y-2">
               <span className="text-xs text-slate-400 font-medium">Orientações do Mentor</span>
               <p className="text-xl font-bold text-white mt-1">Plano de Ação</p>
               <p className="text-xs text-slate-400">
@@ -436,7 +443,7 @@ export default function MentoradoWorkspace({
               </button>
             </div>
 
-            <div className="p-5 rounded-2xl bg-[#0D1930] border border-[#26395C] space-y-2 shadow-md">
+            <div className="p-5 rounded-2xl bg-(--mare-painel) border border-(--mare-contorno) space-y-2">
               <span className="text-xs text-slate-400 font-medium">Comunicação Rápida</span>
               <p className="text-xl font-bold text-white mt-1">Chat Direto</p>
               <p className="text-xs text-slate-400">
@@ -456,9 +463,9 @@ export default function MentoradoWorkspace({
       )}
 
       {abaAtiva === 'meu-mentor' && (
-        <div className="p-8 rounded-3xl bg-[#0D1930] border border-[#26395C] space-y-6 max-w-3xl">
+        <div className="p-8 rounded-3xl bg-(--mare-painel) border border-(--mare-contorno) space-y-6 max-w-3xl">
           <div className="flex items-center gap-4">
-            <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center font-extrabold text-3xl text-white shadow-xl">
+            <div className="w-20 h-20 rounded-full mentoria-avatar flex items-center justify-center font-extrabold text-3xl text-white">
               {(vinculoAtivo.mentorNome || 'M').charAt(0).toUpperCase()}
             </div>
             <div>
@@ -470,7 +477,7 @@ export default function MentoradoWorkspace({
             </div>
           </div>
 
-          <div className="p-4 rounded-xl bg-[#070C1E] border border-[#1E3156] space-y-2">
+          <div className="p-4 rounded-xl bg-(--mare-noite) border border-(--mare-contorno) space-y-2">
             <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
               Objetivo Inicial Acordado
             </h4>
@@ -480,30 +487,30 @@ export default function MentoradoWorkspace({
           </div>
 
           {vinculoAtivo.linkReuniao && (
-            <div className="p-4 rounded-xl bg-[#070C1E] border border-[#1E3156] flex items-center justify-between">
-              <div>
+            <div className="p-4 rounded-xl bg-(--mare-noite) border border-(--mare-contorno) flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
                 <h4 className="text-xs font-semibold text-slate-400">Link Fixo da Sala de Reunião</h4>
-                <p className="text-xs text-sky-300 truncate max-w-sm mt-0.5">{vinculoAtivo.linkReuniao}</p>
+                <p className="text-xs text-sky-300 truncate max-w-full mt-0.5">{vinculoAtivo.linkReuniao}</p>
               </div>
               <a
                 href={vinculoAtivo.linkReuniao}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold"
+                className="mare-botao mare-botao-primario"
               >
                 Abrir Sala
               </a>
             </div>
           )}
 
-          <div className="pt-6 border-t border-[#1E3156] flex justify-between items-center">
+          <div className="pt-6 border-t border-(--mare-contorno) flex flex-wrap justify-between items-center gap-3">
             <span className="text-xs text-slate-500">
               Vínculo iniciado em {new Date(vinculoAtivo.iniciadoEm).toLocaleDateString('pt-BR')}
             </span>
             <button
               type="button"
               onClick={() => handleEncerrarVinculo(vinculoAtivo.id)}
-              className="px-4 py-2 rounded-xl border border-rose-800/80 bg-rose-950/40 hover:bg-rose-900/60 text-rose-300 text-xs font-medium transition-colors"
+              className="mare-botao mare-botao-perigo"
             >
               Encerrar Mentoria
             </button>
@@ -512,14 +519,12 @@ export default function MentoradoWorkspace({
       )}
 
       {abaAtiva === 'chat' && (
-        <div className="h-[750px]">
-          <ChatMentoria
-            vinculoId={vinculoAtivo.id}
-            nomeContato={vinculoAtivo.mentorNome || 'Mentor'}
-            cargoContato={vinculoAtivo.mentorCargo}
-            tituloConversa={`Conversa com ${vinculoAtivo.mentorNome}`}
-          />
-        </div>
+        <ChatMentoria
+          key={vinculoAtivo.id}
+          vinculoId={vinculoAtivo.id}
+          nomeContato={vinculoAtivo.mentorNome || 'Mentor'}
+          cargoContato={vinculoAtivo.mentorCargo || 'Mentor'}
+        />
       )}
 
       {abaAtiva === 'reunioes' && (

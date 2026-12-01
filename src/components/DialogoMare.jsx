@@ -1,12 +1,18 @@
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 
-// showModal isola o restante da página e o navegador devolve o foco ao acionador ao fechar.
 export default function DialogoMare({ children, onFechar, bloqueado = false, className = '', ...props }) {
   const ref = useRef(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialogo = ref.current;
+    const acionador = document.activeElement;
     dialogo.showModal();
-    return () => dialogo.close();
+    return () => {
+      dialogo.close();
+      // O React remove o diálogo ao fechar. Preserve o foco se o acionador ainda existir.
+      if (acionador instanceof HTMLElement && acionador.isConnected) {
+        acionador.focus({ preventScroll: true });
+      }
+    };
   }, []);
 
   return (

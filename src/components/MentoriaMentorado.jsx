@@ -1,10 +1,18 @@
 import { useState, useEffect, useCallback } from "react";
-import { requisicaoAPI } from "../services/api";
+import { usePerfilMentor } from "../pages/Mentoria/perfilMentor.js";
+import {
+  cancelarSolicitacaoMentoria,
+  carregarMentoriaDoMentorado,
+  encerrarVinculoMentoria,
+  enviarSolicitacaoMentoria,
+} from "../services/mentoriaApi";
 
 export default function MentoriaMentorado() {
+  const { perfilMentor } = usePerfilMentor();
   const [vinculoAtivo, setVinculoAtivo] = useState(null);
   const [solicitacaoPendente, setSolicitacaoPendente] = useState(null);
   const [mentores, setMentores] = useState([]);
+  const outrosMentores = mentores.filter((mentor) => String(mentor.id) !== String(perfilMentor?.id));
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
   const [mensagem, setMensagem] = useState("");
@@ -19,22 +27,10 @@ export default function MentoriaMentorado() {
     setErro("");
 
     try {
-      // 1. Verifica vínculo ativo
-      const vinculo = await requisicaoAPI("/mentoria/meu-vinculo");
-      setVinculoAtivo(vinculo || null);
-
-      if (!vinculo) {
-        // 2. Se não tem vínculo ativo, verifica solicitações
-        const solicitacoes = await requisicaoAPI("/mentoria/solicitacoes/minhas");
-        const pendente = solicitacoes.find((s) => s.status === "PENDENTE");
-        setSolicitacaoPendente(pendente || null);
-
-        // 3. Se não tem vínculo nem solicitação pendente, lista mentores disponíveis
-        if (!pendente) {
-          const listaMentores = await requisicaoAPI("/mentoria/mentores");
-          setMentores(listaMentores);
-        }
-      }
+      const dados = await carregarMentoriaDoMentorado();
+      setVinculoAtivo(dados.vinculoAtivo);
+      setSolicitacaoPendente(dados.solicitacaoPendente);
+      setMentores(dados.mentoresDisponiveis);
     } catch (err) {
       setErro(err.message || "Erro ao carregar dados de mentoria.");
     } finally {
@@ -43,16 +39,16 @@ export default function MentoriaMentorado() {
   }, []);
 
   useEffect(() => {
-    carregarDados();
+    let ativo = true;
+    queueMicrotask(() => { if (ativo) carregarDados(); });
+    return () => { ativo = false; };
   }, [carregarDados]);
 
   async function cancelarSolicitacao(id) {
     if (!window.confirm("Deseja realmente cancelar esta solicitação de mentoria?")) return;
 
     try {
-      await requisicaoAPI(`/mentoria/solicitacoes/${id}/cancelar`, {
-        method: "POST",
-      });
+      await cancelarSolicitacaoMentoria(id);
       setMensagem("Solicitação cancelada.");
       setTimeout(() => setMensagem(""), 4000);
       carregarDados();
@@ -65,9 +61,7 @@ export default function MentoriaMentorado() {
     if (!window.confirm("Deseja realmente encerrar sua mentoria? O histórico será preservado.")) return;
 
     try {
-      await requisicaoAPI(`/mentoria/vinculos/${id}/encerrar`, {
-        method: "POST",
-      });
+      await encerrarVinculoMentoria(id);
       setMensagem("Mentoria encerrada com sucesso.");
       setTimeout(() => setMensagem(""), 4000);
       carregarDados();
@@ -85,13 +79,7 @@ export default function MentoriaMentorado() {
 
     setEnviandoSolicitacao(true);
     try {
-      await requisicaoAPI("/mentoria/solicitacoes", {
-        method: "POST",
-        body: JSON.stringify({
-          mentorId: mentorSelecionado.id,
-          objetivo: objetivo.trim(),
-        }),
-      });
+      await enviarSolicitacaoMentoria({ mentorId: mentorSelecionado.id, objetivo: objetivo.trim() });
       setMentorSelecionado(null);
       setObjetivo("");
       setMensagem("Solicitação enviada com sucesso! Aguarde a resposta do mentor.");
@@ -121,12 +109,6 @@ export default function MentoriaMentorado() {
         )}
       </div>
 
-      {erro && (
-        <div className="mb-4 rounded-xl border border-red-800 bg-red-500/10 p-3 text-xs text-red-300">
-          {erro}
-        </div>
-      )}
-
       {mensagem && (
         <div className="mb-4 rounded-xl border border-green-800 bg-green-500/10 p-3 text-xs text-green-300">
           {mensagem}
@@ -135,6 +117,13 @@ export default function MentoriaMentorado() {
 
       {carregando ? (
         <p className="text-xs text-slate-400">Carregando informações de mentoria...</p>
+      ) : erro ? (
+        <div role="alert" className="rounded-xl border border-red-800 bg-red-500/10 p-3 text-xs text-red-300">
+          <p>{erro}</p>
+          <button type="button" onClick={carregarDados} className="mt-2 font-semibold underline">
+            Tentar novamente
+          </button>
+        </div>
       ) : vinculoAtivo ? (
         /* ESTADO 1: MENTORIA ATIVA */
         <div className="rounded-xl border border-[#26395C] bg-[#0D1930] p-5">
@@ -211,13 +200,13 @@ export default function MentoriaMentorado() {
       ) : (
         /* ESTADO 3: DISPONÍVEIS PARA SOLICITAÇÃO */
         <div>
-          {mentores.length === 0 ? (
+          {outrosMentores.length === 0 ? (
             <div className="rounded-xl border border-dashed border-[#26395C] p-6 text-center text-xs text-slate-400">
               Nenhum mentor disponível no momento. Novos mentores voluntários serão adicionados em breve!
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {mentores.map((m) => (
+              {outrosMentores.map((m) => (
                 <div
                   key={m.id}
                   className="flex flex-col justify-between rounded-xl border border-[#1E2F50] bg-[#12203E] p-4 transition hover:border-blue-500/50 hover:bg-[#16254C]"

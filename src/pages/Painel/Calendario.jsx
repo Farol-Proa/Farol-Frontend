@@ -177,18 +177,6 @@ function Calendario({ mesExibido, dataSelecionada, tarefas = [], onMudarMes, onS
         </ul>
       )}
 
-      {dataSelecionada && onNavegar && (
-        <div className="mt-3 flex items-center justify-between border-t border-[#1F2B48] pt-2.5">
-          <span className="text-[11px] text-slate-400">Definir tarefas no mapa:</span>
-          <button
-            type="button"
-            className="cursor-pointer text-xs font-semibold text-yellow-400 transition hover:text-yellow-300"
-            onClick={() => onNavegar('Ilhas')}
-          >
-            Gerenciar nas Ilhas →
-          </button>
-        </div>
-      )}
     </article>
   );
 }

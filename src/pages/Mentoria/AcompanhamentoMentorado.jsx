@@ -103,7 +103,7 @@ export default function AcompanhamentoMentorado({
   if (mentorados.length === 0) {
     return (
       <div className="p-12 rounded-3xl bg-farol-surface border border-farol-border text-center text-slate-400 space-y-4 shadow-xl">
-        <div className="w-16 h-16 rounded-2xl bg-[#070C1E] border border-[#1E3156] text-sky-400 flex items-center justify-center mx-auto shadow-inner">
+        <div className="w-16 h-16 rounded-2xl bg-(--mare-noite) border border-(--mare-contorno) text-sky-400 flex items-center justify-center mx-auto shadow-inner">
           <Icon name="users" size={28} />
         </div>
         <div className="space-y-1">
@@ -150,7 +150,7 @@ export default function AcompanhamentoMentorado({
               <select
                 value={mentoradoId || ''}
                 onChange={(e) => setMentoradoId(Number(e.target.value))}
-                className="rounded-xl bg-[#070C1E] border border-farol-border px-3.5 py-1.5 text-sm sm:text-base font-bold text-white focus:outline-none focus:border-sky-500 shadow-inner"
+                className="mare-campo"
               >
                 {mentorados.map((m) => {
                   const valorOpcao = m.mentoradoId || m.id;
@@ -172,7 +172,7 @@ export default function AcompanhamentoMentorado({
           <button
             type="button"
             onClick={() => onAbrirChat(mentoradoAtual)}
-            className="px-4 py-2 rounded-xl bg-[#1A2C50] hover:bg-sky-600 border border-farol-border text-slate-200 hover:text-white font-medium text-xs flex items-center gap-2 transition-all shadow-md"
+            className="mare-botao"
           >
             <Icon name="message-square" size={14} />
             <span>Chat com Mentorado</span>
@@ -180,7 +180,7 @@ export default function AcompanhamentoMentorado({
           <button
             type="button"
             onClick={() => onCriarOrientacao(mentoradoAtual)}
-            className="px-4 py-2 rounded-xl bg-farol-primary hover:bg-farol-primary-hover text-white font-medium text-xs flex items-center gap-2 transition-all shadow-md"
+            className="mare-botao mare-botao-primario"
           >
             <Icon name="plus" size={14} />
             <span>Registrar Orientação</span>
@@ -210,7 +210,7 @@ export default function AcompanhamentoMentorado({
             <button
               type="button"
               onClick={carregarObjetivos}
-              className="px-4 py-2 bg-rose-900/80 hover:bg-rose-800 text-white rounded-xl text-xs font-semibold shadow-md transition-colors"
+              className="mare-botao mare-botao-perigo"
             >
               Tentar novamente
             </button>
@@ -221,7 +221,7 @@ export default function AcompanhamentoMentorado({
       {/* Estado 3: NENHUM DADO DISPONÍVEL */}
       {!carregando && !erro && listaObjetivos.length === 0 && (
         <div className="p-12 rounded-3xl bg-farol-surface border border-farol-border text-center text-slate-400 space-y-3 shadow-xl">
-          <div className="w-14 h-14 rounded-2xl bg-[#070C1E] border border-[#1E3156] text-slate-400 flex items-center justify-center mx-auto">
+          <div className="w-14 h-14 rounded-2xl bg-(--mare-noite) border border-(--mare-contorno) text-slate-400 flex items-center justify-center mx-auto">
             <Icon name="target" size={24} />
           </div>
           <h4 className="text-base font-bold text-slate-200">Nenhum objetivo cadastrado pelo mentorado</h4>
@@ -242,7 +242,7 @@ export default function AcompanhamentoMentorado({
                 <span className="text-3xl font-extrabold text-white">{percentualGeral}%</span>
                 <span className="text-xs text-slate-400">concluído</span>
               </div>
-              <div className="w-full bg-[#070C1E] h-2 rounded-full overflow-hidden mt-2">
+              <div className="w-full bg-(--mare-noite) h-2 rounded-full overflow-hidden mt-2">
                 <div
                   className="bg-farol-accent h-full rounded-full transition-all duration-500"
                   style={{ width: `${percentualGeral}%` }}
@@ -296,7 +296,7 @@ export default function AcompanhamentoMentorado({
                   key={obj.id}
                   className="p-6 rounded-3xl bg-farol-surface border border-farol-border shadow-lg space-y-5"
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#1E3156] pb-4">
+                  <div className="flex flex-wrap items-start justify-between gap-4 border-b border-(--mare-contorno) pb-4">
                     <div className="space-y-1">
                       <div className="flex items-center gap-2.5">
                         <span className="p-2 rounded-xl bg-sky-950 border border-sky-800 text-sky-400">
@@ -310,11 +310,11 @@ export default function AcompanhamentoMentorado({
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#070C1E] border border-farol-border text-slate-300">
+                      <span className="px-3 py-1 rounded-full text-xs font-semibold bg-(--mare-noite) border border-farol-border text-slate-300">
                         Prioridade: {obj.prioridade || 'MÉDIA'}
                       </span>
                       {prazoObjFormatado && (
-                        <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#070C1E] border border-farol-border text-sky-300">
+                        <span className="px-3 py-1 rounded-full text-xs font-semibold bg-(--mare-noite) border border-farol-border text-sky-300">
                           Prazo: {prazoObjFormatado}
                         </span>
                       )}
@@ -331,7 +331,7 @@ export default function AcompanhamentoMentorado({
                     </h4>
 
                     {etapasDoObj.length === 0 ? (
-                      <p className="text-xs text-slate-500 italic p-3 rounded-xl bg-[#070C1E] border border-[#1E3156]">
+                      <p className="text-xs text-slate-500 italic p-3 rounded-xl bg-(--mare-noite) border border-(--mare-contorno)">
                         Este objetivo ainda não possui ilhas/etapas criadas.
                       </p>
                     ) : (
@@ -349,7 +349,7 @@ export default function AcompanhamentoMentorado({
                           return (
                             <div
                               key={ilha.id}
-                              className="p-4 rounded-2xl bg-[#070C1E] border border-[#1E3156] hover:border-sky-500/50 transition-all space-y-3"
+                              className="p-4 rounded-2xl bg-(--mare-noite) border border-(--mare-contorno) hover:border-sky-500/50 transition-all space-y-3"
                             >
                               <div className="flex items-start justify-between gap-2">
                                 <h5 className="font-semibold text-slate-200 text-sm truncate" title={ilha.titulo || ilha.texto}>
@@ -378,7 +378,7 @@ export default function AcompanhamentoMentorado({
 
                               {/* Tarefas e Tópicos Expandidos */}
                               {isAberta && (
-                                <div className="pt-3 border-t border-[#1E3156] space-y-2.5 max-h-56 overflow-y-auto">
+                                <div className="pt-3 border-t border-(--mare-contorno) space-y-2.5 max-h-56 overflow-y-auto">
                                   {ilhaTotal === 0 && topicosIlha.length === 0 ? (
                                     <p className="text-xs text-slate-500 italic">Nenhuma tarefa ou tópico nesta ilha.</p>
                                   ) : (
@@ -388,7 +388,7 @@ export default function AcompanhamentoMentorado({
                                         return (
                                           <div
                                             key={t.id}
-                                            className="flex items-center gap-2 p-2 rounded-lg bg-farol-surface border border-[#1E3156] text-xs text-slate-300"
+                                            className="flex items-center gap-2 p-2 rounded-lg bg-farol-surface border border-(--mare-contorno) text-xs text-slate-300"
                                           >
                                             <span
                                               className={`w-4 h-4 rounded flex items-center justify-center text-[10px] font-bold shrink-0 ${
@@ -403,7 +403,7 @@ export default function AcompanhamentoMentorado({
                                               {t.titulo}
                                             </span>
                                             {prazoTarefa && (
-                                              <span className="text-[10px] text-slate-400 shrink-0 bg-[#070C1E] px-1.5 py-0.5 rounded">
+                                              <span className="text-[10px] text-slate-400 shrink-0 bg-(--mare-noite) px-1.5 py-0.5 rounded">
                                                 {prazoTarefa}
                                               </span>
                                             )}
@@ -414,7 +414,7 @@ export default function AcompanhamentoMentorado({
                                       {topicosIlha.map((p) => (
                                         <div
                                           key={p.id || p.chave}
-                                          className="flex items-center gap-2 p-1.5 rounded-lg bg-[#070C1E] border border-[#1E3156]/60 text-xs text-slate-400"
+                                          className="flex items-center gap-2 p-1.5 rounded-lg bg-(--mare-noite) border border-(--mare-contorno)/60 text-xs text-slate-400"
                                         >
                                           <span className="text-farol-accent text-[10px]">●</span>
                                           <span className={`flex-1 truncate ${p.concluido ? 'line-through text-slate-500' : ''}`}>

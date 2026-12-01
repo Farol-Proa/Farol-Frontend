@@ -67,18 +67,7 @@
   background-color: rgba(255, 255, 255, 0.1);
 }
 
-.modal-ia-alerta-erro {
-  background-color: rgba(239, 68, 68, 0.12);
-  border: 1px solid rgba(239, 68, 68, 0.3);
-  color: #fca5a5;
-  border-radius: 12px;
-  padding: 12px 16px;
-  font-size: 13px;
-  margin-bottom: 20px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
+.modal-ia-conteudo > .mare-aviso-erro { margin-bottom: 1rem; }
 
 .modal-ia-form {
   display: flex;
@@ -116,40 +105,17 @@
 }
 
 .campo-form-opcao input[type="checkbox"] {
-  width: 16px;
-  height: 16px;
-  margin: 1px 0 0;
-  accent-color: #ffdf36;
-  flex: 0 0 auto;
+  margin-top: 1px;
 }
 
 .campo-form-opcao p {
-  margin: 0 0 0 26px;
+  margin: 0 0 0 calc(1.5rem + 10px);
   color: #94a3b8;
   font-size: 12px;
   line-height: 1.5;
 }
 
-.campo-form input[type="text"],
-.campo-form select,
-.campo-form textarea {
-  background-color: var(--farol-input-bg);
-  border: 1px solid var(--farol-input-border);
-  color: #ffffff;
-  border-radius: 10px;
-  padding: 12px 14px;
-  font-size: 14px;
-  outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
-  font-family: inherit;
-}
-
-.campo-form input[type="text"]:focus,
-.campo-form select:focus,
-.campo-form textarea:focus {
-  border-color: var(--farol-primary);
-  box-shadow: 0 0 0 2px rgba(49, 92, 245, 0.22);
-}
+.campo-form .mare-campo { font-size: .875rem; }
 
 .linha-campos {
   display: flex;
@@ -176,56 +142,12 @@
 
 .modal-ia-acoes {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 12px;
   margin-top: 12px;
   padding-top: 18px;
   border-top: 1px solid var(--farol-border);
-}
-
-.btn-cancelar {
-  background-color: #142244;
-  border: 1px solid var(--farol-border);
-  color: var(--farol-text-secondary);
-  padding: 11px 20px;
-  border-radius: 10px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.15s;
-}
-
-.btn-cancelar:hover {
-  color: #ffffff;
-  background-color: var(--farol-surface-hover);
-  border-color: #3b5cb8;
-}
-
-.btn-gerar-ia {
-  background: var(--farol-primary);
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  padding: 11px 24px;
-  border-radius: 10px;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  box-shadow: 0 3px 0 #1c3a94;
-  transition: transform 0.15s, box-shadow 0.15s, background-color 0.15s;
-}
-
-.btn-gerar-ia:hover {
-  background: var(--farol-primary-hover);
-  transform: translateY(-1px);
-  box-shadow: 0 3px 0 #1c3a94;
-}
-
-.btn-gerar-ia:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 #1c3a94;
 }
 
 /* Estado de Carregamento Animado */
@@ -248,7 +170,7 @@
 }
 
 .farol-icone {
-  font-size: 42px;
+  color: var(--mare-luz);
   z-index: 2;
   animation: pulse 2s infinite ease-in-out;
 }

@@ -48,7 +48,7 @@
 .farol-menu-toggle { display: none; }
 .farol-sidebar-nav {
   flex-shrink: 0;
-  margin-top: 14px;
+  margin: 14px 0 16px;
 }
 
 .farol-sidebar-nav ul {

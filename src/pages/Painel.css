@@ -58,54 +58,6 @@
   -webkit-line-clamp: 2;
 }
 
-.painel .item-tarefa input[type='checkbox'] {
-  display: grid;
-  width: 1.1rem;
-  height: 1.1rem;
-  flex: 0 0 1.1rem;
-  place-content: center;
-  margin: 0;
-  appearance: none;
-  border: 1px solid var(--farol-border-light);
-  border-radius: .35rem;
-  background: var(--farol-input-bg);
-  cursor: pointer;
-  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
-}
-
-.painel .item-tarefa input[type='checkbox']:hover:not(:checked) {
-  border-color: #92b6ff;
-}
-
-.painel .item-tarefa input[type='checkbox']:checked {
-  border-color: var(--farol-beacon);
-  background: var(--farol-beacon);
-}
-
-.painel .item-tarefa input[type='checkbox']::before {
-  width: .3rem;
-  height: .55rem;
-  transform: translateY(-.05rem) rotate(45deg);
-  border-right: 2px solid #14233c;
-  border-bottom: 2px solid #14233c;
-  content: '';
-  opacity: 0;
-}
-
-.painel .item-tarefa input[type='checkbox']:checked::before {
-  opacity: 1;
-}
-
-.painel .item-tarefa input[type='checkbox']:focus-visible {
-  outline: 2px solid var(--farol-focus);
-  outline-offset: 2px;
-}
-
-.painel .item-tarefa input[type='checkbox']:disabled {
-  cursor: wait;
-  opacity: .7;
-}
-
 .painel .tarefa-concluida {
   color: var(--color-farol-text-subtle);
   text-decoration: line-through;
@@ -277,7 +229,12 @@
   gap: 18px;
 }
 
-.painel-coluna-estudos, .painel-coluna-tarefas { display: grid; gap: 18px; min-width: 0; align-content: start; }
+.painel-coluna {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  min-width: 0;
+}
 
 .painel-area-estudos {
   display: grid;
@@ -402,23 +359,21 @@
 
 .painel .painel-card { padding: clamp(1rem, 1.5vw, 1.35rem); }
 .painel .painel-card h3 { font-size: 1.15rem; line-height: 1.25; }
+.painel .painel-mare { background: var(--mare-noite); }
+.painel .painel-mare .painel-card {
+  border-color: var(--mare-contorno);
+  background: var(--mare-painel);
+}
+.painel-mare .painel-welcome { border-color: var(--mare-contorno); }
+.painel-mare > .mare-aviso-erro { margin-bottom: 1.125rem; }
 .painel-section-heading { flex-wrap: wrap; margin-bottom: .85rem; }
 .painel .painel-section-heading h3 { margin: 0; }
 .painel-tarefa-nova {
-  display: grid;
-  width: 2.4rem;
-  height: 2.4rem;
-  place-items: center;
-  border-radius: 50%;
-  color: white;
-  background: var(--farol-primary);
-  box-shadow: 0 3px 0 var(--farol-primary-active);
-  transition: transform 110ms, box-shadow 110ms;
+  inline-size: 2.5rem;
+  padding: 0;
 }
-.painel-tarefa-nova:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--farol-primary-active); }
 .painel-tarefa-destino { display: grid; gap: var(--farol-space); margin-bottom: .875rem; font-size: .85rem; }
-.painel-tarefa-destino select { min-width: 0; width: 100%; padding: .5rem; border: 1px solid var(--farol-border-light); border-radius: .5rem; background: var(--farol-input-bg); }
-.painel-tarefa-destino button { justify-self: start; padding: .4rem 0; color: #b4d0ff; font-weight: 700; }
+.painel-tarefa-destino button { justify-self: start; }
 .painel-tarefas-lista {
   display: grid;
   gap: .45rem;
@@ -464,10 +419,8 @@
 .painel-mapas-vazio p, .painel-mapas-status { color: var(--farol-text-secondary); font-size: .875rem; }
 .painel-area-estudos > :only-child { grid-column: 1 / -1; }
 @media (hover: hover) {
-  .painel-tarefa-nova:hover { background: var(--farol-primary); }
   .painel-mapa:hover { background: #2b5ddf; border-color: #91abff; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .painel-tarefa-nova, .painel-mapa { transition: none; }
-  .painel-tarefa-nova:active { transform: none; }
+  .painel-mapa { transition: none; }
 }

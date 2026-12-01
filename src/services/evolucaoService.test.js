@@ -42,7 +42,9 @@ test('evolucaoService: obterIntervaloAno retorna os 12 meses do ano', () => {
   assert.equal(info.colunasGrafico[11].label, 'Dez');
 });
 
-test('evolucaoService: navegarPeriodoEvolucao avança e retrocede períodos com bloqueio de datas futuras', () => {
+test('evolucaoService: navegarPeriodoEvolucao avança e retrocede períodos com bloqueio de datas futuras', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: new Date(2026, 10, 28, 12) });
+
   // Período passado: semana de 2026-10-12
   const passada = '2026-10-12';
   const infoPassada = obterInformacoesPeriodo('semana', passada);

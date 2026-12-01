@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import Icon from '../../components/Icon';
+import MareCheckbox from '../../components/MareCheckbox';
 
 function Tarefas({ objetivos, onNavegar, tarefas, onAlternarTarefa, onRemoverTarefa }) {
   const [erro, setErro] = useState('');
@@ -43,7 +44,7 @@ function Tarefas({ objetivos, onNavegar, tarefas, onAlternarTarefa, onRemoverTar
     <article className="painel-card min-w-0 p-4">
       <header className="painel-section-heading">
         <h3>Minhas tarefas</h3>
-        <button type="button" className="painel-tarefa-nova" aria-label="Criar tarefa" title="Criar tarefa"
+        <button type="button" className="mare-botao painel-tarefa-nova" aria-label="Criar tarefa" title="Criar tarefa"
           aria-expanded={ilhas.length === 1 ? undefined : escolhendoIlha}
           onClick={() => ilhas.length === 1 ? abrirFormulario(ilhas[0]) : setEscolhendoIlha(!escolhendoIlha)}>
           <Icon name="plus" size={20} />
@@ -56,20 +57,21 @@ function Tarefas({ objetivos, onNavegar, tarefas, onAlternarTarefa, onRemoverTar
           if (ilha) abrirFormulario(ilha);
         }}>
           <label htmlFor="ilha-tarefa">Em qual ilha deseja criar a tarefa?</label>
-          <select id="ilha-tarefa" required value={ilhaId} onChange={(event) => setIlhaId(event.target.value)}>
+          <select className="mare-campo" id="ilha-tarefa" required value={ilhaId} onChange={(event) => setIlhaId(event.target.value)}>
             <option value="">Selecione uma ilha</option>
             {ilhas.map((ilha) => <option key={ilha.id} value={ilha.id}>{ilha.mapa} · {ilha.nome}</option>)}
           </select>
-          <button type="submit">Abrir formulário</button>
+          <button className="mare-botao mare-botao-primario" type="submit">Abrir formulário</button>
         </form>
       ) : (
         <div className="painel-tarefa-destino">
           <p>Crie uma ilha para adicionar sua primeira tarefa.</p>
-          <button type="button" onClick={() => onNavegar('Ilhas')}>Abrir mapas</button>
+          <button className="mare-botao" type="button" onClick={() => onNavegar('Ilhas')}>Abrir mapas</button>
         </div>
       ))}
       {erro && (
-        <p role="alert" className="text-xs text-red-300">
+        <p role="alert" className="mare-aviso-erro mb-3">
+          <Icon name="alertCircle" size={18} />
           {erro}
         </p>
       )}
@@ -81,8 +83,7 @@ function Tarefas({ objetivos, onNavegar, tarefas, onAlternarTarefa, onRemoverTar
           {tarefas.map((tarefa) => (
             <div className="item-tarefa" key={tarefa.id}>
               <label>
-                <input
-                  type="checkbox"
+                <MareCheckbox
                   checked={tarefa.concluida}
                   disabled={tarefasPendentes.has(String(tarefa.id))}
                   onChange={() => executarAcao(tarefa.id, () => onAlternarTarefa(tarefa.id, tarefa.concluida))}

@@ -1,11 +1,9 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { listarMensagensMentoria, enviarMensagemMentoria } from '../../services/mentoriaApi.js';
 import Icon from '../../components/Icon.jsx';
 
 export default function ChatMentoria({
   vinculoId,
-  tituloConversa = 'Conversa com o Mentor',
-  subtitulo = 'Canal direto para tirar dúvidas, alinhar objetivos e trocar orientações',
   nomeContato = 'Mentor',
   cargoContato = '',
 }) {
@@ -15,7 +13,8 @@ export default function ChatMentoria({
   const [novoTexto, setNovoTexto] = useState('');
   const [erro, setErro] = useState('');
 
-  const fimMensagensRef = useRef(null);
+  const listaMensagensRef = useRef(null);
+  const acompanharMensagensRef = useRef(true);
   const usuarioLogado = JSON.parse(sessionStorage.getItem('usuario') || '{}');
   const meuEmail = (usuarioLogado.email || '').toLowerCase();
 
@@ -44,8 +43,10 @@ export default function ChatMentoria({
     return () => clearInterval(timer);
   }, [carregarMensagens]);
 
-  useEffect(() => {
-    fimMensagensRef.current?.scrollIntoView({ behavior: 'smooth' });
+  useLayoutEffect(() => {
+    const lista = listaMensagensRef.current;
+    // Role apenas a conversa e preserve a posição de quem está lendo o histórico.
+    if (acompanharMensagensRef.current) lista.scrollTop = lista.scrollHeight;
   }, [mensagens]);
 
   async function handleEnviar(event) {
@@ -58,6 +59,7 @@ export default function ChatMentoria({
 
     try {
       const enviada = await enviarMensagemMentoria(vinculoId, textoLimpo);
+      acompanharMensagensRef.current = true;
       setMensagens((anteriores) => [...anteriores, enviada]);
       setNovoTexto('');
     } catch (err) {
@@ -68,7 +70,7 @@ export default function ChatMentoria({
   }
 
   function handleKeyDown(event) {
-    if (event.key === 'Enter' && !event.shiftKey) {
+    if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault();
       handleEnviar();
     }
@@ -84,34 +86,17 @@ export default function ChatMentoria({
     }
   }
 
-  function formatarDataCabecalho(dataHoraString) {
-    if (!dataHoraString) return '';
-    try {
-      const d = new Date(dataHoraString);
-      return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
-    } catch {
-      return '';
-    }
-  }
-
   return (
-    <div className="flex flex-col h-full rounded-2xl border border-[#26395C] bg-[#0A1224] overflow-hidden shadow-xl">
+    <section className="mentoria-chat" aria-label={`Conversa com ${nomeContato}`}>
       {/* Cabeçalho do Chat */}
-      <div className="flex items-center justify-between px-6 py-4 bg-[#0D1930] border-b border-[#1E3156]">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-sky-600 to-indigo-500 flex items-center justify-center font-bold text-white shadow-md">
+      <div className="mentoria-chat-cabecalho flex items-center justify-between gap-2 bg-(--mare-painel) border-b border-(--mare-contorno)">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="w-10 h-10 rounded-full mentoria-avatar flex items-center justify-center font-bold text-white">
             {nomeContato.charAt(0).toUpperCase()}
           </div>
-          <div>
-            <h3 className="font-semibold text-slate-100 flex items-center gap-2">
-              {nomeContato}
-              {cargoContato && (
-                <span className="text-xs px-2 py-0.5 rounded-full bg-sky-950/70 border border-sky-800 text-sky-300 font-normal">
-                  {cargoContato}
-                </span>
-              )}
-            </h3>
-            <p className="text-xs text-slate-400">{subtitulo}</p>
+          <div className="min-w-0">
+            <h3 className="truncate font-semibold text-slate-100">{nomeContato}</h3>
+            {cargoContato && <p className="truncate text-xs text-slate-400">{cargoContato}</p>}
           </div>
         </div>
 
@@ -127,7 +112,17 @@ export default function ChatMentoria({
       </div>
 
       {/* Área de Mensagens */}
-      <div className="flex-1 overflow-y-auto p-6 space-y-4 bg-gradient-to-b from-[#0A1224] to-[#070C1E]">
+      <div
+        className="mentoria-chat-mensagens space-y-4"
+        ref={listaMensagensRef}
+        role="region"
+        aria-label="Mensagens"
+        tabIndex={0}
+        onScroll={(event) => {
+          const { scrollHeight, clientHeight, scrollTop } = event.currentTarget;
+          acompanharMensagensRef.current = scrollHeight - clientHeight - scrollTop <= 48;
+        }}
+      >
         {carregando && mensagens.length === 0 ? (
           <div className="flex items-center justify-center h-full text-slate-400 text-sm">
             <span className="animate-spin inline-block mr-2">◌</span> Carregando conversa...
@@ -143,8 +138,8 @@ export default function ChatMentoria({
             </button>
           </div>
         ) : mensagens.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-full text-center text-slate-400 py-12 px-4">
-            <div className="w-14 h-14 rounded-full bg-[#12203E] border border-[#26395C] flex items-center justify-center text-sky-400 mb-3 shadow-inner">
+          <div className="flex min-h-full flex-col items-center justify-center py-3 text-center text-slate-400">
+            <div className="w-14 h-14 rounded-full bg-[#12203E] border border-(--mare-contorno) flex items-center justify-center text-sky-400 mb-3 shadow-inner">
               <Icon name="message-square" size={26} />
             </div>
             <h4 className="text-base font-semibold text-slate-200">Nenhuma mensagem ainda</h4>
@@ -166,7 +161,7 @@ export default function ChatMentoria({
                 <div
                   className={`max-w-[80%] rounded-2xl px-4 py-3 text-sm leading-relaxed shadow-sm break-words whitespace-pre-wrap ${
                     enviadaPorMim
-                      ? 'bg-sky-600 text-white rounded-tr-none'
+                      ? 'bg-(--mare-acao) text-white rounded-tr-none'
                       : 'bg-[#15233E] border border-[#26395C] text-slate-100 rounded-tl-none'
                   }`}
                 >
@@ -176,25 +171,25 @@ export default function ChatMentoria({
             );
           })
         )}
-        <div ref={fimMensagensRef} />
       </div>
 
       {/* Caixa de Digitação */}
-      <form onSubmit={handleEnviar} className="p-4 bg-[#0D1930] border-t border-[#1E3156]">
+      <form onSubmit={handleEnviar} className="mentoria-chat-envio bg-(--mare-painel) border-t border-(--mare-contorno)">
         {erro && <div className="text-xs text-rose-400 mb-2 px-1">{erro}</div>}
         <div className="flex items-end gap-2">
           <textarea
             value={novoTexto}
             onChange={(e) => setNovoTexto(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder={`Escreva uma mensagem para ${nomeContato}... (Enter para enviar)`}
+            aria-label="Mensagem"
+            placeholder="Escreva uma mensagem…"
             rows={2}
-            className="flex-1 resize-none rounded-xl bg-[#070C1E] border border-[#26395C] px-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition-all"
+            className="mare-campo flex-1 resize-none"
           />
           <button
             type="submit"
             disabled={enviando || !novoTexto.trim()}
-            className="px-4 py-3 bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-medium rounded-xl text-sm transition-all shadow-md flex items-center gap-1.5"
+            className="mare-botao mare-botao-primario"
             aria-label="Enviar mensagem"
           >
             <span>{enviando ? 'Enviando...' : 'Enviar'}</span>
@@ -202,6 +197,6 @@ export default function ChatMentoria({
           </button>
         </div>
       </form>
-    </div>
+    </section>
   );
 }

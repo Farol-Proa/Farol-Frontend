@@ -5,6 +5,7 @@ import {
   atualizarStatusReuniao,
 } from '../../services/mentoriaApi.js';
 import Icon from '../../components/Icon.jsx';
+import DialogoMare from '../../components/DialogoMare.jsx';
 
 export default function ReunioesMentoria({
   vinculoId,
@@ -119,7 +120,7 @@ export default function ReunioesMentoria({
   return (
     <div className="space-y-6">
       {/* Top Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 p-5 rounded-2xl bg-[#0D1930] border border-[#26395C]">
+      <div className="flex flex-wrap items-center justify-between gap-4 p-5 rounded-2xl bg-(--mare-painel) border border-(--mare-contorno)">
         <div>
           <h2 className="text-xl font-bold text-slate-100 flex items-center gap-2">
             <Icon name="calendar" size={22} className="text-sky-400" />
@@ -135,9 +136,10 @@ export default function ReunioesMentoria({
             type="button"
             onClick={() => {
               setLinkReuniao(linkPadrao || '');
+              setErro('');
               setModalAberto(true);
             }}
-            className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white font-medium text-sm flex items-center gap-2 shadow-lg transition-all"
+            className="mare-botao mare-botao-primario"
           >
             <Icon name="plus" size={16} />
             <span>Agendar Reunião</span>
@@ -152,8 +154,9 @@ export default function ReunioesMentoria({
         </div>
       )}
 
-      {erro && (
-        <div className="p-4 rounded-xl bg-rose-950/60 border border-rose-800 text-rose-200 text-sm">
+      {erro && !modalAberto && (
+        <div role="alert" className="mare-aviso-erro">
+          <Icon name="alertCircle" size={18} />
           {erro}
         </div>
       )}
@@ -172,14 +175,14 @@ export default function ReunioesMentoria({
             </h3>
 
             {proximasReunioes.length === 0 ? (
-              <div className="p-8 rounded-2xl bg-[#0D1930]/70 border border-[#26395C] text-center text-slate-400 text-sm">
+              <div className="p-8 rounded-2xl bg-(--mare-painel)/70 border border-(--mare-contorno) text-center text-slate-400 text-sm">
                 Nenhuma reunião futura agendada no momento.
               </div>
             ) : (
               proximasReunioes.map((r) => (
                 <div
                   key={r.id}
-                  className="p-5 rounded-2xl bg-[#0D1930] border border-[#26395C] hover:border-sky-500/50 transition-all shadow-md space-y-3"
+                  className="p-5 rounded-2xl bg-(--mare-painel) border border-(--mare-contorno) hover:border-sky-500/50 transition-all space-y-3"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <h4 className="font-semibold text-slate-100 text-base">{r.titulo}</h4>
@@ -198,7 +201,7 @@ export default function ReunioesMentoria({
                   </div>
 
                   {r.pauta && (
-                    <div className="p-3 rounded-xl bg-[#070C1E] border border-[#1E3156] text-xs text-slate-300 leading-relaxed">
+                    <div className="p-3 rounded-xl bg-(--mare-noite) border border-(--mare-contorno) text-xs text-slate-300 leading-relaxed">
                       <strong className="text-slate-400 block mb-1">Pauta / Tópicos:</strong>
                       {r.pauta}
                     </div>
@@ -210,7 +213,7 @@ export default function ReunioesMentoria({
                         href={r.linkReuniao}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                        className="mare-botao mare-botao-primario"
                       >
                         <Icon name="video" size={14} />
                         <span>Entrar na Reunião</span>
@@ -223,7 +226,7 @@ export default function ReunioesMentoria({
                       <button
                         type="button"
                         onClick={() => handleMudarStatus(r.id, 'REALIZADA')}
-                        className="px-2.5 py-1 rounded-lg bg-[#1A2C50] hover:bg-emerald-900/60 text-slate-300 hover:text-emerald-300 border border-[#26395C] text-xs transition-colors"
+                        className="mare-botao"
                         title="Marcar como realizada"
                       >
                         Concluir
@@ -231,7 +234,7 @@ export default function ReunioesMentoria({
                       <button
                         type="button"
                         onClick={() => handleMudarStatus(r.id, 'CANCELADA')}
-                        className="px-2.5 py-1 rounded-lg bg-[#1A2C50] hover:bg-rose-900/60 text-slate-300 hover:text-rose-300 border border-[#26395C] text-xs transition-colors"
+                        className="mare-botao mare-botao-perigo"
                         title="Cancelar reunião"
                       >
                         Cancelar
@@ -251,7 +254,7 @@ export default function ReunioesMentoria({
             </h3>
 
             {reunioesPassadasOuFinalizadas.length === 0 ? (
-              <div className="p-8 rounded-2xl bg-[#0D1930]/40 border border-[#1E3156] text-center text-slate-500 text-sm">
+              <div className="p-8 rounded-2xl bg-(--mare-painel)/40 border border-(--mare-contorno) text-center text-slate-500 text-sm">
                 Nenhum histórico anterior de reuniões.
               </div>
             ) : (
@@ -261,7 +264,7 @@ export default function ReunioesMentoria({
                 return (
                   <div
                     key={r.id}
-                    className="p-4 rounded-xl bg-[#0D1930]/60 border border-[#1E3156] space-y-2 opacity-85"
+                    className="p-4 rounded-xl bg-(--mare-painel)/60 border border-(--mare-contorno) space-y-2 opacity-85"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <h4 className="font-medium text-slate-300 text-sm">{r.titulo}</h4>
@@ -283,7 +286,7 @@ export default function ReunioesMentoria({
                     </p>
 
                     {r.pauta && (
-                      <p className="text-xs text-slate-400 italic bg-[#070C1E]/50 p-2 rounded-lg border border-[#1E3156]/50">
+                      <p className="text-xs text-slate-400 italic bg-(--mare-noite)/50 p-2 rounded-lg border border-(--mare-contorno)/50">
                         {r.pauta}
                       </p>
                     )}
@@ -297,21 +300,23 @@ export default function ReunioesMentoria({
 
       {/* Modal de Agendamento */}
       {modalAberto && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
-          role="dialog"
-          aria-modal="true"
+        <DialogoMare
+          className="mentoria-modal"
+          aria-labelledby="agendar-reuniao-titulo"
+          bloqueado={salvando}
+          onFechar={() => setModalAberto(false)}
         >
-          <div className="w-full max-w-lg rounded-2xl border border-[#26395C] bg-[#0D1930] p-6 text-slate-100 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-[#1E3156] pb-3">
-              <h3 className="text-lg font-bold text-white flex items-center gap-2">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between border-b border-(--mare-contorno) pb-3">
+              <h3 id="agendar-reuniao-titulo" className="text-lg font-bold text-white flex items-center gap-2">
                 <Icon name="calendar" size={20} className="text-sky-400" />
                 Agendar Reunião de Mentoria
               </h3>
               <button
                 type="button"
                 onClick={() => setModalAberto(false)}
-                className="text-slate-400 hover:text-white"
+                className="mare-botao mentoria-fechar"
+                disabled={salvando}
                 aria-label="Fechar modal"
               >
                 ✕
@@ -320,41 +325,44 @@ export default function ReunioesMentoria({
 
             <form onSubmit={handleAgendar} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                <label htmlFor="reuniao-titulo" className="block text-xs font-semibold text-slate-300 mb-1">
                   Título da Reunião *
                 </label>
                 <input
+                  id="reuniao-titulo"
                   type="text"
                   required
                   value={titulo}
                   onChange={(e) => setTitulo(e.target.value)}
                   placeholder="Ex: Alinhamento de Metas e Revisão do Mapa"
-                  className="w-full rounded-xl bg-[#070C1E] border border-[#26395C] px-3.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-sky-500"
+                  className="mare-campo"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                  <label htmlFor="reuniao-dataHora" className="block text-xs font-semibold text-slate-300 mb-1">
                     Data e Hora *
                   </label>
                   <input
+                    id="reuniao-dataHora"
                     type="datetime-local"
                     required
                     value={dataHora}
                     onChange={(e) => setDataHora(e.target.value)}
-                    className="w-full rounded-xl bg-[#070C1E] border border-[#26395C] px-3.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-sky-500"
+                    className="mare-campo"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                  <label htmlFor="reuniao-duracaoMinutos" className="block text-xs font-semibold text-slate-300 mb-1">
                     Duração (minutos)
                   </label>
                   <select
+                    id="reuniao-duracaoMinutos"
                     value={duracaoMinutos}
                     onChange={(e) => setDuracaoMinutos(e.target.value)}
-                    className="w-full rounded-xl bg-[#070C1E] border border-[#26395C] px-3.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-sky-500"
+                    className="mare-campo"
                   >
                     <option value={30}>30 minutos</option>
                     <option value={45}>45 minutos</option>
@@ -365,50 +373,55 @@ export default function ReunioesMentoria({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                <label htmlFor="reuniao-linkReuniao" className="block text-xs font-semibold text-slate-300 mb-1">
                   Link da Videoconferência (Google Meet, Zoom, etc.)
                 </label>
                 <input
+                  id="reuniao-linkReuniao"
                   type="url"
                   value={linkReuniao}
                   onChange={(e) => setLinkReuniao(e.target.value)}
                   placeholder="https://meet.google.com/..."
-                  className="w-full rounded-xl bg-[#070C1E] border border-[#26395C] px-3.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-sky-500"
+                  className="mare-campo"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                <label htmlFor="reuniao-pauta" className="block text-xs font-semibold text-slate-300 mb-1">
                   Pauta e Tópicos a Discutir
                 </label>
                 <textarea
+                  id="reuniao-pauta"
                   rows={3}
                   value={pauta}
                   onChange={(e) => setPauta(e.target.value)}
                   placeholder="Dúvidas específicas, feedback sobre tarefas, próximos passos..."
-                  className="w-full resize-none rounded-xl bg-[#070C1E] border border-[#26395C] px-3.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-sky-500"
+                  className="mare-campo resize-none"
                 />
               </div>
 
-              <div className="flex justify-end gap-3 pt-3 border-t border-[#1E3156]">
+              {erro && <p role="alert" className="mare-aviso-erro"><Icon name="alertCircle" size={18} />{erro}</p>}
+
+              <div className="mentoria-acoes-modal">
                 <button
                   type="button"
                   onClick={() => setModalAberto(false)}
-                  className="px-4 py-2 rounded-xl border border-[#26395C] bg-[#1A2C50] text-slate-300 hover:text-white text-sm"
+                  className="mare-botao"
+                  disabled={salvando}
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={salvando}
-                  className="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white font-medium text-sm shadow-md"
+                  className="mare-botao mare-botao-primario"
                 >
                   {salvando ? 'Salvando...' : 'Confirmar Agendamento'}
                 </button>
               </div>
             </form>
           </div>
-        </div>
+        </DialogoMare>
       )}
     </div>
   );

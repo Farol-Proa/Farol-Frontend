@@ -5,6 +5,7 @@ import {
   atualizarStatusOrientacao,
 } from '../../services/mentoriaApi.js';
 import Icon from '../../components/Icon.jsx';
+import DialogoMare from '../../components/DialogoMare.jsx';
 
 export default function OrientacoesMentoria({
   vinculoId,
@@ -125,7 +126,7 @@ export default function OrientacoesMentoria({
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="flex flex-wrap items-center justify-between gap-4 p-5 rounded-2xl bg-[#0D1930] border border-[#26395C]">
+      <div className="flex flex-wrap items-center justify-between gap-4 p-5 rounded-2xl bg-(--mare-painel) border border-(--mare-contorno)">
         <div>
           <h2 className="text-xl font-bold text-slate-100 flex items-center gap-2">
             <Icon name="target" size={22} className="text-sky-400" />
@@ -140,7 +141,7 @@ export default function OrientacoesMentoria({
           <select
             value={filtroStatus}
             onChange={(e) => setFiltroStatus(e.target.value)}
-            className="rounded-xl bg-[#070C1E] border border-[#26395C] px-3 py-2 text-xs text-slate-200 focus:outline-none"
+            className="mare-campo mentoria-campo-compacto"
           >
             <option value="TODAS">Todos os Status</option>
             <option value="PENDENTE">Pendentes</option>
@@ -151,8 +152,8 @@ export default function OrientacoesMentoria({
           {ehMentor && (
             <button
               type="button"
-              onClick={() => setModalAberto(true)}
-              className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white font-medium text-sm flex items-center gap-2 shadow-lg transition-all"
+              onClick={() => { setErro(''); setModalAberto(true); }}
+              className="mare-botao mare-botao-primario"
             >
               <Icon name="plus" size={16} />
               <span>Nova Orientação</span>
@@ -168,8 +169,9 @@ export default function OrientacoesMentoria({
         </div>
       )}
 
-      {erro && (
-        <div className="p-4 rounded-xl bg-rose-950/60 border border-rose-800 text-rose-200 text-sm">
+      {erro && !modalAberto && (
+        <div role="alert" className="mare-aviso-erro">
+          <Icon name="alertCircle" size={18} />
           {erro}
         </div>
       )}
@@ -179,7 +181,7 @@ export default function OrientacoesMentoria({
           <span className="animate-spin inline-block mr-2">◌</span> Carregando orientações...
         </div>
       ) : orientacoesFiltradas.length === 0 ? (
-        <div className="p-12 rounded-2xl bg-[#0D1930]/70 border border-[#26395C] text-center text-slate-400 space-y-2">
+        <div className="p-12 rounded-2xl bg-(--mare-painel)/70 border border-(--mare-contorno) text-center text-slate-400 space-y-2">
           <p className="text-base font-semibold text-slate-300">Nenhuma orientação encontrada</p>
           <p className="text-sm">
             {ehMentor
@@ -192,7 +194,7 @@ export default function OrientacoesMentoria({
           {orientacoesFiltradas.map((o) => (
             <div
               key={o.id}
-              className="p-5 rounded-2xl bg-[#0D1930] border border-[#26395C] hover:border-sky-500/50 transition-all shadow-md space-y-3"
+              className="p-5 rounded-2xl bg-(--mare-painel) border border-(--mare-contorno) hover:border-sky-500/50 transition-all space-y-3"
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="space-y-1">
@@ -209,13 +211,13 @@ export default function OrientacoesMentoria({
                 </div>
 
                 {o.prazo && (
-                  <span className="text-xs text-slate-400 bg-[#070C1E] px-2.5 py-1 rounded-lg border border-[#1E3156]">
+                  <span className="text-xs text-slate-400 bg-(--mare-noite) px-2.5 py-1 rounded-lg border border-(--mare-contorno)">
                     Prazo sugerido: {o.prazo}
                   </span>
                 )}
               </div>
 
-              <div className="text-sm text-slate-200 leading-relaxed whitespace-pre-wrap bg-[#070C1E]/60 p-4 rounded-xl border border-[#1E3156]">
+              <div className="text-sm text-slate-200 leading-relaxed whitespace-pre-wrap bg-(--mare-noite)/60 p-4 rounded-xl border border-(--mare-contorno)">
                 {o.conteudo}
               </div>
 
@@ -227,13 +229,13 @@ export default function OrientacoesMentoria({
               )}
 
               {/* Ações de Status */}
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#1E3156]">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-(--mare-contorno)">
                 <span className="text-xs text-slate-400 mr-2">Alterar status:</span>
                 {o.status !== 'PENDENTE' && (
                   <button
                     type="button"
                     onClick={() => handleMudarStatus(o.id, 'PENDENTE')}
-                    className="px-2.5 py-1 rounded-lg bg-[#1A2C50] text-slate-300 hover:text-white border border-[#26395C] text-xs transition-colors"
+                    className="mare-botao"
                   >
                     Pendente
                   </button>
@@ -264,21 +266,23 @@ export default function OrientacoesMentoria({
 
       {/* Modal Criar Orientação */}
       {modalAberto && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
-          role="dialog"
-          aria-modal="true"
+        <DialogoMare
+          className="mentoria-modal"
+          aria-labelledby="registrar-orientacao-titulo"
+          bloqueado={salvando}
+          onFechar={() => setModalAberto(false)}
         >
-          <div className="w-full max-w-xl rounded-2xl border border-[#26395C] bg-[#0D1930] p-6 text-slate-100 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-[#1E3156] pb-3">
-              <h3 className="text-lg font-bold text-white flex items-center gap-2">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between border-b border-(--mare-contorno) pb-3">
+              <h3 id="registrar-orientacao-titulo" className="text-lg font-bold text-white flex items-center gap-2">
                 <Icon name="plus" size={20} className="text-sky-400" />
                 Registrar Nova Orientação de Mentoria
               </h3>
               <button
                 type="button"
                 onClick={() => setModalAberto(false)}
-                className="text-slate-400 hover:text-white"
+                className="mare-botao mentoria-fechar"
+                disabled={salvando}
                 aria-label="Fechar modal"
               >
                 ✕
@@ -287,55 +291,59 @@ export default function OrientacoesMentoria({
 
             <form onSubmit={handleCriar} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                <label htmlFor="orientacao-titulo" className="block text-xs font-semibold text-slate-300 mb-1">
                   Título da Orientação *
                 </label>
                 <input
+                  id="orientacao-titulo"
                   type="text"
                   required
                   value={titulo}
                   onChange={(e) => setTitulo(e.target.value)}
                   placeholder="Ex: Reforçar testes automatizados e arquitetura em camadas"
-                  className="w-full rounded-xl bg-[#070C1E] border border-[#26395C] px-3.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-sky-500"
+                  className="mare-campo"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                <label htmlFor="orientacao-conteudo" className="block text-xs font-semibold text-slate-300 mb-1">
                   Conteúdo / Diagnóstico e Orientações *
                 </label>
                 <textarea
+                  id="orientacao-conteudo"
                   required
                   rows={4}
                   value={conteudo}
                   onChange={(e) => setConteudo(e.target.value)}
                   placeholder="Descreva detalhadamente o feedback, pontos a melhorar e o raciocínio por trás da recomendação..."
-                  className="w-full resize-none rounded-xl bg-[#070C1E] border border-[#26395C] px-3.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-sky-500"
+                  className="mare-campo resize-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                <label htmlFor="orientacao-recomendacoes" className="block text-xs font-semibold text-slate-300 mb-1">
                   Passos Práticos / Recomendações
                 </label>
                 <textarea
+                  id="orientacao-recomendacoes"
                   rows={3}
                   value={recomendacoes}
                   onChange={(e) => setRecomendacoes(e.target.value)}
                   placeholder="1. Ler artigo tal; 2. Fazer exercício X; 3. Submeter PR..."
-                  className="w-full resize-none rounded-xl bg-[#070C1E] border border-[#26395C] px-3.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-sky-500"
+                  className="mare-campo resize-none"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                  <label htmlFor="orientacao-objetivoId" className="block text-xs font-semibold text-slate-300 mb-1">
                     Vincular a Objetivo do Mentorado (Opcional)
                   </label>
                   <select
+                    id="orientacao-objetivoId"
                     value={objetivoId}
                     onChange={(e) => setObjetivoId(e.target.value)}
-                    className="w-full rounded-xl bg-[#070C1E] border border-[#26395C] px-3.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-sky-500"
+                    className="mare-campo"
                   >
                     <option value="">Nenhum objetivo vinculado</option>
                     {objetivosDisponiveis.map((obj) => (
@@ -347,37 +355,41 @@ export default function OrientacoesMentoria({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                  <label htmlFor="orientacao-prazo" className="block text-xs font-semibold text-slate-300 mb-1">
                     Prazo Sugerido
                   </label>
                   <input
+                    id="orientacao-prazo"
                     type="date"
                     value={prazo}
                     onChange={(e) => setPrazo(e.target.value)}
-                    className="w-full rounded-xl bg-[#070C1E] border border-[#26395C] px-3.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-sky-500"
+                    className="mare-campo"
                   />
                 </div>
               </div>
 
-              <div className="flex justify-end gap-3 pt-3 border-t border-[#1E3156]">
+              {erro && <p role="alert" className="mare-aviso-erro"><Icon name="alertCircle" size={18} />{erro}</p>}
+
+              <div className="mentoria-acoes-modal">
                 <button
                   type="button"
                   onClick={() => setModalAberto(false)}
-                  className="px-4 py-2 rounded-xl border border-[#26395C] bg-[#1A2C50] text-slate-300 hover:text-white text-sm"
+                  className="mare-botao"
+                  disabled={salvando}
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={salvando}
-                  className="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white font-medium text-sm shadow-md"
+                  className="mare-botao mare-botao-primario"
                 >
                   {salvando ? 'Salvando...' : 'Salvar Orientação'}
                 </button>
               </div>
             </form>
           </div>
-        </div>
+        </DialogoMare>
       )}
     </div>
   );

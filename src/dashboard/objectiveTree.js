@@ -28,6 +28,7 @@ export function mapearArvoreObjetivos(objetivos = []) {
     prazo: objetivo.prazo,
     prioridade: objetivo.prioridade,
     progresso: objetivo.progresso,
+    destinoFinal: objetivo.destinoFinal,
     conexoes: (objetivo.conexoes ?? []).map((conexao) => ({
       id: conexao.id,
       origemEtapaId: conexao.origemEtapaId ?? conexao.origemId,

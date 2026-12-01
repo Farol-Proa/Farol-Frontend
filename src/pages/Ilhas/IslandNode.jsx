@@ -1,5 +1,6 @@
-import { Handle, Position } from '@xyflow/react';
+import { Position } from '@xyflow/react';
 import Icon from '../../components/Icon';
+import RoadmapConnector from './RoadmapConnector';
 
 const statusLabel = {
   done: 'Concluída',
@@ -23,34 +24,16 @@ function StatusBadge({ status }) {
   );
 }
 
-function ativarConector(event) {
-  if (event.key !== 'Enter' && event.key !== ' ') return;
-  event.preventDefault();
-  event.stopPropagation();
-  event.currentTarget.click();
-}
-
 function IslandNode({ data, selected, isConnectable }) {
   // Os valores são demonstrativos; limitar a divisão evita NaN quando total for zero.
   const percent = Number.isFinite(data.percentual) ? data.percentual : null;
   // Repetir as formas por índice dá variedade sem exigir uma forma específica nos dados de cada ilha.
   const shape = islandShapes[data.index % islandShapes.length];
-  const controlesConexao = {
-    className: 'roadmap-handle',
-    isConnectable,
-    role: 'button',
-    tabIndex: isConnectable ? 0 : -1,
-    'aria-hidden': !isConnectable,
-    onKeyDown: ativarConector,
-  };
 
   return (
     <div className="island-node-wrap">
-      <Handle {...controlesConexao} type="target" position={Position.Left}
-        isConnectableStart={false} isConnectableEnd={isConnectable}
-        aria-label={`Entrada de conexão de ${data.title}`}>
-        <span className="roadmap-connector-marker" aria-hidden="true" />
-      </Handle>
+      <RoadmapConnector type="target" position={Position.Left} ativo={isConnectable}
+        label={`Entrada de conexão de ${data.title}`} />
       <div className={`island-glow ${data.status}`} aria-hidden="true" />
       <div
         role="button"
@@ -100,11 +83,8 @@ function IslandNode({ data, selected, isConnectable }) {
           <Icon name="sailboat" size={20} />
         </span>
       )}
-      <Handle {...controlesConexao} type="source" position={Position.Right}
-        isConnectableStart={isConnectable} isConnectableEnd={false}
-        aria-label={`Saída de conexão de ${data.title}`}>
-        <span className="roadmap-connector-marker" aria-hidden="true" />
-      </Handle>
+      <RoadmapConnector type="source" position={Position.Right} ativo={isConnectable}
+        label={`Saída de conexão de ${data.title}`} />
     </div>
   );
 }

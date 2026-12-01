@@ -1,5 +1,16 @@
 import { requisicaoAPI } from './api.js';
 
+export function candidatarMentor(dadosProfissionais) {
+  return requisicaoAPI('/mentoria/cadastro', {
+    method: 'POST',
+    body: JSON.stringify(dadosProfissionais),
+  });
+}
+
+export function solicitarAnaliseMentor() {
+  return requisicaoAPI('/mentoria/solicitar-analise', { method: 'POST' });
+}
+
 export async function obterPerfilMentorAtual() {
   try {
     return await requisicaoAPI('/mentoria/perfil-atual');
@@ -19,6 +30,18 @@ export async function listarMentoresDisponiveis() {
 
 export async function listarMinhasSolicitacoes() {
   return await requisicaoAPI('/mentoria/solicitacoes/minhas');
+}
+
+export async function carregarMentoriaDoMentorado() {
+  const vinculoAtivo = await obterVinculoAtivoMentorado();
+  if (vinculoAtivo) {
+    return { vinculoAtivo, solicitacaoPendente: null, mentoresDisponiveis: [] };
+  }
+
+  const solicitacoes = (await listarMinhasSolicitacoes()) ?? [];
+  const solicitacaoPendente = solicitacoes.find((item) => item.status === 'PENDENTE') ?? null;
+  const mentoresDisponiveis = solicitacaoPendente ? [] : (await listarMentoresDisponiveis()) ?? [];
+  return { vinculoAtivo: null, solicitacaoPendente, mentoresDisponiveis };
 }
 
 export async function enviarSolicitacaoMentoria({ mentorId, objetivo }) {

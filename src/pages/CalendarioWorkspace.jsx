@@ -55,11 +55,6 @@ function CalendarioWorkspace({
     return agruparTarefasPorData(tarefasFiltradas);
   }, [tarefasFiltradas]);
 
-  // Contadores globais das tarefas filtradas
-  const totalTarefas = tarefasFiltradas.length;
-  const concluidasCount = tarefasFiltradas.filter((t) => t.concluida).length;
-  const pendentesCount = totalTarefas - concluidasCount;
-
   // Navegação de período do topo
   function irParaHoje() {
     setDataReferenciaCivil(hojeCivil);
@@ -123,7 +118,7 @@ function CalendarioWorkspace({
           <div className="cal-topbar-info">
             <span className="cal-eyebrow">
               <Icon name="calendar" size={13} />
-              Agenda & Prazos • Calendário do Farol
+              Calendário
             </span>
             <div className="cal-title-row">
               <h2 className="cal-periodo-titulo">
@@ -133,7 +128,7 @@ function CalendarioWorkspace({
               <div className="cal-nav-buttons">
                 <button
                   type="button"
-                  className="cal-btn-hoje"
+                  className="mare-botao mare-botao-primario"
                   onClick={irParaHoje}
                   title="Voltar para a data de hoje"
                 >
@@ -141,21 +136,21 @@ function CalendarioWorkspace({
                 </button>
                 <button
                   type="button"
-                  className="cal-btn-nav"
+                  className="mare-botao cal-btn-nav"
                   onClick={() => mudarPeriodo(-1)}
                   aria-label="Período anterior"
                   title="Período anterior"
                 >
-                  ‹
+                  <Icon name="arrowLeft" size={15} />
                 </button>
                 <button
                   type="button"
-                  className="cal-btn-nav"
+                  className="mare-botao cal-btn-nav"
                   onClick={() => mudarPeriodo(1)}
                   aria-label="Próximo período"
                   title="Próximo período"
                 >
-                  ›
+                  <Icon name="arrowRight" size={15} />
                 </button>
               </div>
             </div>
@@ -164,10 +159,11 @@ function CalendarioWorkspace({
           <div className="cal-topbar-actions">
             {/* Campo de busca de tarefas */}
             <div className="cal-search-box">
+              <Icon name="search" size={17} className="cal-search-leading" />
               <input
                 type="text"
-                className="cal-search-input"
-                placeholder="Buscar tarefas por título..."
+                className="mare-campo cal-search-input"
+                placeholder="Buscar tarefas ou ilhas"
                 value={termoBusca}
                 onChange={(e) => setTermoBusca(e.target.value)}
                 onKeyDown={(e) => {
@@ -183,7 +179,7 @@ function CalendarioWorkspace({
                   aria-label="Limpar busca"
                   title="Limpar busca"
                 >
-                  ✕
+                  <Icon name="close" size={16} />
                 </button>
               )}
             </div>
@@ -193,6 +189,7 @@ function CalendarioWorkspace({
               <button
                 type="button"
                 className={`cal-view-tab ${visualizacao === 'dia' ? 'active' : ''}`}
+                aria-pressed={visualizacao === 'dia'}
                 onClick={() => setVisualizacao('dia')}
               >
                 Dia
@@ -200,6 +197,7 @@ function CalendarioWorkspace({
               <button
                 type="button"
                 className={`cal-view-tab ${visualizacao === 'semana' ? 'active' : ''}`}
+                aria-pressed={visualizacao === 'semana'}
                 onClick={() => setVisualizacao('semana')}
               >
                 Semana
@@ -207,6 +205,7 @@ function CalendarioWorkspace({
               <button
                 type="button"
                 className={`cal-view-tab ${visualizacao === 'mes' ? 'active' : ''}`}
+                aria-pressed={visualizacao === 'mes'}
                 onClick={() => setVisualizacao('mes')}
               >
                 Mês
@@ -214,6 +213,7 @@ function CalendarioWorkspace({
               <button
                 type="button"
                 className={`cal-view-tab ${visualizacao === 'ano' ? 'active' : ''}`}
+                aria-pressed={visualizacao === 'ano'}
                 onClick={() => setVisualizacao('ano')}
               >
                 Ano
@@ -223,8 +223,10 @@ function CalendarioWorkspace({
             {/* Alternar barra lateral interna */}
             <button
               type="button"
-              className="cal-btn-toggle-aside"
+              className="mare-botao cal-btn-toggle-aside"
               onClick={() => setBarraLateralAberta((prev) => !prev)}
+              aria-expanded={barraLateralAberta}
+              aria-controls="cal-painel-dia"
               aria-label={barraLateralAberta ? 'Ocultar barra lateral interna' : 'Exibir barra lateral interna'}
               title={barraLateralAberta ? 'Ocultar barra lateral interna' : 'Exibir barra lateral interna'}
             >
@@ -237,7 +239,7 @@ function CalendarioWorkspace({
         {/* Área de conteúdo: Barra lateral interna + Área de trabalho */}
         <div className="cal-content">
           {/* Barra lateral interna com Mini Calendário e Tarefas do Dia Selecionado */}
-          <aside className={`cal-aside ${barraLateralAberta ? '' : 'collapsed'}`}>
+          <aside id="cal-painel-dia" className={`cal-aside ${barraLateralAberta ? '' : 'collapsed'}`}>
             <div className="cal-mini-box">
               <div className="cal-mini-header">
                 <span className="cal-mini-title">
@@ -360,7 +362,7 @@ function CalendarioWorkspace({
 
                           <button
                             type="button"
-                            className="cal-btn-ilha"
+                            className="mare-botao cal-btn-ilha"
                             onClick={() =>
                               onNavegar('Ilhas', {
                                 objetivoId: tarefa.objetivoId,
@@ -427,7 +429,7 @@ function CalendarioWorkspace({
 
                         <button
                           type="button"
-                          className="cal-btn-ilha"
+                          className="mare-botao cal-btn-ilha"
                           onClick={() =>
                             onNavegar('Ilhas', {
                               objetivoId: tarefa.objetivoId,
@@ -454,8 +456,8 @@ function CalendarioWorkspace({
             {buscaAtiva && (
               <div className="cal-search-status-bar">
                 <div className="cal-search-status-info">
-                  <span className="cal-search-icon" aria-hidden="true">🔍</span>
-                  <span>
+                  <Icon name="search" size={18} className="cal-search-icon" />
+                  <span role="status">
                     {tarefasFiltradas.length === 0
                       ? `Nenhuma tarefa encontrada para “${termoBusca}”`
                       : `${tarefasFiltradas.length} tarefa${tarefasFiltradas.length === 1 ? '' : 's'} encontrada${tarefasFiltradas.length === 1 ? '' : 's'} para “${termoBusca}”`}
@@ -468,6 +470,7 @@ function CalendarioWorkspace({
                       <button
                         type="button"
                         className={`cal-btn-mode ${modoVisualizacaoBusca === 'calendario' ? 'active' : ''}`}
+                        aria-pressed={modoVisualizacaoBusca === 'calendario'}
                         onClick={() => setModoVisualizacaoBusca('calendario')}
                       >
                         Ver no Calendário
@@ -475,6 +478,7 @@ function CalendarioWorkspace({
                       <button
                         type="button"
                         className={`cal-btn-mode ${modoVisualizacaoBusca === 'lista' ? 'active' : ''}`}
+                        aria-pressed={modoVisualizacaoBusca === 'lista'}
                         onClick={() => setModoVisualizacaoBusca('lista')}
                       >
                         Ver em Lista ({tarefasFiltradas.length})
@@ -484,11 +488,12 @@ function CalendarioWorkspace({
 
                   <button
                     type="button"
-                    className="cal-btn-limpar-busca"
+                    className="mare-botao cal-btn-limpar-busca"
                     onClick={limparBusca}
                     title="Limpar pesquisa e restaurar calendário"
                   >
-                    Limpar pesquisa ✕
+                    Limpar pesquisa
+                    <Icon name="close" size={14} />
                   </button>
                 </div>
               </div>
@@ -498,18 +503,18 @@ function CalendarioWorkspace({
             {buscaAtiva && tarefasFiltradas.length === 0 ? (
               <div className="cal-search-empty-state">
                 <div className="cal-search-empty-icon">
-                  <Icon name="target" size={32} />
+                  <Icon name="search" size={28} />
                 </div>
                 <h3>Nenhum resultado encontrado</h3>
                 <p>
                   Não encontramos nenhuma tarefa correspondente a “<strong>{termoBusca}</strong>”.
                 </p>
                 <p className="cal-search-empty-hint">
-                  Verifique se o título foi digitado corretamente ou tente palavras-chave parciais.
+                  Tente buscar por parte do nome da tarefa ou da ilha.
                 </p>
                 <button
                   type="button"
-                  className="cal-btn-limpar-grande"
+                  className="mare-botao mare-botao-primario"
                   onClick={limparBusca}
                 >
                   Limpar pesquisa e voltar ao calendário
@@ -534,7 +539,6 @@ function CalendarioWorkspace({
                     tarefasPorData={tarefasPorData}
                     onSelecionarData={selecionarData}
                     onNavegar={onNavegar}
-                    onAlternarTarefa={onAlternarTarefa}
                   />
                 )}
 
@@ -590,7 +594,6 @@ function VisualizacaoMes({
   tarefasPorData,
   onSelecionarData,
   onNavegar,
-  onAlternarTarefa,
 }) {
   const { ano, mes } = decomporDataCivil(dataReferenciaCivil);
   const diasDoMes = useMemo(() => obterDiasDoMes(ano, mes), [ano, mes]);
@@ -784,7 +787,7 @@ function VisualizacaoSemana({
 
                       <button
                         type="button"
-                        className="cal-btn-ilha"
+                        className="mare-botao cal-btn-ilha"
                         onClick={() =>
                           onNavegar('Ilhas', {
                             objetivoId: tarefa.objetivoId,
@@ -923,7 +926,7 @@ function VisualizacaoDia({
 
                         <button
                           type="button"
-                          className="cal-btn-ilha"
+                          className="mare-botao cal-btn-ilha"
                           onClick={() =>
                             onNavegar('Ilhas', {
                               objetivoId: tarefa.objetivoId,
@@ -991,7 +994,7 @@ function VisualizacaoDia({
 
                       <button
                         type="button"
-                        className="cal-btn-ilha"
+                        className="mare-botao cal-btn-ilha"
                         onClick={() =>
                           onNavegar('Ilhas', {
                             objetivoId: tarefa.objetivoId,
@@ -1128,7 +1131,7 @@ function VisualizacaoResultadosBusca({
                 {dataCivil && (
                   <button
                     type="button"
-                    className="cal-btn-ver-data"
+                    className="mare-botao cal-btn-ver-data"
                     onClick={() => onIrParaData(dataCivil)}
                     title={`Ver dia ${dataFormatada} no calendário`}
                   >
@@ -1138,7 +1141,7 @@ function VisualizacaoResultadosBusca({
                 )}
                 <button
                   type="button"
-                  className="cal-btn-ilha"
+                  className="mare-botao cal-btn-ilha"
                   onClick={() =>
                     onNavegar('Ilhas', {
                       objetivoId: tarefa.objetivoId,

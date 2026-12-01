@@ -1,146 +1,105 @@
-import { useMemo } from 'react';
+import { useState } from 'react';
+import { Link, Navigate } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import Icon from '../components/Icon';
 import ErrorBoundary from '../components/ErrorBoundary.jsx';
 import MentoradoWorkspace from './Mentoria/MentoradoWorkspace.jsx';
-import MentorWorkspace from './Mentoria/MentorWorkspace.jsx';
+import MentorWorkspace, { MenuPrincipalMentor } from './Mentoria/MentorWorkspace.jsx';
+import CandidaturaMentor, { EstadoCandidaturaMentor } from './Mentoria/CandidaturaMentor.jsx';
+import { usePerfilMentor } from './Mentoria/perfilMentor.js';
 import { useMentoriaDados } from './Mentoria/useMentoriaDados.js';
 import './MentoriaWorkspace.css';
 
-export default function MentoriaWorkspace({
-  onNavegar = () => {},
-  onLogout = () => {},
-  objetivos = [],
-  tarefas = [],
-}) {
-  const {
-    carregando,
-    erro,
-    papelAtivo,
-    setPapelAtivo,
-    perfilMentor,
-    vinculoAtivo,
-    solicitacaoPendente,
-    mentoresDisponiveis,
-    mentorados,
-    solicitacoesMentor,
-    recarregar,
-  } = useMentoriaDados();
+function ErroMentoria({ mensagem, onTentar }) {
+  return (
+    <div className="mare-aviso-erro mentoria-erro">
+      <p role="alert"><Icon name="alertCircle" size={18} />{mensagem}</p>
+      <button type="button" className="mare-botao" onClick={onTentar}>Tentar novamente</button>
+    </div>
+  );
+}
 
-  const usuario = useMemo(() => {
-    return JSON.parse(sessionStorage.getItem('usuario') || '{}');
-  }, []);
-
-  const ehMentorAprovado = perfilMentor && perfilMentor.status === 'APROVADO';
+function ConteudoMentoria({ comoMentor, perfilMentor, objetivos, tarefas, onNavegar, consulta, abaMentor, onSelecionarAbaMentor }) {
+  const { carregando, erro, dados, recarregar } = consulta;
+  if (carregando) return <p role="status" className="text-sm text-farol-muted">Carregando mentoria…</p>;
+  if (erro) return <ErroMentoria mensagem={erro} onTentar={recarregar} />;
 
   return (
+    <ErrorBoundary fallbackTitle="Falha ao abrir a mentoria" onRetry={recarregar}>
+      {comoMentor ? (
+        <MentorWorkspace {...dados} perfilMentor={perfilMentor} onRecarregar={recarregar}
+          abaEscolhida={abaMentor} setAbaAtiva={onSelecionarAbaMentor} />
+      ) : (
+        <MentoradoWorkspace {...dados}
+          mentoresDisponiveis={dados.mentoresDisponiveis.filter((mentor) => String(mentor.id) !== String(perfilMentor?.id))}
+          objetivos={objetivos} tarefas={tarefas} onRecarregar={recarregar}
+          onNavegar={onNavegar} />
+      )}
+    </ErrorBoundary>
+  );
+}
+
+export default function MentoriaWorkspace({
+  onNavegar,
+  onLogout,
+  objetivos = [],
+  tarefas = [],
+  comoMentor = false,
+  inscricao = false,
+}) {
+  const acesso = usePerfilMentor();
+  const { perfilMentor, consultandoPerfil, erroPerfil, atualizarPerfil } = acesso;
+  const aprovado = perfilMentor?.status === 'APROVADO';
+  const [abaMentor, setAbaMentor] = useState('visao-geral');
+  const consulta = useMentoriaDados(comoMentor, !inscricao && (!comoMentor || aprovado));
+
+  if (comoMentor && !consultandoPerfil && !erroPerfil && !aprovado) {
+    return <Navigate to="/mentoria" replace />;
+  }
+  if (inscricao && perfilMentor) return <Navigate to="/mentoria" replace />;
+
+  const titulo = comoMentor ? 'Área do mentor' : inscricao ? 'Candidatura a mentor voluntário' : 'Mentoria';
+  const precisaPerfil = comoMentor || inscricao;
+  const exibirMenuMentor = comoMentor && aprovado;
+  return (
     <div className="farol-workspace farol-mentoria-workspace">
-      {/* Sidebar principal do Farol */}
       <Sidebar activeItem="Mentoria" onNavegar={onNavegar} onLogout={onLogout} />
-
-      {/* Área de Trabalho Fullscreen da Mentoria */}
       <main className="farol-mentoria-main">
-        {/* Header Superior */}
-        <header className="farol-mentoria-header">
-          <div className="flex items-center gap-3">
-            <span className="p-2 rounded-xl bg-sky-950/80 border border-sky-800 text-sky-400">
-              <Icon name="users" size={18} />
-            </span>
-            <div>
-              <h1 className="text-base font-bold text-white leading-none">
-                {papelAtivo === 'MENTOR' ? 'Workspace do Mentor' : 'Workspace de Mentoria'}
-              </h1>
-              <p className="text-[11px] text-slate-400 mt-1">
-                {papelAtivo === 'MENTOR'
-                  ? 'Acompanhamento, reuniões e orientações aos seus mentorados'
-                  : 'Seu espaço para reuniões, chat e orientações com o mentor'}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            {/* Seletor de Papel se o usuário for um mentor aprovado */}
-            {ehMentorAprovado && (
-              <div className="flex items-center bg-[#070C1E] border border-[#26395C] rounded-xl p-0.5 text-xs font-semibold">
-                <button
-                  type="button"
-                  onClick={() => setPapelAtivo('MENTOR')}
-                  className={`px-3 py-1.5 rounded-lg transition-all ${
-                    papelAtivo === 'MENTOR'
-                      ? 'bg-sky-600 text-white shadow-sm'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  Visão Mentor
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPapelAtivo('MENTORADO')}
-                  className={`px-3 py-1.5 rounded-lg transition-all ${
-                    papelAtivo === 'MENTORADO'
-                      ? 'bg-sky-600 text-white shadow-sm'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  Visão Aluno
-                </button>
-              </div>
-            )}
-
-            {/* Perfil Mini */}
-            <div className="flex items-center gap-2.5 pl-3 border-l border-[#1E3156]">
-              <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center font-bold text-xs text-white shadow">
-                {(usuario.nome || 'U').charAt(0).toUpperCase()}
-              </div>
-              <div className="hidden sm:block text-right">
-                <p className="text-xs font-semibold text-slate-200">{usuario.nome || 'Usuário'}</p>
-                <span className="text-[10px] text-sky-400 font-medium">
-                  {papelAtivo === 'MENTOR' ? 'Mentor Farol' : 'Mentorado'}
-                </span>
-              </div>
-            </div>
-          </div>
+        <header className={`farol-mentoria-header${exibirMenuMentor ? ' mentor-cabecalho' : ''}`}>
+          <h1 className={exibirMenuMentor ? 'sr-only' : undefined}>{titulo}</h1>
+          {exibirMenuMentor && (
+            <MenuPrincipalMentor aba={abaMentor} onSelecionar={setAbaMentor} totalSolicitacoes={consulta.dados?.solicitacoes.length} />
+          )}
+          {precisaPerfil ? (
+            <Link to="/mentoria" className={exibirMenuMentor ? 'mare-botao mentor-sair' : 'mare-botao'}>
+              <Icon name="arrowLeft" size={16} />
+              {comoMentor ? 'Sair da área do mentor' : 'Voltar à mentoria'}
+            </Link>
+          ) : aprovado ? (
+            <Link to="/mentoria/mentor" className="mare-botao mare-botao-primario">
+              Abrir área do mentor <Icon name="arrowRight" size={16} />
+            </Link>
+          ) : null}
         </header>
 
-        {/* Corpo do Workspace */}
         <div className="farol-mentoria-content">
-          {carregando ? (
-            <div className="flex flex-col items-center justify-center py-24 text-slate-400 space-y-3">
-              <span className="animate-spin text-2xl">◌</span>
-              <p className="text-sm">Carregando workspace de mentoria...</p>
-            </div>
-          ) : erro ? (
-            <div className="p-6 rounded-2xl bg-rose-950/60 border border-rose-800 text-rose-200 text-sm space-y-3">
-              <p className="font-semibold">{erro}</p>
-              <button
-                type="button"
-                onClick={recarregar}
-                className="px-4 py-2 bg-rose-900/60 hover:bg-rose-800 text-white rounded-xl text-xs font-medium"
-              >
-                Tentar novamente
-              </button>
-            </div>
+          {precisaPerfil && consultandoPerfil ? (
+            <p role="status" className="text-sm text-farol-muted">Consultando seu perfil…</p>
+          ) : precisaPerfil && erroPerfil ? (
+            <ErroMentoria mensagem={erroPerfil} onTentar={atualizarPerfil} />
+          ) : inscricao ? (
+            <CandidaturaMentor {...acesso} />
           ) : (
-            <ErrorBoundary fallbackTitle="Falha no workspace de mentoria" onRetry={recarregar}>
-              {papelAtivo === 'MENTOR' ? (
-                <MentorWorkspace
-                  perfilMentor={perfilMentor}
-                  mentorados={mentorados}
-                  solicitacoes={solicitacoesMentor}
-                  onRecarregar={recarregar}
-                />
-              ) : (
-                <MentoradoWorkspace
-                  vinculoAtivo={vinculoAtivo}
-                  solicitacaoPendente={solicitacaoPendente}
-                  mentoresDisponiveis={mentoresDisponiveis}
-                  objetivos={objetivos}
-                  tarefas={tarefas}
-                  onRecarregar={recarregar}
-                  onNavegar={onNavegar}
-                />
+            <>
+              {!comoMentor && !aprovado && !consultandoPerfil && (
+                erroPerfil
+                  ? <ErroMentoria mensagem={erroPerfil} onTentar={atualizarPerfil} />
+                  : <EstadoCandidaturaMentor {...acesso} />
               )}
-            </ErrorBoundary>
+              <ConteudoMentoria comoMentor={comoMentor} perfilMentor={perfilMentor} consulta={consulta}
+                abaMentor={abaMentor} onSelecionarAbaMentor={setAbaMentor}
+                objetivos={objetivos} tarefas={tarefas} onNavegar={onNavegar} />
+            </>
           )}
         </div>
       </main>

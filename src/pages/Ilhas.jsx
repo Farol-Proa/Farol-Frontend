@@ -3,6 +3,7 @@ import CarrosselMapas from '../components/CarrosselMapas';
 import EdicaoRoadmap from './Ilhas/EdicaoRoadmap';
 import DialogoMare from '../components/DialogoMare';
 import Icon from '../components/Icon';
+import IlustracaoIlhaFarol from '../components/IlustracaoIlhaFarol';
 import Sidebar from '../components/Sidebar';
 import RoadmapCanvas from './Ilhas/RoadmapCanvas';
 import EditorBlocosVisual from './Ilhas/EditorBlocosVisual';
@@ -110,6 +111,7 @@ function criarRoadmap(objetivo) {
     title: objetivo.nome,
     objective: objetivo.descricao || 'Seu objetivo e as etapas para alcançá-lo.',
     objetivoConcluido: objetivo.status === 'CONCLUIDO',
+    destinoFinal: objetivo.destinoFinal,
     percentual: objetivo.progresso?.percentual,
     islands,
     connections,
@@ -359,6 +361,7 @@ function ModalObjetivo({ onClose, onCreate }) {
           <label>
             Título
             <input
+              className="mare-campo"
               autoFocus
               required
               maxLength={180}
@@ -370,6 +373,7 @@ function ModalObjetivo({ onClose, onCreate }) {
           <label>
             Descrição
             <textarea
+              className="mare-campo"
               rows="3"
               value={descricao}
               onChange={(event) => setDescricao(event.target.value)}
@@ -378,21 +382,22 @@ function ModalObjetivo({ onClose, onCreate }) {
           </label>
           <label>
             Prioridade
-            <select value={prioridade} onChange={(event) => setPrioridade(event.target.value)}>
+            <select className="mare-campo" value={prioridade} onChange={(event) => setPrioridade(event.target.value)}>
               <option value="BAIXA">Baixa</option>
               <option value="MEDIA">Média</option>
               <option value="ALTA">Alta</option>
             </select>
           </label>
           {erro && (
-            <p role="alert" className="ilhas-modal-error">
+            <p role="alert" className="mare-aviso-erro">
+              <Icon name="alertCircle" size={18} />
               {erro}
             </p>
           )}
           <div className="ilhas-modal-actions">
             <button
               type="button"
-              className="ilhas-modal-btn-cancelar"
+              className="mare-botao"
               disabled={salvando}
               onClick={handleFechar}
             >
@@ -400,7 +405,7 @@ function ModalObjetivo({ onClose, onCreate }) {
             </button>
             <button
               type="submit"
-              className="ilhas-modal-btn-salvar"
+              className="mare-botao mare-botao-primario"
               disabled={salvando}
             >
               {salvando ? 'Criando objetivo...' : 'Criar objetivo'}
@@ -473,6 +478,7 @@ function ModalNovaIlha({ mapaNome, onClose, onCreate }) {
           <label>
             Título da ilha
             <input
+              className="mare-campo"
               autoFocus
               required
               maxLength={180}
@@ -484,6 +490,7 @@ function ModalNovaIlha({ mapaNome, onClose, onCreate }) {
           <label>
             Descrição
             <textarea
+              className="mare-campo"
               rows="3"
               value={descricao}
               onChange={(event) => setDescricao(event.target.value)}
@@ -491,14 +498,15 @@ function ModalNovaIlha({ mapaNome, onClose, onCreate }) {
             />
           </label>
           {erro && (
-            <p role="alert" className="ilhas-modal-error">
+            <p role="alert" className="mare-aviso-erro">
+              <Icon name="alertCircle" size={18} />
               {erro}
             </p>
           )}
           <div className="ilhas-modal-actions">
             <button
               type="button"
-              className="ilhas-modal-btn-cancelar"
+              className="mare-botao"
               disabled={salvando}
               onClick={handleFechar}
             >
@@ -506,7 +514,7 @@ function ModalNovaIlha({ mapaNome, onClose, onCreate }) {
             </button>
             <button
               type="submit"
-              className="ilhas-modal-btn-salvar"
+              className="mare-botao mare-botao-primario"
               disabled={salvando}
             >
               {salvando ? 'Criando ilha...' : 'Criar ilha'}
@@ -612,7 +620,7 @@ function TarefaEtapa({ tarefa, onUpdateDeadline, onToggle, onDelete, onEdit, onE
           disabled={salvandoPrazo}
           onChange={() => onToggle(tarefa.id, tarefa.concluida)}
           aria-label={`Marcar ${tarefa.texto} como ${tarefa.concluida ? 'não concluída' : 'concluída'}`}
-          className="mt-1 h-4 w-4 rounded border-[#26395C] bg-[#070D1E] text-blue-600 focus:ring-blue-500 focus:ring-offset-0 cursor-pointer shrink-0"
+          className="mt-1"
         />
         <div className="min-w-0 space-y-1">
           <p
@@ -1044,17 +1052,18 @@ function DetalhesEtapa({
                   onChange={(e) => setTitulo(e.target.value)}
                   maxLength={180}
                   placeholder="O que precisa ser feito nesta tarefa?"
-                  className="w-full rounded-lg border border-[#26395C] bg-[#070D1E] px-3 py-2 text-sm text-white placeholder-slate-400 focus:border-blue-500 focus:outline-none"
+                  className="mare-campo text-sm"
                 />
 
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                   <div className="flex flex-wrap items-center gap-4">
-                    <label className="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer">
+                    <label className="ilhas-tarefa-prazo text-xs text-farol-muted">
+                      Prazo (opcional)
                       <input
                         type="datetime-local" aria-label="Prazo da nova tarefa"
                         value={prazo}
                         onChange={(e) => setPrazo(e.target.value)}
-                        className="rounded-lg border border-[#26395C] bg-[#070D1E] px-2 py-1 text-xs text-white focus:outline-none"
+                        className="mare-campo"
                       />
                     </label>
 
@@ -1063,7 +1072,6 @@ function DetalhesEtapa({
                         type="checkbox"
                         checked={obrigatoria}
                         onChange={(e) => setObrigatoria(e.target.checked)}
-                        className="h-3.5 w-3.5 rounded border-[#26395C] bg-[#070D1E] text-blue-600 focus:ring-0"
                       />
                       <span>Tarefa obrigatória</span>
                     </label>
@@ -1071,7 +1079,7 @@ function DetalhesEtapa({
 
                   <button
                     type="submit"
-                    className="flex items-center gap-1 rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-blue-500"
+                    className="mare-botao mare-botao-primario"
                   >
                     <Icon name="plus" size={13} />
                     <span>Adicionar tarefa</span>
@@ -1170,7 +1178,7 @@ function DetalhesEtapa({
                               executarAcao(() => onToggleTopic(etapa.id, item.id, !item.concluido))
                             }
                             aria-label={`Concluir tópico ${item.titulo}`}
-                            className="mt-1 h-4 w-4 rounded border-[#26395C] bg-[#070D1E] text-blue-600 focus:ring-0 cursor-pointer shrink-0"
+                            className="mt-1"
                           />
                           <div className="min-w-0 space-y-0.5">
                             <p
@@ -1229,29 +1237,28 @@ function DetalhesEtapa({
 
               {/* Formulário de Adicionar Tópico */}
               <form onSubmit={adicionarTopico} className="rounded-xl border border-[#26395C] bg-[#0B142F] p-4 space-y-3">
-                <span className="text-xs font-semibold text-sky-300 block">Novo conceito / tópico</span>
-                <input
+                <label htmlFor="novo-topico-titulo" className="text-xs font-semibold text-sky-300 block">Novo tópico</label>
+                <input id="novo-topico-titulo"
                   required
                   value={topico}
                   onChange={(e) => setTopico(e.target.value)}
                   placeholder="Ex.: Gerenciamento de Estado com Redux"
-                  className="w-full rounded-lg border border-[#26395C] bg-[#070D1E] px-3 py-2 text-sm text-white placeholder-slate-400 focus:border-blue-500 focus:outline-none"
+                  className="mare-campo text-sm"
                 />
 
-                <div className="flex items-center justify-between pt-1">
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                   <label className="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={topicoObrigatorio}
                       onChange={(e) => setTopicoObrigatorio(e.target.checked)}
-                      className="h-3.5 w-3.5 rounded border-[#26395C] bg-[#070D1E] text-blue-600 focus:ring-0"
                     />
                     <span>Tópico obrigatório para conclusão</span>
                   </label>
 
                   <button
                     type="submit"
-                    className="flex items-center gap-1 rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-blue-500"
+                    className="mare-botao mare-botao-primario"
                   >
                     <Icon name="plus" size={13} />
                     <span>Adicionar tópico</span>
@@ -1290,6 +1297,8 @@ function Ilhas({
   onAtualizarIlha,
   onRemoverIlha,
   onAtualizarPosicaoIlha,
+  onAtualizarPosicaoDestinoFinal,
+  onConectarDestinoFinal,
   onCriarConexao,
   onRemoverConexao,
   onConcluirTopico,
@@ -1304,6 +1313,7 @@ function Ilhas({
 }) {
   const [preferencias, setPreferencias] = useState(() => obterPreferencias());
   const [selectedGoalId, setSelectedGoalId] = useState(objetivoSelecionado);
+  const [mapaManualNovoId, setMapaManualNovoId] = useState(null);
   const [selectedStageId, setSelectedStageId] = useState(etapaSelecionadaInicial ?? null);
   const [tarefaDestacadaId, setTarefaDestacadaId] = useState(tarefaFocoId ?? null);
   const [modalEscolhaAberto, setModalEscolhaAberto] = useState(false);
@@ -1420,9 +1430,17 @@ function Ilhas({
               onConnectPersist={(source, target) => onCriarConexao(objetivo.id, Number(source), Number(target))}
               onDeleteConnection={onRemoverConexao}
               onPositionPersist={onAtualizarPosicaoIlha}
+              onGoalPositionPersist={onAtualizarPosicaoDestinoFinal}
+              onGoalConnectionPersist={onConectarDestinoFinal}
               onError={setErroAcao}
               renderEditor={(open, onOpenChange) => (
-                <EdicaoRoadmap open={open} onOpenChange={onOpenChange} etapas={objetivo.etapas}
+                <EdicaoRoadmap open={open} etapas={objetivo.etapas}
+                  destacarEdicao={mapaManualNovoId === objetivo.id}
+                  onFimDestaque={() => setMapaManualNovoId(null)}
+                  onOpenChange={(aberto) => {
+                    if (aberto) setMapaManualNovoId(null);
+                    onOpenChange(aberto);
+                  }}
                   onCreate={() => setModalNovaIlhaAberto(true)} onDelete={onRemoverIlha} />
               )}
             />
@@ -1431,6 +1449,7 @@ function Ilhas({
               onOpenCreateGoal={() => setModalEscolhaAberto(true)}
               selectedId={objetivo.id}
               onSelectRoadmap={(id) => {
+                setMapaManualNovoId(null);
                 setSelectedGoalId(id);
                 setSelectedStageId(null);
               }}
@@ -1444,26 +1463,29 @@ function Ilhas({
           </>
         ) : (
           <section className="ilhas-empty-state">
-            <h1>{carregando ? 'Carregando seus objetivos...' : 'Sua jornada começa aqui'}</h1>
-            <p>{erro || 'Crie um objetivo para começar a montar seu mapa de etapas.'}</p>
-            <div className="ilhas-empty-actions">
+            {!carregando && !erro && <IlustracaoIlhaFarol className="ilhas-empty-illustration" />}
+            <h1>{carregando ? 'Carregando seus mapas…' : erro ? 'Seus mapas estão indisponíveis' : 'Crie seu primeiro mapa'}</h1>
+            {!carregando && !erro && <p>Organize seu objetivo em pequenas etapas.</p>}
+            {!carregando && !erro && <div className="ilhas-empty-actions">
               <button
                 type="button"
-                className="ilhas-action-button ilhas-btn-primary"
+                className="mare-botao mare-botao-primario"
                 onClick={() => setModalEscolhaAberto(true)}
               >
-                Criar novo objetivo
+                Criar novo objetivo <Icon name="arrowRight" size={16} />
               </button>
-            </div>
+            </div>}
           </section>
         )}
         {erroAcao && (
-          <p role="alert" className="ilhas-error">
+          <p role="alert" className="mare-aviso-erro">
+            <Icon name="alertCircle" size={18} />
             {erroAcao}
           </p>
         )}
         {erro && (
-          <p role="alert" className="ilhas-error">
+          <p role="alert" className="mare-aviso-erro">
+            <Icon name="alertCircle" size={18} />
             {erro}
           </p>
         )}
@@ -1524,6 +1546,7 @@ function Ilhas({
           onClose={() => setModalAberto(false)}
           onCreate={async (dados) => {
             const criado = await onAdicionarObjetivo(dados);
+            setMapaManualNovoId(criado.id);
             setSelectedGoalId(criado.id);
             setSelectedStageId(null);
           }}

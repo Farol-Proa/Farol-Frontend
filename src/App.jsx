@@ -19,10 +19,8 @@ import EvolucaoWorkspace from './pages/EvolucaoWorkspace';
 import LandingPage from './pages/LandingPage';
 import Painel from './pages/Painel';
 import Autenticacao from './pages/Autenticacao';
-import CadastroMentor from './pages/CadastroMentor';
-import LoginMentor from './pages/LoginMentor';
-import PainelMentor from './pages/Painel/PainelMentoria';
 import ConfirmarMentor from './pages/ConfirmarMentor';
+import { PerfilMentorContext, useConsultarPerfilMentor } from './pages/Mentoria/perfilMentor.js';
 import { criarUrlDaPagina, lerContextoDaRota, resolverPagina } from './routes';
 
 function tokenEstaValido(token) {
@@ -41,13 +39,6 @@ function RotaAutenticada() {
   return tokenEstaValido(sessionStorage.getItem('token'))
     ? <Outlet />
     : <Navigate to="/login" replace state={{ from: location }} />;
-}
-
-function RotaMentor() {
-  const location = useLocation();
-  return tokenEstaValido(sessionStorage.getItem('token'))
-    ? <PainelMentor />
-    : <Navigate to="/login-mentor" replace state={{ from: location }} />;
 }
 
 function PaginaNaoEncontrada() {
@@ -98,6 +89,7 @@ function App() {
     return verificationToken || resetToken ? { verificationToken, resetToken } : null;
   });
   const dadosDashboard = useDadosDashboard();
+  const acessoMentoria = useConsultarPerfilMentor(mostrarPainel);
   const { limparObjetivos, recarregarObjetivos } = dadosDashboard;
 
   const finalizarLinkAutenticacao = useCallback(() => {
@@ -243,6 +235,8 @@ function App() {
     onAtualizarIlha: dadosDashboard.atualizarIlha,
     onRemoverIlha: dadosDashboard.removerIlha,
     onAtualizarPosicaoIlha: dadosDashboard.atualizarPosicaoIlha,
+    onAtualizarPosicaoDestinoFinal: dadosDashboard.atualizarPosicaoDestinoFinal,
+    onConectarDestinoFinal: dadosDashboard.conectarDestinoFinal,
     onCriarConexao: dadosDashboard.criarConexao,
     onRemoverConexao: dadosDashboard.removerConexao,
     onConcluirTopico: dadosDashboard.concluirTopico,
@@ -280,7 +274,7 @@ function App() {
       : null;
 
   return (
-    <>
+    <PerfilMentorContext.Provider value={acessoMentoria}>
       {/* O painel fica montado ao trocar de rota para preservar filtros e estado local. */}
       <div hidden={!mostrarPainel || !estaNaPaginaInicial || mostrarAutenticacao || Boolean(authLink)}>
         <Painel
@@ -327,13 +321,11 @@ function App() {
             />
           )}
         />
-        <Route path="/cadastro-mentor" element={<CadastroMentor />} />
-        <Route
-          path="/login-mentor"
-          element={<LoginMentor onLoginSucesso={() => navigate('/painel-mentor', { replace: true })} />}
-        />
+        <Route path="/cadastro-mentor" element={<Navigate to="/mentoria/inscricao" replace />} />
+        <Route path="/login-mentor" element={<Navigate to="/mentoria" replace />} />
         <Route path="/confirmar-mentor" element={<ConfirmarMentor />} />
-        <Route path="/painelMentoria" element={<Navigate to="/painel-mentor" replace />} />
+        <Route path="/painelMentoria" element={<Navigate to="/mentoria/mentor" replace />} />
+        <Route path="/painel-mentor" element={<Navigate to="/mentoria/mentor" replace />} />
         <Route path="/ilhas/*" element={<RedirecionarIlhasLegadas />} />
         <Route path="/objetivos" element={<Navigate to="/evolucao" replace />} />
         <Route
@@ -353,11 +345,18 @@ function App() {
           )} />
           <Route path="/mentoria" element={(
             <MentoriaWorkspace
+              key="mentorado"
               onNavegar={navegar}
               onLogout={sairPainel}
               objetivos={dadosDashboard.objetivos}
               tarefas={dadosDashboard.tarefas}
             />
+          )} />
+          <Route path="/mentoria/inscricao" element={(
+            <MentoriaWorkspace key="candidatura-mentor" inscricao onNavegar={navegar} onLogout={sairPainel} />
+          )} />
+          <Route path="/mentoria/mentor" element={(
+            <MentoriaWorkspace key="area-mentor" comoMentor onNavegar={navegar} onLogout={sairPainel} />
           )} />
           <Route path="/anotacoes/*" element={(
             <AnotacoesWorkspace
@@ -389,10 +388,9 @@ function App() {
             />
           )} />
         </Route>
-        <Route path="/painel-mentor" element={<RotaMentor />} />
         <Route path="*" element={<PaginaNaoEncontrada />} />
       </Routes>
-    </>
+    </PerfilMentorContext.Provider>
   );
 }
 

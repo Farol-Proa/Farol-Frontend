@@ -31,6 +31,8 @@ const desenhos = {
   layout: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9h18M9 9v11" /></>,
   rocket: <><path d="M5 15c-1.5 1-2 3-2 5 2 0 4-.5 5-2" /><path d="M8 14 5 11c2-5 7-8 14-8 0 7-3 12-8 14l-3-3Z" /><circle cx="15" cy="9" r="2" /></>,
   check: <path d="m5 12 4 4L19 6" />,
+  alertCircle: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5m0 4h.01" /></>,
+  search: <><circle cx="10.5" cy="10.5" r="5.5" /><path d="m15 15 4 4" /></>,
   lock: <><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></>,
   arrowRight: <><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></>,
   minus: <path d="M5 12h14" />,

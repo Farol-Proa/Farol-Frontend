@@ -3,6 +3,7 @@ import { mensagemErroGeracaoMapa } from './erroGeracaoMapa.js';
 import { criarEstadoInicialFormularioIa } from './formularioMapaIa.js';
 import './ModalGerarMapaIa.css';
 import DialogoMare from './DialogoMare';
+import Icon from './Icon';
 
 const MENSAGENS_CARREGAMENTO = [
   'Iluminando o caminho do seu objetivo...',
@@ -97,15 +98,15 @@ function ConteudoModalGerarMapaIa({ onFechar, onGerar }) {
         </header>
 
         {erro && (
-          <div className="modal-ia-alerta-erro" role="alert">
-            <span>⚠️</span> {erro}
+          <div className="mare-aviso-erro" role="alert">
+            <Icon name="alertCircle" size={18} /> {erro}
           </div>
         )}
 
         {gerando ? (
           <div className="modal-ia-carregando" aria-live="polite">
             <div className="modal-ia-farol-animado">
-              <span className="farol-icone" aria-hidden="true">🗼</span>
+              <Icon className="farol-icone" name="lighthouse" size={46} />
               <div className="modal-ia-luz" />
             </div>
             <h3>Iluminando seu mapa de estudos</h3>
@@ -125,6 +126,7 @@ function ConteudoModalGerarMapaIa({ onFechar, onGerar }) {
               <input
                 ref={inputRef}
                 id="ia-titulo"
+                className="mare-campo"
                 type="text"
                 placeholder="Ex: Aprender Java do zero até criar APIs REST com Spring Boot"
                 value={titulo}
@@ -139,6 +141,7 @@ function ConteudoModalGerarMapaIa({ onFechar, onGerar }) {
                 <label htmlFor="ia-nivel">Seu nível atual</label>
                 <select
                   id="ia-nivel"
+                  className="mare-campo"
                   value={nivelConhecimento}
                   onChange={(e) => setNivelConhecimento(e.target.value)}
                 >
@@ -152,6 +155,7 @@ function ConteudoModalGerarMapaIa({ onFechar, onGerar }) {
                 <label htmlFor="ia-prazo">Prazo desejado</label>
                 <select
                   id="ia-prazo"
+                  className="mare-campo"
                   value={prazoSemanas}
                   onChange={(e) => setPrazoSemanas(Number(e.target.value))}
                 >
@@ -190,6 +194,7 @@ function ConteudoModalGerarMapaIa({ onFechar, onGerar }) {
               </label>
               <textarea
                 id="ia-previos"
+                className="mare-campo"
                 rows={2}
                 placeholder="Ex: Já conheço lógica de programação e HTML básico..."
                 value={conhecimentosPrevios}
@@ -204,6 +209,7 @@ function ConteudoModalGerarMapaIa({ onFechar, onGerar }) {
               </label>
               <input
                 id="ia-preferencias"
+                className="mare-campo"
                 type="text"
                 placeholder="Ex: Foco em projetos práticos, exercícios e construção de portfólio"
                 value={preferencias}
@@ -231,16 +237,16 @@ function ConteudoModalGerarMapaIa({ onFechar, onGerar }) {
             <footer className="modal-ia-acoes">
               <button
                 type="button"
-                className="btn-cancelar"
+                className="mare-botao"
                 onClick={onFechar}
               >
                 Cancelar
               </button>
               <button
                 type="submit"
-                className="btn-gerar-ia"
+                className="mare-botao mare-botao-primario"
               >
-                <span>✨</span> Iluminar meu caminho com IA
+                <Icon name="sparkles" size={16} /> Gerar mapa com IA
               </button>
             </footer>
           </form>

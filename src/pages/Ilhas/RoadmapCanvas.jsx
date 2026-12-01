@@ -3,7 +3,6 @@ import {
   Background,
   BackgroundVariant,
   ReactFlow,
-  applyNodeChanges,
   useEdgesState,
   useNodesState,
   useReactFlow,
@@ -13,14 +12,14 @@ import {
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import Icon from '../../components/Icon';
-import { NODE_WIDTH } from './data';
+import { NODE_WIDTH, obterOrigemConexao } from './data';
 import { edgeTypes } from './edges';
 import { nodeTypes } from './IslandNode';
 import FinalGoalNode from './GoalIsland';
 
 const FINAL_GOAL_ID = 'objetivo-final';
 const FINAL_GOAL_EDGE_ID = 'conexao-objetivo-final';
-const GAP_BEFORE_GOAL = 96;
+const POSICAO_PADRAO_DESTINO = { x: 344, y: 0 };
 const flowNodeTypes = { ...nodeTypes, finalGoal: FinalGoalNode };
 
 const gridColorByTheme = {
@@ -29,16 +28,9 @@ const gridColorByTheme = {
   'contraste-suave': 'rgba(255, 255, 255, 0.08)',
 };
 
-function finalGoalPosition(islandNodes) {
-  if (!islandNodes.length) return { x: 0, y: 0 };
-
-  // A ligação segue a ordem das etapas, mas o destino fica à direita de todo o mapa.
-  const rightmostX = Math.max(...islandNodes.map((island) => island.position.x));
-  return { x: rightmostX + NODE_WIDTH + GAP_BEFORE_GOAL, y: islandNodes.at(-1).position.y };
-}
-
 function createNodes(roadmap, onSelectIsland, opcoes = {}) {
   const { exibirBarco = true, exibirProgressoNos = true } = opcoes;
+  const { x, y, etapaId } = roadmap.destinoFinal ?? POSICAO_PADRAO_DESTINO;
   const islands = roadmap.islands.map((island, index) => ({
     id: island.id,
     type: 'island',
@@ -60,13 +52,12 @@ function createNodes(roadmap, onSelectIsland, opcoes = {}) {
     {
       id: FINAL_GOAL_ID,
       type: 'finalGoal',
-      position: finalGoalPosition(islands),
-      data: { title: roadmap.title, concluido: roadmap.objetivoConcluido },
+      position: { x, y },
+      data: { title: roadmap.title, concluido: roadmap.objetivoConcluido, etapaLigada: etapaId != null },
       style: { width: NODE_WIDTH },
       deletable: false,
-      draggable: false,
+      draggable: true,
       selectable: false,
-      connectable: false,
       focusable: false,
     },
   ];
@@ -85,19 +76,18 @@ function createEdges(roadmap, editandoConexoes) {
     selectable: editandoConexoes,
     focusable: editandoConexoes,
   }));
-  const lastIsland = roadmap.islands.at(-1);
-  if (lastIsland) {
+  const ilhaLigada = islandsById.get(String(roadmap.destinoFinal?.etapaId));
+  if (ilhaLigada) {
     edges.push({
       id: FINAL_GOAL_EDGE_ID,
-      source: lastIsland.id,
+      source: ilhaLigada.id,
       target: FINAL_GOAL_ID,
       className: 'roadmap-final-edge',
-      interactionWidth: 0,
-      ariaLabel: `Da ilha ${lastIsland.title} ao objetivo final`,
-      deletable: false,
-      selectable: false,
+      interactionWidth: editandoConexoes ? 24 : 0,
+      ariaLabel: `Da ilha ${ilhaLigada.title} ao objetivo final`,
+      selectable: editandoConexoes,
       reconnectable: false,
-      focusable: false,
+      focusable: editandoConexoes,
     });
   }
   return edges;
@@ -108,6 +98,7 @@ function RoadmapChrome({ editandoConexoes, selecao, onExcluirConexao, removendoC
   const { zoom } = useViewport();
   const store = useStoreApi();
   const mapa = useStore((state) => state.domNode);
+  const conectando = useStore(obterOrigemConexao);
 
   useEffect(() => {
     // A área clicável mantém um tamanho confortável mesmo com o mapa afastado.
@@ -117,6 +108,17 @@ function RoadmapChrome({ editandoConexoes, selecao, onExcluirConexao, removendoC
   useEffect(() => {
     if (!editandoConexoes) store.setState({ connectionClickStartHandle: null });
   }, [editandoConexoes, store]);
+
+  useEffect(() => {
+    if (!mapa || !editandoConexoes) return undefined;
+    function limpar(event) {
+      if (!event.target.closest('.roadmap-handle')) {
+        store.setState({ connectionClickStartHandle: null });
+      }
+    }
+    mapa.addEventListener('click', limpar);
+    return () => mapa.removeEventListener('click', limpar);
+  }, [editandoConexoes, mapa, store]);
   return (
       <div className="roadmap-overlay roadmap-overlay-bottom">
         {selecao ? (
@@ -126,9 +128,11 @@ function RoadmapChrome({ editandoConexoes, selecao, onExcluirConexao, removendoC
             {removendoConexao ? 'Excluindo…' : 'Excluir conexão'}
           </button>
         ) : (
-          <p className="roadmap-instructions">
+          <p className="roadmap-instructions" aria-live="polite">
             <Icon name="pointer" size={14} />
-            Arraste para navegar ou mover ilhas. Role para dar zoom.
+            {editandoConexoes && conectando
+              ? 'Escolha um ponto branco iluminado para conectar.'
+              : 'Arraste para navegar ou mover ilhas. Role para dar zoom.'}
           </p>
         )}
         <div className="roadmap-controls" role="toolbar" aria-label="Controles de zoom">
@@ -161,13 +165,15 @@ function FlowCanvas({
   onConnectPersist,
   onDeleteConnection,
   onPositionPersist,
+  onGoalPositionPersist,
+  onGoalConnectionPersist,
   onError,
   editandoConexoes,
   temaOceano = 'oceano-noturno',
   exibirBarco = true,
   exibirProgressoNos = true,
 }) {
-  const [nodes, setNodes] = useNodesState(
+  const [nodes, setNodes, onNodesChange] = useNodesState(
     createNodes(roadmap, onSelectIsland, { exibirBarco, exibirProgressoNos }),
   );
   const [edges, setEdges, onEdgesChange] = useEdgesState(createEdges(roadmap, editandoConexoes));
@@ -184,38 +190,30 @@ function FlowCanvas({
     setEdges(createEdges(roadmap, editandoConexoes));
   }, [roadmap, editandoConexoes, setEdges]);
 
-  const onNodesChange = useCallback((changes) => {
-    setNodes((current) => {
-      const updated = applyNodeChanges(changes, current);
-      if (!changes.some((change) => change.type === 'position')) return updated;
-
-      const islands = updated.filter((node) => node.type === 'island');
-      return updated.map((node) => node.id === FINAL_GOAL_ID
-        ? { ...node, position: finalGoalPosition(islands) }
-        : node);
-    });
-  }, [setNodes]);
-
   const conexaoValida = useCallback(({ source, target }) => {
-    if (!editandoConexoes || !source || !target || source === target ||
-      source === FINAL_GOAL_ID || target === FINAL_GOAL_ID) return false;
+    if (!editandoConexoes || !source || !target || source === target || source === FINAL_GOAL_ID) return false;
+    if (target === FINAL_GOAL_ID) return roadmap.destinoFinal?.etapaId == null;
 
     return !edges.some(
       (edge) =>
         (edge.source === source && edge.target === target) ||
         (edge.source === target && edge.target === source),
     );
-  }, [editandoConexoes, edges]);
+  }, [editandoConexoes, edges, roadmap.destinoFinal?.etapaId]);
 
   const handleConnect = useCallback(async ({ source, target }) => {
     if (!conexaoValida({ source, target })) return;
 
     try {
-      await onConnectPersist(source, target);
+      if (target === FINAL_GOAL_ID) {
+        await onGoalConnectionPersist(roadmap.id, Number(source));
+      } else {
+        await onConnectPersist(source, target);
+      }
     } catch (error) {
       onError(error.message || 'Não foi possível criar a conexão.');
     }
-  }, [conexaoValida, onConnectPersist, onError]);
+  }, [conexaoValida, onConnectPersist, onGoalConnectionPersist, roadmap.id, onError]);
 
   async function excluirConexaoSelecionada() {
     if (!selecao || exclusaoEmCurso.current) return;
@@ -223,7 +221,11 @@ function FlowCanvas({
     setRemovendoConexao(true);
     onError('');
     try {
-      await onDeleteConnection(selecao.id);
+      if (selecao.id === FINAL_GOAL_EDGE_ID) {
+        await onGoalConnectionPersist(roadmap.id, null);
+      } else {
+        await onDeleteConnection(selecao.id);
+      }
       setEdges((atuais) => atuais.filter((edge) => edge.id !== selecao.id));
     } catch (error) {
       onError(error.message || 'Não foi possível remover a conexão.');
@@ -241,16 +243,17 @@ function FlowCanvas({
   }
 
   const handleDragStop = useCallback(async (_, node) => {
-    if (node.type !== 'island') return;
-
-    const previous = roadmap.islands.find((island) => island.id === node.id)?.position;
+    const destinoFinal = node.id === FINAL_GOAL_ID;
+    const previous = destinoFinal ? roadmap.destinoFinal ?? POSICAO_PADRAO_DESTINO
+      : roadmap.islands.find((island) => island.id === node.id)?.position;
     try {
-      await onPositionPersist(node.id, node.position);
+      if (destinoFinal) await onGoalPositionPersist(roadmap.id, node.position);
+      else await onPositionPersist(node.id, node.position);
     } catch (error) {
       if (previous) onNodesChange([{ id: node.id, type: 'position', position: previous }]);
       onError(error.message || 'Não foi possível salvar a posição.');
     }
-  }, [onPositionPersist, onError, roadmap.islands, onNodesChange]);
+  }, [onPositionPersist, onGoalPositionPersist, onError, roadmap, onNodesChange]);
 
   const onNodeClick = useCallback((event, node) => {
     if (event.target.closest('.roadmap-handle')) return;
@@ -306,7 +309,7 @@ export default function RoadmapCanvas(props) {
     exibirProgressoNos = true,
   } = props;
   const [edicaoAberta, setEdicaoAberta] = useState(false);
-  const editandoConexoes = edicaoAberta && roadmap.islands.length > 1;
+  const editandoConexoes = edicaoAberta && roadmap.islands.length > 0;
 
   return (
     <section

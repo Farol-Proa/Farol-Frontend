@@ -41,10 +41,23 @@
   flex: 0 0 var(--largura-item, var(--largura-cartao-mapa, 11rem));
 }
 
+.carrossel-mapas[data-cartoes-inteiros="true"] .carrossel-mapas-janela {
+  scroll-snap-type: x mandatory;
+}
+
+.carrossel-mapas[data-cartoes-inteiros="true"] .carrossel-mapas-item {
+  scroll-snap-align: start;
+}
+
 #root .carrossel-mapas-item :focus-visible {
   outline: 3px solid var(--farol-focus);
   outline-offset: 2px;
   box-shadow: inset 0 0 0 3px var(--farol-ink);
+}
+
+#root .carrossel-mapas[data-cartoes-inteiros="true"] .carrossel-mapas-item :focus-visible {
+  outline-offset: -4px;
+  box-shadow: none;
 }
 
 .carrossel-mapas-seta {

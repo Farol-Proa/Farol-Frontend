@@ -89,7 +89,7 @@ function LandingPage({ onEntrar, onComecar }) {
 
         <div className="grid grid-cols-3 gap-4.5">
           <article className="feature-card min-w-0">
-            <span className="mb-3.5 block text-[25px] text-farol-primary-hover">✎</span>
+            <span className="mb-3.5 block text-[25px] text-[color:var(--farol-border-focus)]">✎</span>
             <h3 className="mb-3 text-base font-semibold">Ideias em um porto seguro</h3>
             <p className="m-0 text-sm leading-[1.8] text-farol-muted">
               Guarde pensamentos, lembretes e descobertas antes que se percam no dia.
@@ -97,7 +97,7 @@ function LandingPage({ onEntrar, onComecar }) {
           </article>
 
           <article className="feature-card min-w-0">
-            <span className="mb-3.5 block text-[25px] text-farol-primary-hover">☷</span>
+            <span className="mb-3.5 block text-[25px] text-[color:var(--farol-border-focus)]">☷</span>
             <h3 className="mb-3 text-base font-semibold">Objetivos com um caminho</h3>
             <p className="m-0 text-sm leading-[1.8] text-farol-muted">
               Transforme planos distantes em etapas que você consegue enxergar e percorrer.
@@ -105,7 +105,7 @@ function LandingPage({ onEntrar, onComecar }) {
           </article>
 
           <article className="feature-card min-w-0">
-            <span className="mb-3.5 block text-[25px] text-farol-primary-hover">▦</span>
+            <span className="mb-3.5 block text-[25px] text-[color:var(--farol-border-focus)]">▦</span>
             <h3 className="mb-3 text-base font-semibold">Um dia com mais clareza</h3>
             <p className="m-0 text-sm leading-[1.8] text-farol-muted">
               Reúna tarefas, compromissos e prioridades sem perder a visão do todo.

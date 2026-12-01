@@ -209,7 +209,7 @@ export default function Planos({ usuario }) {
                   <button
                     type="button"
                     onClick={() => handleUpgrade(plan)}
-                    className="w-full rounded-xl bg-[#315CF5] py-2.5 text-xs font-bold text-white shadow-md shadow-blue-500/20 transition hover:bg-[#426BFF] hover:scale-[1.01] active:scale-[0.99]"
+                    className="w-full rounded-xl bg-farol-primary py-2.5 text-xs font-bold text-white shadow-md transition hover:bg-farol-primary-hover hover:scale-[1.01] active:scale-[0.99]"
                   >
                     {plan.id === 'freemium' ? 'Plano gratuito' : 'Fazer upgrade →'}
                   </button>
@@ -301,7 +301,7 @@ export default function Planos({ usuario }) {
               <button
                 type="button"
                 onClick={() => setModalHomologacao(false)}
-                className="rounded-xl bg-[#315CF5] px-6 py-2.5 text-xs font-bold text-white shadow-md shadow-blue-500/20 transition hover:bg-[#426BFF]"
+                className="rounded-xl bg-farol-primary px-6 py-2.5 text-xs font-bold text-white shadow-md transition hover:bg-farol-primary-hover"
               >
                 Entendido, fechar
               </button>

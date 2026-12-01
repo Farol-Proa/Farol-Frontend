@@ -149,7 +149,7 @@ function Painel({
                       )}
                     </div>
                   )}
-                  {exibirIlhas && <Objetivos objetivos={objetivos} onNavegar={onNavegar} />}
+                  {exibirIlhas && <Objetivos objetivos={objetivos} onNavegar={onNavegar} carregando={carregando} erro={erro} />}
                 </div>
               )}
               {(exibirTarefas || exibirJornada) && (

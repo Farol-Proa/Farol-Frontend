@@ -1,0 +1,116 @@
+:root {
+  --mare-noite: var(--farol-bg);
+  --mare-painel: var(--farol-surface-card);
+  --mare-painel-hover: var(--farol-surface-hover);
+  --mare-contorno: #2d446b;
+  --mare-azul: #2458ed;
+  --mare-acao: var(--farol-primary);
+  --mare-acao-hover: var(--farol-primary-hover);
+  --mare-acao-press: var(--farol-primary-active);
+  --mare-acao-base: #16296f;
+  --mare-luz: #ffe352;
+  --mare-desativado: #354b6f;
+  --mare-erro: #ff837c;
+}
+
+/* Os padrões só entram nas telas que adotam as classes Maré. */
+.mare-botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  min-height: 2.5rem;
+  padding: .45rem .9rem;
+  border: 1px solid #88a8dd;
+  border-radius: var(--farol-radius-md);
+  background: var(--mare-painel);
+  color: var(--farol-text);
+  font-size: .875rem;
+  font-weight: 700;
+  transition: background-color var(--farol-transition), translate var(--farol-press), box-shadow var(--farol-press);
+}
+
+.mare-botao:hover:not(:disabled) { background: var(--mare-painel-hover); }
+.mare-botao-primario {
+  border-color: #6f92ff;
+  background: var(--mare-acao);
+  color: #fff;
+  box-shadow: 0 3px 0 var(--mare-acao-base);
+}
+.mare-botao-primario:hover:not(:disabled) { background: var(--mare-acao-hover); }
+.mare-botao-primario:active:not(:disabled) {
+  background: var(--mare-acao-press);
+  translate: 0 2px;
+  box-shadow: 0 1px 0 var(--mare-acao-base);
+}
+.mare-botao-perigo:enabled { border-color: var(--mare-erro); color: var(--farol-danger-soft); }
+.mare-botao-perigo:hover:enabled { background: var(--farol-danger-subtle); }
+.mare-botao:disabled {
+  border-color: var(--mare-desativado);
+  background: var(--mare-desativado);
+  color: #c1d1ee;
+  box-shadow: none;
+}
+
+/* O mesmo padrão cobre os inputs nativos, inclusive os criados por editores. */
+input[type="checkbox"]:not([role="switch"]) {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  flex: 0 0 1.5rem;
+  margin-inline: 0;
+  margin-block-end: 0;
+  vertical-align: middle;
+  border: 2px solid #aebcea;
+  border-radius: .4rem;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="checkbox"]:not([role="switch"]):hover:enabled:not(:checked) { border-color: #edf2ff; }
+input[type="checkbox"]:not([role="switch"]):checked { border-color: var(--farol-border-focus); background: var(--mare-acao); }
+input[type="checkbox"]:not([role="switch"]):checked::before {
+  content: '';
+  inline-size: 1rem;
+  block-size: 1rem;
+  background: #fff;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='m3 9 4 4 8-8' fill='none' stroke='%23000' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+input[type="checkbox"]:not([role="switch"]):disabled { border-color: #425779; background: #425779; }
+
+.mare-campo {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.5rem;
+  padding: .45rem .65rem;
+  border: 1px solid #6884ad;
+  border-radius: var(--farol-radius-md);
+  background: var(--mare-noite);
+  color: var(--farol-text);
+  color-scheme: dark;
+}
+#root .mare-campo:focus-visible { outline: 2px solid #698dff; outline-offset: 0; }
+
+.mare-aviso-erro {
+  display: flex;
+  align-items: flex-start;
+  gap: .55rem;
+  padding: .7rem .8rem;
+  border: 1px solid var(--mare-erro);
+  border-radius: var(--farol-radius-md);
+  background: var(--farol-danger-subtle);
+  color: var(--farol-danger-soft);
+  font-size: .875rem;
+}
+.mare-aviso-erro svg { flex: none; color: var(--mare-erro); }
+
+@media (prefers-reduced-motion: reduce) {
+  .mare-botao-primario:active:not(:disabled) { translate: none; }
+}
+
+@media (forced-colors: active) {
+  input[type="checkbox"]:not([role="switch"]) { appearance: auto; display: inline-block; }
+  input[type="checkbox"]:not([role="switch"]):checked::before { content: none; }
+}

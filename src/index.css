@@ -5,24 +5,24 @@
 :root {
   /* ==========================================================================
      SISTEMA DE DESIGN GLOBAL — FAROL
-     Identidade Náutica: Fundo Escuro + Cards Azul-Marinho + Botões Azuis Vibrantes + Luz Dourada
+     Identidade Náutica: Fundo Escuro + Cartões Azul-Marinho + Botões Azuis + Luz Dourada
      ========================================================================== */
 
   /* Fundos e superfícies */
-  --farol-bg: #061020;
-  --farol-bg-deep: #040b16;
-  --farol-surface: #11203a;
-  --farol-surface-card: #142541;
-  --farol-surface-raised: #18284c;
-  --farol-surface-hover: #1c2e56;
-  --farol-surface-muted: #101b33;
+  --farol-bg: #050c18;
+  --farol-bg-deep: #030915;
+  --farol-surface: #0d192e;
+  --farol-surface-card: #101d34;
+  --farol-surface-raised: #142341;
+  --farol-surface-hover: #19294a;
+  --farol-surface-muted: #0c162a;
 
-  /* Cor Primária — Ação, Destaque e Interatividade (Azul Vibrante) */
-  --farol-primary: #315bef;
-  --farol-primary-hover: #426bff;
-  --farol-primary-active: #254acc;
-  --farol-primary-subtle: rgba(49, 92, 245, 0.15);
-  --farol-primary-border: rgba(49, 92, 245, 0.4);
+  /* Cor primária de ações e itens selecionados */
+  --farol-primary: #2544bd;
+  --farol-primary-hover: #2f51ce;
+  --farol-primary-active: #1f369e;
+  --farol-primary-subtle: color-mix(in srgb, var(--farol-primary) 18%, transparent);
+  --farol-primary-border: color-mix(in srgb, var(--farol-primary-hover) 55%, transparent);
 
   /* Cor Secundária — Luz do Farol, Conquistas e Marcos (Dourado/Amarelo) */
   --farol-accent: #ffe352;
@@ -41,13 +41,13 @@
   --farol-border: #1e2f50;
   --farol-border-subtle: rgba(255, 255, 255, 0.08);
   --farol-border-light: rgba(255, 255, 255, 0.14);
-  --farol-border-hover: #315bef;
-  --farol-border-focus: #315bef;
+  --farol-border-hover: var(--farol-primary-hover);
+  --farol-border-focus: #698dff;
 
   /* Formulários */
-  --farol-input-bg: #0b1529;
+  --farol-input-bg: #080f20;
   --farol-input-border: #233658;
-  --farol-input-focus: #315bef;
+  --farol-input-focus: var(--farol-border-focus);
   --farol-input-placeholder: #98aaca;
 
   /* Estados Funcionais */
@@ -60,7 +60,7 @@
 
   /* Modais e Overlays */
   --farol-modal-backdrop: rgba(3, 7, 18, 0.82);
-  --farol-modal-bg: #0d172e;
+  --farol-modal-bg: #0b1427;
   --farol-modal-border: rgba(255, 255, 255, 0.08);
   --farol-modal-shadow: 0 24px 50px rgba(0, 0, 0, 0.65);
 
@@ -90,11 +90,11 @@
 @theme {
   --color-farol-bg: var(--farol-bg);
   --color-farol-raised: var(--farol-surface-raised);
-  --color-farol-primary-deep: #1836c0;
+  --color-farol-primary-deep: var(--farol-primary-active);
   --color-farol-accent: var(--farol-accent);
   --color-farol-border: var(--farol-border);
   --font-display: 'Outfit', ui-sans-serif, system-ui, sans-serif;
-  --color-farol-grid: #2d5bf0;
+  --color-farol-grid: var(--farol-primary);
   --color-farol-background: var(--farol-bg);
   --color-farol-surface: var(--farol-surface);
   --color-farol-surface-raised: var(--farol-surface-raised);
@@ -103,7 +103,7 @@
   --color-farol-primary: var(--farol-primary);
   --color-farol-primary-hover: var(--farol-primary-hover);
   --color-farol-dashboard: var(--farol-bg);
-  --color-farol-sidebar: #040b16;
+  --color-farol-sidebar: var(--farol-bg-deep);
   --color-farol-sidebar-border: #162035;
   --color-farol-dashboard-card: var(--farol-surface-card);
   --color-farol-dashboard-border: var(--farol-border);
@@ -114,11 +114,11 @@
   --color-farol-danger-surface: var(--farol-danger-subtle);
   --color-farol-calendar-text: var(--farol-text);
   --color-farol-border-light: var(--farol-border-light);
-  --color-farol-card-hover-border: #315bef;
+  --color-farol-card-hover-border: var(--farol-border-hover);
   --color-farol-footer-border: #162035;
   --color-farol-footer-label: var(--farol-text-muted);
   --color-farol-progress-ring: var(--farol-primary);
-  --color-farol-progress-track: #18284c;
+  --color-farol-progress-track: var(--farol-surface-raised);
   --color-farol-text-subtle: var(--farol-text-subtle);
   --color-farol-surface-muted: var(--farol-surface-muted);
   --color-farol-danger-soft: var(--farol-danger-soft);
@@ -127,7 +127,7 @@
   --color-island: #8fe876;
   --color-island-shore: #4f9e3f;
   --color-island-foreground: #0d1a10;
-  --color-sidebar: #040b16;
+  --color-sidebar: var(--farol-bg-deep);
   --color-sidebar-foreground: #c9cfee;
   --color-sidebar-accent: #131c36;
   --color-sidebar-border: rgba(255, 255, 255, 0.08);
@@ -226,7 +226,7 @@ select {
 
 html {
   scrollbar-width: thin;
-  scrollbar-color: #233658 #061020;
+  scrollbar-color: var(--farol-input-border) var(--farol-bg);
 }
 
 /* Fallback para navegadores sem suporte ao padrão */
@@ -236,17 +236,17 @@ html {
   }
 
   html::-webkit-scrollbar-track {
-    background: #061020;
+    background: var(--farol-bg);
   }
 
   html::-webkit-scrollbar-thumb {
     background: var(--farol-primary);
-    border: 2px solid #061020;
+    border: 2px solid var(--farol-bg);
     border-radius: 999px;
   }
 
   html::-webkit-scrollbar-thumb:hover {
-    background: #426bff;
+    background: var(--farol-primary-hover);
   }
 }
 

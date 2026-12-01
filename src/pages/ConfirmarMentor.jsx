@@ -73,7 +73,7 @@ export default function ConfirmarMentor() {
   const ehAprovacao = dados?.acao?.toUpperCase() === 'APROVAR';
 
   return (
-    <div className="min-h-screen bg-[#080E1A] text-slate-100 flex flex-col justify-between p-4 sm:p-6 md:p-8">
+    <div className="min-h-screen bg-farol-bg text-slate-100 flex flex-col justify-between p-4 sm:p-6 md:p-8">
       {/* Topo / Marca */}
       <header className="max-w-xl mx-auto w-full flex items-center justify-between pb-6 border-b border-[#1A2944]">
         <a href="/" className="flex items-center gap-3 group">
@@ -121,7 +121,7 @@ export default function ConfirmarMentor() {
             <div className="mt-6 pt-6 border-t border-[#1A2944] flex justify-center">
               <a
                 href="/"
-                className="rounded-xl bg-[#315CF5] px-6 py-2.5 text-sm font-semibold text-white shadow-md hover:bg-blue-600 transition"
+                className="rounded-xl bg-farol-primary px-6 py-2.5 text-sm font-semibold text-white shadow-md hover:bg-farol-primary-hover transition"
               >
                 Ir para o início
               </a>

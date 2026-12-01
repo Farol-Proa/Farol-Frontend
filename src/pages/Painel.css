@@ -216,7 +216,7 @@
   place-items: center;
   border: 2px solid #607cf9;
   border-radius: 50%;
-  background: #2b5cf0;
+  background: var(--farol-primary);
   font-weight: 700;
 }
 
@@ -315,8 +315,8 @@
 
 .painel .calendario-mensal .dia:hover,
 .painel .calendario-mensal .dia-selecionado {
-  border-color: #4267ff;
-  background: #315cf5;
+  border-color: var(--farol-border-focus);
+  background: var(--farol-primary);
   color: white;
 }
 
@@ -433,33 +433,41 @@
 .painel-tarefas-lista::-webkit-scrollbar-track { border-radius: 12px; background: var(--farol-input-bg); }
 .painel-tarefas-lista::-webkit-scrollbar-thumb { border-radius: 12px; background: #547be3; }
 .painel-tarefas-lista:focus-visible { outline: 2px solid var(--farol-focus); outline-offset: 2px; }
-.painel-mapa, .painel-mapa-criar {
+.painel-mapa {
   display: flex;
   flex-direction: column;
   min-width: 0;
   min-height: 10.75rem;
   padding: 1rem;
+  border: 1px solid #5275ed;
   border-radius: var(--farol-radius-lg);
+  background: #2455d9;
+  color: #fff;
   text-align: left;
+  gap: .45rem;
+  justify-content: end;
   transition: background-color 160ms, border-color 160ms;
 }
-.painel-mapa { position: relative; gap: .45rem; justify-content: end; background: var(--farol-primary-active); color: white; }
 .painel-mapa-ilustracao { width: 100%; height: 4.6rem; margin: 0 auto .05rem; }
-.painel-mapa-topo { align-self: flex-start; font-size: .75rem; }
+.painel-mapa-topo { align-self: flex-start; font-size: .75rem; color: #e8efff; }
 .painel-mapa strong { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; line-height: 1.25; }
 .painel-mapa-progresso { display: flex; align-items: center; gap: .5rem; font-size: .8rem; font-weight: 700; }
-.painel-mapa progress { flex: 1; min-width: 0; height: .4rem; appearance: none; border: 0; border-radius: 1rem; overflow: hidden; background: #102653; }
-.painel-mapa progress::-webkit-progress-bar { background: #102653; }
-.painel-mapa progress::-webkit-progress-value { background: var(--farol-beacon); border-radius: inherit; }
-.painel-mapa progress::-moz-progress-bar { background: var(--farol-beacon); }
-.painel-mapa-criar { align-items: center; justify-content: center; gap: .75rem; background: var(--farol-surface-muted); border: 2px dashed #587fc3; font-weight: 700; color: var(--farol-text); }
-.painel-mapa-criar svg { color: var(--farol-beacon); }
+.painel-mapa progress { flex: 1; min-width: 0; height: .4rem; appearance: none; border: 0; border-radius: 1rem; overflow: hidden; background: #173482; }
+.painel-mapa progress::-webkit-progress-bar { background: #173482; }
+.painel-mapa progress::-webkit-progress-value { background: #c6d7ff; border-radius: inherit; }
+.painel-mapa progress::-moz-progress-bar { background: #c6d7ff; }
+.painel-mapas-acoes { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: .75rem; }
+.painel-mapas-acoes-centro { justify-content: center; }
+.painel-mapas-vazio { display: grid; justify-items: center; gap: .3rem; padding: .75rem 0 .35rem; text-align: center; }
+.painel-mapa-ilustracao-vazio { width: 5.75rem; height: 5.75rem; background: var(--mare-azul); border-radius: 50%; padding: .4rem; }
+.painel-mapas-vazio h4 { margin-top: .35rem; font-size: 1.2rem; font-weight: 750; }
+.painel-mapas-vazio p, .painel-mapas-status { color: var(--farol-text-secondary); font-size: .875rem; }
 .painel-area-estudos > :only-child { grid-column: 1 / -1; }
 @media (hover: hover) {
-  .painel-mapa:hover, .painel-tarefa-nova:hover { background: var(--farol-primary); }
-  .painel-mapa-criar:hover { border-color: var(--farol-focus); }
+  .painel-tarefa-nova:hover { background: var(--farol-primary); }
+  .painel-mapa:hover { background: #2b5ddf; border-color: #91abff; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .painel-tarefa-nova, .painel-mapa, .painel-mapa-criar { transition: none; }
+  .painel-tarefa-nova, .painel-mapa { transition: none; }
   .painel-tarefa-nova:active { transform: none; }
 }
